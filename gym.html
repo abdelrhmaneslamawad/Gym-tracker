@@ -91,9 +91,9 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 18px;
-      padding: 26px 22px;
+      padding: 28px 22px;
       width: 100%;
-      max-width: 400px;
+      max-width: 390px;
     }
 
     .auth-card h1 {
@@ -106,7 +106,7 @@
       text-align: center;
       color: var(--text-muted);
       font-size: 0.9rem;
-      margin-bottom: 18px;
+      margin-bottom: 20px;
     }
 
     .btn-google {
@@ -115,7 +115,7 @@
       color: #0f172a;
       border: none;
       border-radius: 10px;
-      padding: 11px 16px;
+      padding: 12px 16px;
       font-size: 0.95rem;
       font-weight: 700;
       cursor: pointer;
@@ -128,23 +128,6 @@
 
     .btn-google:active { transform: scale(0.98); }
     .btn-google:disabled { opacity: 0.6; cursor: not-allowed; }
-
-    .divider {
-      display: flex;
-      align-items: center;
-      text-align: center;
-      color: var(--text-muted);
-      font-size: 0.8rem;
-      margin: 16px 0;
-    }
-
-    .divider::before, .divider::after {
-      content: '';
-      flex: 1;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .divider span { padding: 0 10px; }
 
     .error-msg {
       background: rgba(239, 68, 68, 0.15);
@@ -546,7 +529,7 @@
   <div id="authScreen" class="center-screen hidden">
     <div class="auth-card">
       <h1>Gym Tracker 💀</h1>
-      <p class="subtitle">Sign in to sync your workouts</p>
+      <p class="subtitle">Sign in with Google to sync your workouts</p>
       <div id="authError" class="error-msg"></div>
 
       <!-- Google Sign-In -->
@@ -559,24 +542,6 @@
         </svg>
         <span>Continue with Google</span>
       </button>
-
-      <div class="divider"><span>OR</span></div>
-
-      <!-- Email Form -->
-      <form id="authForm" autocomplete="off">
-        <div class="form-group">
-          <label>Email Address</label>
-          <input type="email" id="authEmail" class="form-control" placeholder="name@example.com" autocomplete="one-time-code" required />
-        </div>
-        <div class="form-group">
-          <label>Password (min. 6 characters)</label>
-          <input type="password" id="authPassword" class="form-control" minlength="6" autocomplete="new-password" required />
-        </div>
-        <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 18px;">
-          <button type="submit" id="loginBtn" class="btn btn-primary" style="width: 100%;">Sign In</button>
-          <button type="button" id="registerBtn" class="btn btn-secondary" style="width: 100%;">Create New Account</button>
-        </div>
-      </form>
     </div>
   </div>
 
@@ -674,8 +639,6 @@
     import {
       getAuth,
       onAuthStateChanged,
-      signInWithEmailAndPassword,
-      createUserWithEmailAndPassword,
       GoogleAuthProvider,
       signInWithPopup,
       signOut
@@ -769,24 +732,18 @@
     function showAuthError(err) {
       const code = err && err.code ? err.code : '';
       const map = {
-        'auth/user-not-found': 'No account found with this email.',
-        'auth/wrong-password': 'Incorrect password.',
-        'auth/invalid-credential': 'Invalid email or password.',
-        'auth/email-already-in-use': 'This email is already registered. Click Sign In instead.',
-        'auth/invalid-email': 'Please enter a valid email address.',
-        'auth/weak-password': 'Password must be at least 6 characters long.',
         'auth/popup-closed-by-user': 'Google sign-in popup was closed.',
         'auth/unauthorized-domain': 'Add abdelrhmaneslamawad.github.io to Authorized Domains.',
-        'auth/operation-not-allowed': 'Enable Google/Email sign-in in Authentication -> Sign-in method.'
+        'auth/operation-not-allowed': 'Enable Google sign-in in Authentication -> Sign-in method.'
       };
 
       let cleanMsg = map[code];
       if (!cleanMsg) {
-        const raw = err && err.message ? err.message : 'Authentication failed.';
+        const raw = err && err.message ? err.message : 'Google sign-in failed.';
         cleanMsg = raw
           .replace(/^Firebase:\s*/i, '')
           .replace(/\s*\(auth\/[^)]+\)\.?/i, '')
-          .trim() || 'Authentication failed.';
+          .trim() || 'Google sign-in failed.';
       }
 
       authError.textContent = cleanMsg;
@@ -994,42 +951,6 @@
         showAuthError(err);
       } finally {
         btn.disabled = false;
-      }
-    });
-
-    // Email Sign-In & Register
-    document.getElementById('authForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      authError.style.display = 'none';
-      const email = document.getElementById('authEmail').value.trim();
-      const pass = document.getElementById('authPassword').value;
-      const loginBtn = document.getElementById('loginBtn');
-      loginBtn.disabled = true;
-      loginBtn.textContent = 'Signing in...';
-      try {
-        await signInWithEmailAndPassword(auth, email, pass);
-      } catch (err) {
-        showAuthError(err);
-      } finally {
-        loginBtn.disabled = false;
-        loginBtn.textContent = 'Sign In';
-      }
-    });
-
-    document.getElementById('registerBtn').addEventListener('click', async () => {
-      authError.style.display = 'none';
-      const email = document.getElementById('authEmail').value.trim();
-      const pass = document.getElementById('authPassword').value;
-      const registerBtn = document.getElementById('registerBtn');
-      registerBtn.disabled = true;
-      registerBtn.textContent = 'Creating account...';
-      try {
-        await createUserWithEmailAndPassword(auth, email, pass);
-      } catch (err) {
-        showAuthError(err);
-      } finally {
-        registerBtn.disabled = false;
-        registerBtn.textContent = 'Create New Account';
       }
     });
 
