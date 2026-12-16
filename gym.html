@@ -302,11 +302,12 @@
       border-bottom: 1px solid var(--border);
     }
 
-    .exercise-img {
-      width: 72px;
-      height: 72px;
+    .exercise-media-wrap {
+      position: relative;
+      width: 78px;
+      height: 78px;
       border-radius: 10px;
-      object-fit: cover;
+      overflow: hidden;
       background: var(--surface-light);
       flex-shrink: 0;
       display: flex;
@@ -314,6 +315,26 @@
       justify-content: center;
       font-size: 1.8rem;
       cursor: pointer;
+    }
+
+    .exercise-media {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .media-badge {
+      position: absolute;
+      bottom: 4px;
+      right: 4px;
+      background: rgba(15, 23, 42, 0.85);
+      color: #fff;
+      font-size: 0.65rem;
+      font-weight: 700;
+      padding: 2px 5px;
+      border-radius: 5px;
+      pointer-events: none;
     }
 
     .exercise-info { flex: 1; min-width: 0; }
@@ -435,7 +456,7 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.75);
+      background: rgba(0, 0, 0, 0.8);
       display: none;
       align-items: center;
       justify-content: center;
@@ -465,6 +486,13 @@
       font-size: 0.9rem;
       margin-bottom: 6px;
       color: var(--text-muted);
+    }
+
+    .form-hint {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-top: 5px;
+      line-height: 1.35;
     }
 
     .form-control {
@@ -504,10 +532,19 @@
 
     .modal-actions .btn { flex: 1; }
 
-    .lightbox-img {
+    .lightbox-box {
+      max-width: 94vw;
+      max-height: 88vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .lightbox-media {
       max-width: 92vw;
       max-height: 85vh;
       border-radius: 12px;
+      background: #000;
     }
   </style>
 </head>
@@ -597,16 +634,17 @@
         </div>
 
         <div class="form-group">
-          <label id="exFileLabel">Exercise Image (Optional - from device)</label>
-          <input type="file" id="exImageFile" class="form-control" accept="image/*" />
+          <label id="exFileLabel">Image or Video (Optional - from device)</label>
+          <input type="file" id="exMediaFile" class="form-control" accept="image/*,video/*" />
+          <p class="form-hint">Uploaded videos are compressed to keep syncing fast.</p>
         </div>
 
         <div class="form-group">
-          <label>Or Image URL (Optional)</label>
-          <input type="url" id="exImageUrl" class="form-control" placeholder="https://..." autocomplete="one-time-code" />
-          <label id="removeImageWrap" class="checkbox-row hidden">
-            <input type="checkbox" id="removeImageCheck" />
-            <span>Remove current image</span>
+          <label>Or Image / Video URL (Optional)</label>
+          <input type="url" id="exMediaUrl" class="form-control" placeholder="https://... (image or .mp4 / .webm)" autocomplete="one-time-code" />
+          <label id="removeMediaWrap" class="checkbox-row hidden">
+            <input type="checkbox" id="removeMediaCheck" />
+            <span>Remove current image / video</span>
           </label>
         </div>
 
@@ -629,9 +667,9 @@
     </div>
   </div>
 
-  <!-- Image Preview Lightbox -->
+  <!-- Media Preview Lightbox -->
   <div id="lightboxModal" class="modal-backdrop">
-    <img id="lightboxImg" class="lightbox-img" src="" alt="Exercise image" />
+    <div id="lightboxBox" class="lightbox-box" onclick="event.stopPropagation()"></div>
   </div>
 
   <script type="module">
@@ -707,12 +745,12 @@
     const modalTitle = document.getElementById('modalTitle');
     const exerciseForm = document.getElementById('exerciseForm');
     const exFileLabel = document.getElementById('exFileLabel');
-    const removeImageWrap = document.getElementById('removeImageWrap');
-    const removeImageCheck = document.getElementById('removeImageCheck');
+    const removeMediaWrap = document.getElementById('removeMediaWrap');
+    const removeMediaCheck = document.getElementById('removeMediaCheck');
     const saveExBtn = document.getElementById('saveExBtn');
 
     const lightboxModal = document.getElementById('lightboxModal');
-    const lightboxImg = document.getElementById('lightboxImg');
+    const lightboxBox = document.getElementById('lightboxBox');
 
     function setSyncStatus(text, isWarning = false) {
       syncBadge.textContent = text;
@@ -726,7 +764,9 @@
       lastDataHash = payload;
       try {
         localStorage.setItem(`gym_cache_${currentUser.uid}`, payload);
-      } catch (e) {}
+      } catch (e) {
+        console.warn('Local cache full (large media):', e);
+      }
     }
 
     function showAuthError(err) {
@@ -757,8 +797,23 @@
       return div.innerHTML;
     }
 
-    function isSafeImageSrc(src) {
-      return typeof src === 'string' && (src.startsWith('data:image/') || src.startsWith('https://') || src.startsWith('http://'));
+    function isSafeMediaSrc(src) {
+      return typeof src === 'string' && (
+        src.startsWith('data:image/') ||
+        src.startsWith('data:video/') ||
+        src.startsWith('https://') ||
+        src.startsWith('http://')
+      );
+    }
+
+    function getMediaType(src, explicitType = '') {
+      if (!isSafeMediaSrc(src)) return 'none';
+      if (explicitType === 'video' || explicitType === 'image') return explicitType;
+      if (src.startsWith('data:video/')) return 'video';
+      if (src.startsWith('data:image/')) return 'image';
+      const cleanUrl = src.split('?')[0].toLowerCase();
+      if (/\.(mp4|webm|ogg|mov|m4v)(\b|$)/.test(cleanUrl)) return 'video';
+      return 'image';
     }
 
     function formatDate(isoString) {
@@ -774,7 +829,7 @@
           const img = new Image();
           img.onload = () => {
             const canvas = document.createElement('canvas');
-            const maxDim = 320;
+            const maxDim = 360;
             let w = img.width;
             let h = img.height;
             if (w > h && w > maxDim) {
@@ -788,12 +843,125 @@
             canvas.height = h;
             const ctx = canvas.getContext('2d');
             ctx.drawImage(img, 0, 0, w, h);
-            resolve(canvas.toDataURL('image/jpeg', 0.68));
+            resolve({ src: canvas.toDataURL('image/jpeg', 0.7), type: 'image' });
           };
           img.src = e.target.result;
         };
         reader.readAsDataURL(file);
       });
+    }
+
+    function readFileAsDataURL(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function compressVideo(file) {
+      return new Promise(async (resolve) => {
+        if (typeof MediaRecorder === 'undefined' || !document.createElement('canvas').captureStream) {
+          const raw = await readFileAsDataURL(file);
+          resolve({ src: raw, type: 'video' });
+          return;
+        }
+
+        const video = document.createElement('video');
+        video.muted = true;
+        video.playsInline = true;
+        const objectUrl = URL.createObjectURL(file);
+        video.src = objectUrl;
+
+        video.onloadedmetadata = () => {
+          const maxDim = 320;
+          let w = video.videoWidth || 320;
+          let h = video.videoHeight || 240;
+          if (w > h && w > maxDim) {
+            h = Math.max(120, Math.round((h * maxDim) / w));
+            w = maxDim;
+          } else if (h > maxDim) {
+            w = Math.max(120, Math.round((w * maxDim) / h));
+            h = maxDim;
+          }
+
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+
+          const mimeTypes = ['video/webm;codecs=vp8', 'video/webm', 'video/mp4'];
+          const chosenMime = mimeTypes.find(m => MediaRecorder.isTypeSupported(m)) || '';
+          const stream = canvas.captureStream(18);
+          const recorder = chosenMime
+            ? new MediaRecorder(stream, { mimeType: chosenMime, videoBitsPerSecond: 320000 })
+            : new MediaRecorder(stream, { videoBitsPerSecond: 320000 });
+
+          const chunks = [];
+          recorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+
+          let finished = false;
+          const finish = async (fallbackToOriginal = false) => {
+            if (finished) return;
+            finished = true;
+            URL.revokeObjectURL(objectUrl);
+
+            if (fallbackToOriginal || chunks.length === 0) {
+              const raw = await readFileAsDataURL(file);
+              resolve({ src: raw, type: 'video' });
+              return;
+            }
+
+            const blob = new Blob(chunks, { type: recorder.mimeType || 'video/webm' });
+            if (blob.size > file.size && file.size < 900000) {
+              const raw = await readFileAsDataURL(file);
+              resolve({ src: raw, type: 'video' });
+              return;
+            }
+
+            const compressedDataUrl = await readFileAsDataURL(blob);
+            resolve({ src: compressedDataUrl, type: 'video' });
+          };
+
+          recorder.onstop = () => finish(false);
+          video.onerror = () => {
+            try { recorder.stop(); } catch (_) {}
+            finish(true);
+          };
+
+          const drawFrame = () => {
+            if (video.paused || video.ended || finished) return;
+            ctx.drawImage(video, 0, 0, w, h);
+            requestAnimationFrame(drawFrame);
+          };
+
+          recorder.start();
+          video.play().then(() => {
+            drawFrame();
+            video.onended = () => {
+              ctx.drawImage(video, 0, 0, w, h);
+              setTimeout(() => {
+                if (recorder.state !== 'inactive') recorder.stop();
+              }, 120);
+            };
+          }).catch(() => finish(true));
+        };
+
+        video.onerror = async () => {
+          URL.revokeObjectURL(objectUrl);
+          const raw = await readFileAsDataURL(file);
+          resolve({ src: raw, type: 'video' });
+        };
+      });
+    }
+
+    async function processUploadedMedia(file) {
+      if (!file) return { src: '', type: 'none' };
+      if (file.type.startsWith('video/')) {
+        return await compressVideo(file);
+      }
+      return await compressImage(file);
     }
 
     function toFirestoreFields(obj) {
@@ -1062,7 +1230,7 @@
       editingExerciseId = id;
       modalTitle.textContent = 'Edit Exercise';
       saveExBtn.textContent = 'Save Changes';
-      exFileLabel.textContent = 'Replace Image (Optional - leave empty to keep current)';
+      exFileLabel.textContent = 'Replace Image or Video (Optional)';
 
       exerciseForm.reset();
       document.getElementById('exName').value = ex.name;
@@ -1070,14 +1238,14 @@
       document.getElementById('exReps').value = ex.reps;
 
       if (ex.image && (ex.image.startsWith('http://') || ex.image.startsWith('https://'))) {
-        document.getElementById('exImageUrl').value = ex.image;
+        document.getElementById('exMediaUrl').value = ex.image;
       }
 
       if (ex.image) {
-        removeImageWrap.classList.remove('hidden');
-        removeImageCheck.checked = false;
+        removeMediaWrap.classList.remove('hidden');
+        removeMediaCheck.checked = false;
       } else {
-        removeImageWrap.classList.add('hidden');
+        removeMediaWrap.classList.add('hidden');
       }
 
       exerciseModal.classList.add('open');
@@ -1100,8 +1268,16 @@
 
     window.openLightboxById = function(id) {
       const ex = exercises.find(item => item.id === id);
-      if (!ex || !isSafeImageSrc(ex.image)) return;
-      lightboxImg.src = ex.image;
+      if (!ex || !isSafeMediaSrc(ex.image)) return;
+      const mType = getMediaType(ex.image, ex.mediaType);
+      const safeSrc = escapeHTML(ex.image);
+      const safeName = escapeHTML(ex.name);
+
+      if (mType === 'video') {
+        lightboxBox.innerHTML = `<video class="lightbox-media" src="${safeSrc}" controls autoplay loop playsinline></video>`;
+      } else {
+        lightboxBox.innerHTML = `<img class="lightbox-media" src="${safeSrc}" alt="${safeName}" />`;
+      }
       lightboxModal.classList.add('open');
     };
 
@@ -1130,16 +1306,33 @@
       }
 
       exercisesGrid.innerHTML = filtered.map(ex => {
-        const hasValidImg = isSafeImageSrc(ex.image);
+        const hasValidMedia = isSafeMediaSrc(ex.image);
+        const mType = hasValidMedia ? getMediaType(ex.image, ex.mediaType) : 'none';
+        const safeSrc = escapeHTML(ex.image);
+        const safeName = escapeHTML(ex.name);
+
+        let mediaHtml = `<div class="exercise-media-wrap">💪</div>`;
+        if (mType === 'video') {
+          mediaHtml = `
+            <div class="exercise-media-wrap" onclick="openLightboxById('${ex.id}')" title="Tap to play fullscreen">
+              <video class="exercise-media" src="${safeSrc}" muted loop playsinline autoplay></video>
+              <span class="media-badge">▶ VID</span>
+            </div>
+          `;
+        } else if (mType === 'image') {
+          mediaHtml = `
+            <div class="exercise-media-wrap" onclick="openLightboxById('${ex.id}')" title="Tap to preview">
+              <img class="exercise-media" src="${safeSrc}" alt="${safeName}" />
+            </div>
+          `;
+        }
+
         return `
         <div class="exercise-card">
           <div class="card-top">
-            ${hasValidImg
-              ? `<img src="${escapeHTML(ex.image)}" class="exercise-img" onclick="openLightboxById('${ex.id}')" alt="${escapeHTML(ex.name)}" />`
-              : `<div class="exercise-img">💪</div>`
-            }
+            ${mediaHtml}
             <div class="exercise-info">
-              <div class="exercise-title">${escapeHTML(ex.name)}</div>
+              <div class="exercise-title">${safeName}</div>
               <div class="exercise-date">Last updated: ${formatDate(ex.updatedAt)}</div>
             </div>
             <div class="card-actions">
@@ -1220,15 +1413,19 @@
       editingExerciseId = null;
       modalTitle.textContent = 'Add New Exercise';
       saveExBtn.textContent = 'Save Exercise';
-      exFileLabel.textContent = 'Exercise Image (Optional - from device)';
-      removeImageWrap.classList.add('hidden');
+      exFileLabel.textContent = 'Image or Video (Optional - from device)';
+      removeMediaWrap.classList.add('hidden');
       exerciseForm.reset();
       exerciseModal.classList.add('open');
     };
 
     document.getElementById('closeModalBtn').onclick = () => exerciseModal.classList.remove('open');
     exerciseModal.onclick = (e) => { if (e.target === exerciseModal) exerciseModal.classList.remove('open'); };
-    lightboxModal.onclick = () => lightboxModal.classList.remove('open');
+
+    lightboxModal.onclick = () => {
+      lightboxModal.classList.remove('open');
+      lightboxBox.innerHTML = '';
+    };
 
     renameSplitBtn.onclick = async () => {
       if (!currentUser) return;
@@ -1289,31 +1486,36 @@
 
       const isEditing = Boolean(editingExerciseId);
       saveExBtn.disabled = true;
-      saveExBtn.textContent = 'Saving...';
+      saveExBtn.textContent = 'Processing...';
       setSyncStatus('Saving...', true);
 
       try {
         const name = document.getElementById('exName').value.trim();
         const weight = parseFloat(document.getElementById('exWeight').value) || 0;
         const reps = parseInt(document.getElementById('exReps').value, 10) || 0;
-        const fileInput = document.getElementById('exImageFile');
-        const urlInput = document.getElementById('exImageUrl').value.trim();
+        const fileInput = document.getElementById('exMediaFile');
+        const urlInput = document.getElementById('exMediaUrl').value.trim();
         const now = new Date().toISOString();
 
         if (isEditing) {
           const existingEx = exercises.find(item => item.id === editingExerciseId);
           let image = existingEx ? existingEx.image : '';
+          let mediaType = existingEx ? getMediaType(existingEx.image, existingEx.mediaType) : 'none';
 
           if (fileInput.files && fileInput.files[0]) {
-            image = await compressImage(fileInput.files[0]);
-          } else if (removeImageCheck.checked) {
+            const processed = await processUploadedMedia(fileInput.files[0]);
+            image = processed.src;
+            mediaType = processed.type;
+          } else if (removeMediaCheck.checked) {
             image = '';
+            mediaType = 'none';
           } else if (urlInput) {
             image = urlInput;
+            mediaType = getMediaType(urlInput);
           }
 
           if (existingEx) {
-            Object.assign(existingEx, { name, image, weight, reps, updatedAt: now });
+            Object.assign(existingEx, { name, image, mediaType, weight, reps, updatedAt: now });
           }
           saveLocalCache();
           renderExercises();
@@ -1325,6 +1527,7 @@
                 splitId: existingEx ? existingEx.splitId : activeSplitId,
                 name,
                 image,
+                mediaType,
                 weight,
                 reps,
                 createdAt: existingEx ? existingEx.createdAt : now,
@@ -1333,9 +1536,16 @@
             })
           });
         } else {
-          let image = urlInput || '';
+          let image = '';
+          let mediaType = 'none';
+
           if (fileInput.files && fileInput.files[0]) {
-            image = await compressImage(fileInput.files[0]);
+            const processed = await processUploadedMedia(fileInput.files[0]);
+            image = processed.src;
+            mediaType = processed.type;
+          } else if (urlInput) {
+            image = urlInput;
+            mediaType = getMediaType(urlInput);
           }
 
           const id = 'ex_' + Date.now();
@@ -1344,6 +1554,7 @@
             splitId: activeSplitId,
             name,
             image,
+            mediaType,
             weight,
             reps,
             createdAt: now,
@@ -1360,6 +1571,7 @@
                 splitId: activeSplitId,
                 name,
                 image,
+                mediaType,
                 weight,
                 reps,
                 createdAt: now,
