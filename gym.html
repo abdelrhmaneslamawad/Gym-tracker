@@ -184,6 +184,43 @@
       line-height: 1.45;
     }
 
+    .phone-input-group {
+      display: flex;
+      align-items: stretch;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .phone-input-group:focus-within {
+      border-color: var(--primary);
+    }
+
+    .phone-prefix {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0 12px;
+      background: rgba(51, 65, 85, 0.45);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.95rem;
+      border-right: 1px solid var(--border);
+      user-select: none;
+    }
+
+    .phone-input-group input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      padding: 10px 12px;
+      font-size: 1rem;
+      outline: none;
+      min-width: 0;
+    }
+
     /* Header */
     header {
       background: rgba(15, 23, 42, 0.9);
@@ -610,12 +647,15 @@
         </div>
       </form>
 
-      <!-- Phone Form (Invisible reCAPTCHA) -->
+      <!-- Phone Form (+20 Fixed Prefix, Invisible reCAPTCHA) -->
       <div id="phoneAuthBox" class="hidden">
         <div id="phoneStep1">
           <div class="form-group">
-            <label>Phone Number (with country code)</label>
-            <input type="tel" id="authPhone" class="form-control" placeholder="+201012345678" dir="ltr" />
+            <label>Phone Number</label>
+            <div class="phone-input-group">
+              <span class="phone-prefix">🇪🇬 +20</span>
+              <input type="tel" id="authPhone" placeholder="1012345678" inputmode="numeric" maxlength="11" dir="ltr" />
+            </div>
           </div>
           <button type="button" id="sendOtpBtn" class="btn btn-primary" style="width: 100%;">Send Verification Code</button>
         </div>
@@ -826,12 +866,24 @@
         'auth/invalid-email': 'Please enter a valid email address.',
         'auth/weak-password': 'Password must be at least 6 characters long.',
         'auth/popup-closed-by-user': 'Google sign-in popup was closed.',
-        'auth/unauthorized-domain': 'Add this domain to Firebase Console -> Authentication -> Settings -> Authorized domains.',
-        'auth/invalid-phone-number': 'Enter a valid phone number with country code (e.g. +201012345678).',
+        'auth/unauthorized-domain': 'This domain is not authorized yet.',
+        'auth/invalid-phone-number': 'Enter a valid Egyptian mobile number (e.g. 1012345678).',
         'auth/invalid-verification-code': 'Incorrect verification code.',
-        'auth/too-many-requests': 'Too many attempts. Please try again later.'
+        'auth/too-many-requests': 'Too many attempts. Please try again later.',
+        'auth/billing-not-enabled': 'Phone SMS verification is currently unavailable. Please sign in with Google or Email.',
+        'auth/operation-not-allowed': 'This sign-in method is currently disabled.'
       };
-      authError.textContent = map[code] || (err && err.message ? err.message : 'Authentication failed');
+
+      let cleanMsg = map[code];
+      if (!cleanMsg) {
+        const raw = err && err.message ? err.message : 'Authentication failed.';
+        cleanMsg = raw
+          .replace(/^Firebase:\s*/i, '')
+          .replace(/\s*\(auth\/[^)]+\)\.?/i, '')
+          .trim() || 'Authentication failed.';
+      }
+
+      authError.textContent = cleanMsg;
       authError.style.display = 'block';
     }
 
@@ -1100,19 +1152,25 @@
       }
     });
 
-    // Phone Send OTP
+    // Phone Send OTP (+20 fixed)
     document.getElementById('sendOtpBtn').addEventListener('click', async () => {
       authError.style.display = 'none';
-      const phone = document.getElementById('authPhone').value.trim();
-      if (!phone.startsWith('+')) {
-        showAuthError({ message: 'Please include country code starting with + (e.g., +201012345678).' });
+      let digits = document.getElementById('authPhone').value.replace(/\D/g, '');
+      if (digits.startsWith('20') && digits.length === 12) {
+        digits = digits.slice(2);
+      } else if (digits.startsWith('0')) {
+        digits = digits.slice(1);
+      }
+      if (digits.length !== 10) {
+        showAuthError({ code: 'auth/invalid-phone-number' });
         return;
       }
+      const fullPhone = `+20${digits}`;
       const btn = document.getElementById('sendOtpBtn');
       btn.disabled = true;
       btn.textContent = 'Sending SMS...';
       try {
-        confirmationResult = await signInWithPhoneNumber(auth, phone, recaptchaVerifier);
+        confirmationResult = await signInWithPhoneNumber(auth, fullPhone, recaptchaVerifier);
         document.getElementById('phoneStep1').classList.add('hidden');
         document.getElementById('phoneStep2').classList.remove('hidden');
       } catch (err) {
