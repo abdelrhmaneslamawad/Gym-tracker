@@ -93,7 +93,7 @@
       border-radius: 18px;
       padding: 26px 22px;
       width: 100%;
-      max-width: 410px;
+      max-width: 400px;
     }
 
     .auth-card h1 {
@@ -127,6 +127,7 @@
     }
 
     .btn-google:active { transform: scale(0.98); }
+    .btn-google:disabled { opacity: 0.6; cursor: not-allowed; }
 
     .divider {
       display: flex;
@@ -145,33 +146,6 @@
 
     .divider span { padding: 0 10px; }
 
-    .auth-tabs {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-      background: var(--bg);
-      padding: 4px;
-      border-radius: 10px;
-      margin-bottom: 16px;
-      border: 1px solid var(--border);
-    }
-
-    .auth-tab {
-      background: transparent;
-      border: none;
-      color: var(--text-muted);
-      padding: 8px;
-      border-radius: 8px;
-      font-size: 0.88rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .auth-tab.active {
-      background: var(--surface-light);
-      color: #fff;
-    }
-
     .error-msg {
       background: rgba(239, 68, 68, 0.15);
       border: 1px solid rgba(239, 68, 68, 0.4);
@@ -182,43 +156,6 @@
       margin-bottom: 14px;
       display: none;
       line-height: 1.45;
-    }
-
-    .phone-input-group {
-      display: flex;
-      align-items: stretch;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      overflow: hidden;
-    }
-
-    .phone-input-group:focus-within {
-      border-color: var(--primary);
-    }
-
-    .phone-prefix {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      padding: 0 12px;
-      background: rgba(51, 65, 85, 0.45);
-      color: var(--text);
-      font-weight: 700;
-      font-size: 0.95rem;
-      border-right: 1px solid var(--border);
-      user-select: none;
-    }
-
-    .phone-input-group input {
-      flex: 1;
-      background: transparent;
-      border: none;
-      color: var(--text);
-      padding: 10px 12px;
-      font-size: 1rem;
-      outline: none;
-      min-width: 0;
     }
 
     /* Header */
@@ -625,12 +562,6 @@
 
       <div class="divider"><span>OR</span></div>
 
-      <!-- Switch between Email and Phone -->
-      <div class="auth-tabs">
-        <button type="button" id="tabEmailBtn" class="auth-tab active">📧 Email</button>
-        <button type="button" id="tabPhoneBtn" class="auth-tab">📱 Phone</button>
-      </div>
-
       <!-- Email Form -->
       <form id="authForm">
         <div class="form-group">
@@ -646,33 +577,23 @@
           <button type="button" id="registerBtn" class="btn btn-secondary" style="width: 100%;">Create New Account</button>
         </div>
       </form>
-
-      <!-- Phone Form (+20 Fixed Prefix, Invisible reCAPTCHA) -->
-      <div id="phoneAuthBox" class="hidden">
-        <div id="phoneStep1">
-          <div class="form-group">
-            <label>Phone Number</label>
-            <div class="phone-input-group">
-              <span class="phone-prefix">🇪🇬 +20</span>
-              <input type="tel" id="authPhone" placeholder="1012345678" inputmode="numeric" maxlength="11" dir="ltr" />
-            </div>
-          </div>
-          <button type="button" id="sendOtpBtn" class="btn btn-primary" style="width: 100%;">Send Verification Code</button>
-        </div>
-
-        <div id="phoneStep2" class="hidden">
-          <div class="form-group">
-            <label>6-Digit Verification Code</label>
-            <input type="text" id="authOtpCode" class="form-control" placeholder="123456" maxlength="6" inputmode="numeric" />
-          </div>
-          <div style="display: flex; flex-direction: column; gap: 8px;">
-            <button type="button" id="verifyOtpBtn" class="btn btn-primary" style="width: 100%;">Verify & Sign In</button>
-            <button type="button" id="backToPhoneBtn" class="btn btn-ghost" style="width: 100%;">Change Phone Number</button>
-          </div>
-        </div>
-      </div>
     </div>
   </div>
+
+  <!-- Fail-safe timer so Connecting never hangs -->
+  <script>
+    setTimeout(function () {
+      var loader = document.getElementById('loadingScreen');
+      var auth = document.getElementById('authScreen');
+      var app = document.getElementById('appScreen');
+      if (loader && !loader.classList.contains('hidden')) {
+        loader.classList.add('hidden');
+        if (app && app.classList.contains('hidden') && auth) {
+          auth.classList.remove('hidden');
+        }
+      }
+    }, 2500);
+  </script>
 
   <!-- Main App Interface -->
   <div id="appScreen" class="hidden">
@@ -757,11 +678,10 @@
       createUserWithEmailAndPassword,
       GoogleAuthProvider,
       signInWithPopup,
-      RecaptchaVerifier,
-      signInWithPhoneNumber,
       signOut
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
+    // استبدل المفتاح اللي تحت بالمفتاح الجديد اللي نسخته من Google Cloud
     const API_KEY = "AIzaSyBrumyq7zUsOyyGFlDjRujBdhA6k5oE_WY";
     const PROJECT_ID = "the-gym-184ea";
     const FIRESTORE_BASE = `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/(default)/documents`;
@@ -808,19 +728,12 @@
     let pollInterval = null;
     let isSyncing = false;
     let lastDataHash = '';
-    let confirmationResult = null;
-    let recaptchaVerifier = null;
 
     const loadingScreen = document.getElementById('loadingScreen');
     const authScreen = document.getElementById('authScreen');
     const appScreen = document.getElementById('appScreen');
     const authError = document.getElementById('authError');
     const syncBadge = document.getElementById('syncBadge');
-
-    const tabEmailBtn = document.getElementById('tabEmailBtn');
-    const tabPhoneBtn = document.getElementById('tabPhoneBtn');
-    const authForm = document.getElementById('authForm');
-    const phoneAuthBox = document.getElementById('phoneAuthBox');
 
     const splitsBar = document.getElementById('splitsBar');
     const currentSplitTitle = document.getElementById('currentSplitTitle');
@@ -851,9 +764,7 @@
       lastDataHash = payload;
       try {
         localStorage.setItem(`gym_cache_${currentUser.uid}`, payload);
-      } catch (e) {
-        console.warn('Cache limit reached');
-      }
+      } catch (e) {}
     }
 
     function showAuthError(err) {
@@ -866,11 +777,7 @@
         'auth/invalid-email': 'Please enter a valid email address.',
         'auth/weak-password': 'Password must be at least 6 characters long.',
         'auth/popup-closed-by-user': 'Google sign-in popup was closed.',
-        'auth/unauthorized-domain': 'This domain is not authorized yet.',
-        'auth/invalid-phone-number': 'Enter a valid Egyptian mobile number (e.g. 1012345678).',
-        'auth/invalid-verification-code': 'Incorrect verification code.',
-        'auth/too-many-requests': 'Too many attempts. Please try again later.',
-        'auth/billing-not-enabled': 'Phone SMS verification is currently unavailable. Please sign in with Google or Email.',
+        'auth/unauthorized-domain': 'Add abdelrhmaneslamawad.github.io to Authorized Domains.',
         'auth/operation-not-allowed': 'This sign-in method is currently disabled.'
       };
 
@@ -911,7 +818,7 @@
           const img = new Image();
           img.onload = () => {
             const canvas = document.createElement('canvas');
-            const maxDim = 300;
+            const maxDim = 320;
             let w = img.width;
             let h = img.height;
             if (w > h && w > maxDim) {
@@ -925,7 +832,7 @@
             canvas.height = h;
             const ctx = canvas.getContext('2d');
             ctx.drawImage(img, 0, 0, w, h);
-            resolve(canvas.toDataURL('image/jpeg', 0.65));
+            resolve(canvas.toDataURL('image/jpeg', 0.68));
           };
           img.src = e.target.result;
         };
@@ -933,7 +840,6 @@
       });
     }
 
-    // Firestore Field Converters
     function toFirestoreFields(obj) {
       const fields = {};
       for (const [key, val] of Object.entries(obj)) {
@@ -968,7 +874,8 @@
           ...(options.headers || {})
         }
       });
-      const data = await res.json();
+      const text = await res.text();
+      const data = text ? JSON.parse(text) : {};
       if (!res.ok) {
         const msg = data.error && data.error.message ? data.error.message : 'FIRESTORE_ERROR';
         throw new Error(msg);
@@ -976,7 +883,6 @@
       return data;
     }
 
-    // Cloud Sync
     async function syncFromCloud(showLoadingBadge = false) {
       if (!currentUser || isSyncing) return;
       isSyncing = true;
@@ -1061,10 +967,9 @@
         if (document.visibilityState === 'visible' && !isTyping && !isModalOpen) {
           syncFromCloud(false);
         }
-      }, 15000);
+      }, 12000);
     }
 
-    // Auth State Observer
     onAuthStateChanged(auth, (user) => {
       currentUser = user;
       if (user) {
@@ -1075,29 +980,6 @@
         appScreen.classList.add('hidden');
         loadingScreen.classList.add('hidden');
         authScreen.classList.remove('hidden');
-      }
-    });
-
-    // Switch Email / Phone Tabs
-    tabEmailBtn.addEventListener('click', () => {
-      authError.style.display = 'none';
-      tabEmailBtn.classList.add('active');
-      tabPhoneBtn.classList.remove('active');
-      authForm.classList.remove('hidden');
-      phoneAuthBox.classList.add('hidden');
-    });
-
-    tabPhoneBtn.addEventListener('click', () => {
-      authError.style.display = 'none';
-      tabPhoneBtn.classList.add('active');
-      tabEmailBtn.classList.remove('active');
-      phoneAuthBox.classList.remove('hidden');
-      authForm.classList.add('hidden');
-
-      if (!recaptchaVerifier) {
-        recaptchaVerifier = new RecaptchaVerifier(auth, 'sendOtpBtn', {
-          size: 'invisible'
-        });
       }
     });
 
@@ -1117,7 +999,7 @@
     });
 
     // Email Sign-In & Register
-    authForm.addEventListener('submit', async (e) => {
+    document.getElementById('authForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       authError.style.display = 'none';
       const email = document.getElementById('authEmail').value.trim();
@@ -1152,62 +1034,8 @@
       }
     });
 
-    // Phone Send OTP (+20 fixed)
-    document.getElementById('sendOtpBtn').addEventListener('click', async () => {
-      authError.style.display = 'none';
-      let digits = document.getElementById('authPhone').value.replace(/\D/g, '');
-      if (digits.startsWith('20') && digits.length === 12) {
-        digits = digits.slice(2);
-      } else if (digits.startsWith('0')) {
-        digits = digits.slice(1);
-      }
-      if (digits.length !== 10) {
-        showAuthError({ code: 'auth/invalid-phone-number' });
-        return;
-      }
-      const fullPhone = `+20${digits}`;
-      const btn = document.getElementById('sendOtpBtn');
-      btn.disabled = true;
-      btn.textContent = 'Sending SMS...';
-      try {
-        confirmationResult = await signInWithPhoneNumber(auth, fullPhone, recaptchaVerifier);
-        document.getElementById('phoneStep1').classList.add('hidden');
-        document.getElementById('phoneStep2').classList.remove('hidden');
-      } catch (err) {
-        showAuthError(err);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'Send Verification Code';
-      }
-    });
-
-    // Phone Verify OTP
-    document.getElementById('verifyOtpBtn').addEventListener('click', async () => {
-      authError.style.display = 'none';
-      const code = document.getElementById('authOtpCode').value.trim();
-      if (!confirmationResult || !code) return;
-      const btn = document.getElementById('verifyOtpBtn');
-      btn.disabled = true;
-      btn.textContent = 'Verifying...';
-      try {
-        await confirmationResult.confirm(code);
-      } catch (err) {
-        showAuthError(err);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'Verify & Sign In';
-      }
-    });
-
-    document.getElementById('backToPhoneBtn').addEventListener('click', () => {
-      authError.style.display = 'none';
-      document.getElementById('phoneStep2').classList.add('hidden');
-      document.getElementById('phoneStep1').classList.remove('hidden');
-    });
-
     document.getElementById('logoutBtn').addEventListener('click', () => signOut(auth));
 
-    // Render Splits
     function renderSplits() {
       splitsBar.innerHTML = '';
       splits.forEach(split => {
@@ -1254,7 +1082,6 @@
       splitsBar.appendChild(addBtn);
     }
 
-    // Weight & Reps Updates
     window.adjustValue = async function(id, field, delta) {
       if (!currentUser) return;
       const ex = exercises.find(item => item.id === id);
@@ -1305,10 +1132,9 @@
         } catch (e) {
           setSyncStatus('Sync Failed ⚠️', true);
         }
-      }, 500);
+      }, 450);
     };
 
-    // Edit Exercise Modal
     window.openEditExerciseModal = function(id) {
       const ex = exercises.find(item => item.id === id);
       if (!ex) return;
@@ -1482,7 +1308,6 @@
     exerciseModal.onclick = (e) => { if (e.target === exerciseModal) exerciseModal.classList.remove('open'); };
     lightboxModal.onclick = () => lightboxModal.classList.remove('open');
 
-    // Rename Split
     renameSplitBtn.onclick = async () => {
       if (!currentUser) return;
       const activeSplit = splits.find(s => s.id === activeSplitId);
@@ -1509,7 +1334,6 @@
       }
     };
 
-    // Delete Split
     deleteSplitBtn.onclick = async () => {
       if (!currentUser || splits.length <= 1) return;
       const splitToDelete = splits.find(s => s.id === activeSplitId);
@@ -1537,7 +1361,6 @@
       }
     };
 
-    // Save New or Edited Exercise
     exerciseForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       if (!currentUser) return;
