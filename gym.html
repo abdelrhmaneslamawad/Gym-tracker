@@ -681,9 +681,8 @@
       signOut
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
-    // استبدل المفتاح اللي تحت بالمفتاح الجديد اللي نسخته من Google Cloud
-    const API_KEY = "AIzaSyBrumyq7zUsOyyGFlDjRujBdhA6k5oE_WY";
-    const PROJECT_ID = "the-gym-184ea";
+    const API_KEY = "AIzaSyAb67vRRih2l04kUnDU06FP3llySC-orpE";
+    const PROJECT_ID = "my-gym-e0c59";
     const FIRESTORE_BASE = `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/(default)/documents`;
 
     const app = initializeApp({
@@ -778,7 +777,7 @@
         'auth/weak-password': 'Password must be at least 6 characters long.',
         'auth/popup-closed-by-user': 'Google sign-in popup was closed.',
         'auth/unauthorized-domain': 'Add abdelrhmaneslamawad.github.io to Authorized Domains.',
-        'auth/operation-not-allowed': 'This sign-in method is currently disabled.'
+        'auth/operation-not-allowed': 'Enable Google/Email sign-in in Authentication -> Sign-in method.'
       };
 
       let cleanMsg = map[code];
@@ -927,7 +926,7 @@
         setSyncStatus('Synced ☁️', false);
       } catch (err) {
         console.error('Sync error:', err);
-        setSyncStatus('Offline ⚠️', true);
+        setSyncStatus('Check Rules ⚠️', true);
       } finally {
         isSyncing = false;
       }
