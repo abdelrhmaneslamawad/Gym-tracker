@@ -1,0 +1,1454 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>Gym Tracker</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-light: #334155;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --success: #10b981;
+      --danger: #ef4444;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --border: #334155;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 90px;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Loading & Bouncing Blue Dots */
+    .center-screen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .connecting-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: 0.3px;
+    }
+
+    .bouncing-dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding-top: 6px;
+    }
+
+    .bouncing-dots span {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background-color: var(--primary);
+      box-shadow: 0 0 10px rgba(59, 130, 246, 0.75);
+      display: inline-block;
+      animation: dotBounce 0.9s infinite ease-in-out;
+    }
+
+    .bouncing-dots span:nth-child(2) {
+      animation-delay: 0.16s;
+    }
+
+    .bouncing-dots span:nth-child(3) {
+      animation-delay: 0.32s;
+    }
+
+    @keyframes dotBounce {
+      0%, 60%, 100% {
+        transform: translateY(0);
+        opacity: 0.6;
+      }
+      30% {
+        transform: translateY(-10px);
+        opacity: 1;
+      }
+    }
+
+    /* Auth Card */
+    .auth-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 28px 24px;
+      width: 100%;
+      max-width: 400px;
+    }
+
+    .auth-card h1 {
+      text-align: center;
+      font-size: 1.5rem;
+      margin-bottom: 6px;
+    }
+
+    .auth-card p {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      margin-bottom: 22px;
+    }
+
+    .error-msg {
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      margin-bottom: 14px;
+      display: none;
+      line-height: 1.45;
+    }
+
+    /* Header */
+    header {
+      background: rgba(15, 23, 42, 0.9);
+      backdrop-filter: blur(10px);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    header h1 {
+      font-size: 1.25rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sync-badge {
+      font-size: 0.78rem;
+      color: var(--success);
+      background: rgba(16, 185, 129, 0.15);
+      padding: 4px 10px;
+      border-radius: 20px;
+      cursor: pointer;
+    }
+
+    /* Muscle Splits Tabs */
+    .splits-bar {
+      display: flex;
+      gap: 8px;
+      padding: 14px 20px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+    }
+
+    .splits-bar::-webkit-scrollbar { display: none; }
+
+    .split-tab {
+      background: var(--surface);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      padding: 9px 16px;
+      border-radius: 25px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s;
+    }
+
+    .split-tab.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .split-tab.add-split {
+      border-style: dashed;
+      color: var(--primary);
+      background: transparent;
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+      gap: 10px;
+    }
+
+    .section-header h2 { font-size: 1.3rem; }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.1s, background 0.2s;
+    }
+
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-secondary { background: var(--surface-light); color: var(--text); }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-muted);
+      padding: 6px 10px;
+      font-size: 0.85rem;
+    }
+
+    .btn-ghost:hover {
+      color: var(--text);
+      background: rgba(148, 163, 184, 0.14);
+    }
+
+    .btn-danger-ghost {
+      background: transparent;
+      color: var(--text-muted);
+      padding: 6px 10px;
+      font-size: 0.85rem;
+    }
+
+    .btn-danger-ghost:hover {
+      color: var(--danger);
+      background: rgba(239, 68, 68, 0.1);
+    }
+
+    /* Exercises Grid */
+    .exercises-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 16px;
+    }
+
+    .exercise-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card-top {
+      display: flex;
+      gap: 12px;
+      padding: 14px;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .exercise-img {
+      width: 72px;
+      height: 72px;
+      border-radius: 10px;
+      object-fit: cover;
+      background: var(--surface-light);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.8rem;
+      cursor: pointer;
+    }
+
+    .exercise-info { flex: 1; min-width: 0; }
+
+    .exercise-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+      word-break: break-word;
+    }
+
+    .exercise-date {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .card-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    /* Controls Block */
+    .controls-body {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .stat-box {
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .stat-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .stat-label {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .stat-input-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .stat-input {
+      width: 115px;
+      background: var(--surface);
+      border: 1px solid var(--primary);
+      color: #fff;
+      font-size: 1.25rem;
+      font-weight: 800;
+      text-align: center;
+      padding: 6px 8px;
+      border-radius: 8px;
+      outline: none;
+    }
+
+    .stat-unit {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .quick-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .q-btn {
+      flex: 1;
+      min-width: 44px;
+      padding: 8px 4px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-light);
+      color: var(--text);
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .q-btn.plus {
+      background: rgba(59, 130, 246, 0.18);
+      border-color: rgba(59, 130, 246, 0.4);
+      color: #93c5fd;
+    }
+
+    .q-btn.minus {
+      background: rgba(239, 68, 68, 0.12);
+      border-color: rgba(239, 68, 68, 0.3);
+      color: #fca5a5;
+    }
+
+    .q-btn:active { transform: scale(0.95); }
+
+    .empty-state {
+      text-align: center;
+      padding: 50px 20px;
+      color: var(--text-muted);
+      background: var(--surface);
+      border-radius: var(--radius);
+      border: 1px dashed var(--border);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 430px;
+      padding: 22px;
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+
+    .modal h3 { margin-bottom: 16px; font-size: 1.2rem; }
+
+    .form-group { margin-bottom: 14px; }
+
+    .form-group label {
+      display: block;
+      font-size: 0.9rem;
+      margin-bottom: 6px;
+      color: var(--text-muted);
+    }
+
+    .form-control {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 1rem;
+      outline: none;
+    }
+
+    .form-control:focus { border-color: var(--primary); }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.88rem;
+      color: #fca5a5;
+      margin-top: 8px;
+      cursor: pointer;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .modal-actions .btn { flex: 1; }
+
+    .lightbox-img {
+      max-width: 92vw;
+      max-height: 85vh;
+      border-radius: 12px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Loading Screen -->
+  <div id="loadingScreen" class="center-screen">
+    <div class="connecting-wrap">
+      <span>Connecting</span>
+      <span class="bouncing-dots" aria-hidden="true">
+        <span></span>
+        <span></span>
+        <span></span>
+      </span>
+    </div>
+  </div>
+
+  <!-- Auth Screen -->
+  <div id="authScreen" class="center-screen hidden">
+    <div class="auth-card">
+      <h1>🏋️ Gym Tracker</h1>
+      <p>Sign in to sync your workouts</p>
+      <div id="authError" class="error-msg"></div>
+      <form id="authForm">
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email" id="authEmail" class="form-control" placeholder="name@example.com" required />
+        </div>
+        <div class="form-group">
+          <label>Password (min. 6 characters)</label>
+          <input type="password" id="authPassword" class="form-control" minlength="6" required />
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 18px;">
+          <button type="submit" id="loginBtn" class="btn btn-primary" style="width: 100%;">Sign In</button>
+          <button type="button" id="registerBtn" class="btn btn-secondary" style="width: 100%;">Create New Account</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Main App Interface -->
+  <div id="appScreen" class="hidden">
+    <header>
+      <h1>Gym Tracker 💀</h1>
+      <div class="header-actions">
+        <span id="syncBadge" class="sync-badge" title="Click to force sync">Synced ☁️</span>
+        <button id="logoutBtn" class="btn btn-danger-ghost">Logout</button>
+      </div>
+    </header>
+
+    <nav id="splitsBar" class="splits-bar"></nav>
+
+    <main class="container">
+      <div class="section-header">
+        <h2 id="currentSplitTitle">🏋️ Chest</h2>
+        <div style="display: flex; gap: 6px; align-items: center;">
+          <button id="renameSplitBtn" class="btn btn-ghost" title="Rename Split">✏️ Rename</button>
+          <button id="deleteSplitBtn" class="btn btn-danger-ghost" title="Delete Split">🗑️ Delete</button>
+          <button id="openAddModalBtn" class="btn btn-primary">+ Add Exercise</button>
+        </div>
+      </div>
+
+      <div id="exercisesGrid" class="exercises-grid"></div>
+    </main>
+  </div>
+
+  <!-- Add / Edit Exercise Modal -->
+  <div id="exerciseModal" class="modal-backdrop">
+    <div class="modal">
+      <h3 id="modalTitle">Add New Exercise</h3>
+      <form id="exerciseForm">
+        <div class="form-group">
+          <label>Exercise Name</label>
+          <input type="text" id="exName" class="form-control" placeholder="e.g., Incline Dumbbell Bench Press" required />
+        </div>
+
+        <div class="form-group">
+          <label id="exFileLabel">Exercise Image (Optional - from device)</label>
+          <input type="file" id="exImageFile" class="form-control" accept="image/*" />
+        </div>
+
+        <div class="form-group">
+          <label>Or Image URL (Optional)</label>
+          <input type="url" id="exImageUrl" class="form-control" placeholder="https://..." />
+          <label id="removeImageWrap" class="checkbox-row hidden">
+            <input type="checkbox" id="removeImageCheck" />
+            <span>Remove current image</span>
+          </label>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Current Weight (kg)</label>
+            <input type="number" id="exWeight" class="form-control" step="any" min="0" value="10" required />
+          </div>
+          <div class="form-group">
+            <label>Reps</label>
+            <input type="number" id="exReps" class="form-control" min="0" value="10" required />
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" id="closeModalBtn" class="btn btn-secondary">Cancel</button>
+          <button type="submit" id="saveExBtn" class="btn btn-primary">Save Exercise</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Image Preview Lightbox -->
+  <div id="lightboxModal" class="modal-backdrop">
+    <img id="lightboxImg" class="lightbox-img" src="" alt="Exercise image" />
+  </div>
+
+  <script>
+    const API_KEY = "AIzaSyBrumyq7zUsOyyGFlDjRujBdhA6k5oE_WY";
+    const PROJECT_ID = "the-gym-184ea";
+    const FIRESTORE_BASE = `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/(default)/documents`;
+
+    const DEFAULT_SPLITS = [
+      { id: 'chest', name: '🏋️ Chest', order: 1 },
+      { id: 'back', name: '🔙 Back', order: 2 },
+      { id: 'legs', name: '🦵 Legs', order: 3 },
+      { id: 'shoulders', name: '🛡️ Shoulders', order: 4 },
+      { id: 'biceps', name: '💪 Biceps', order: 5 },
+      { id: 'triceps', name: '🦾 Triceps', order: 6 }
+    ];
+
+    const SPLIT_EMOJI_MAP = {
+      chest: '🏋️',
+      back: '🔙',
+      legs: '🦵',
+      leg: '🦵',
+      shoulders: '🛡️',
+      shoulder: '🛡️',
+      biceps: '💪',
+      bicep: '💪',
+      triceps: '🦾',
+      tricep: '🦾',
+      arms: '💪',
+      abs: '🍫',
+      core: '🍫',
+      calves: '🦶',
+      calf: '🦶',
+      forearms: '✊',
+      cardio: '🏃',
+      push: '🔥',
+      pull: '⚡',
+      glutes: '🍑'
+    };
+
+    function formatSplitNameWithEmoji(rawName) {
+      const trimmed = rawName.trim();
+      const firstWord = trimmed.split(/\s+/)[0].toLowerCase().replace(/[^a-z]/g, '');
+      const emoji = SPLIT_EMOJI_MAP[firstWord];
+      if (emoji && !trimmed.startsWith(emoji)) {
+        return `${emoji} ${trimmed}`;
+      }
+      return trimmed;
+    }
+
+    let session = null;
+    try {
+      session = JSON.parse(localStorage.getItem('gym_auth_session') || 'null');
+    } catch (e) {
+      session = null;
+    }
+
+    let splits = [];
+    let exercises = [];
+    let activeSplitId = localStorage.getItem('active_split_id') || 'chest';
+    let editingExerciseId = null;
+    let pollInterval = null;
+    let isSyncing = false;
+    let lastDataHash = '';
+
+    const loadingScreen = document.getElementById('loadingScreen');
+    const authScreen = document.getElementById('authScreen');
+    const appScreen = document.getElementById('appScreen');
+    const authError = document.getElementById('authError');
+    const syncBadge = document.getElementById('syncBadge');
+
+    const splitsBar = document.getElementById('splitsBar');
+    const currentSplitTitle = document.getElementById('currentSplitTitle');
+    const renameSplitBtn = document.getElementById('renameSplitBtn');
+    const deleteSplitBtn = document.getElementById('deleteSplitBtn');
+    const exercisesGrid = document.getElementById('exercisesGrid');
+
+    const exerciseModal = document.getElementById('exerciseModal');
+    const modalTitle = document.getElementById('modalTitle');
+    const exerciseForm = document.getElementById('exerciseForm');
+    const exFileLabel = document.getElementById('exFileLabel');
+    const removeImageWrap = document.getElementById('removeImageWrap');
+    const removeImageCheck = document.getElementById('removeImageCheck');
+    const saveExBtn = document.getElementById('saveExBtn');
+
+    const lightboxModal = document.getElementById('lightboxModal');
+    const lightboxImg = document.getElementById('lightboxImg');
+
+    function setSyncStatus(text, isWarning = false) {
+      syncBadge.textContent = text;
+      syncBadge.style.color = isWarning ? '#fbbf24' : '#10b981';
+      syncBadge.style.background = isWarning ? 'rgba(251, 191, 36, 0.15)' : 'rgba(16, 185, 129, 0.15)';
+    }
+
+    function saveLocalCache() {
+      if (!session || !session.uid) return;
+      const payload = JSON.stringify({ splits, exercises });
+      lastDataHash = payload;
+      try {
+        localStorage.setItem(`gym_cache_${session.uid}`, payload);
+      } catch (e) {
+        console.warn('Cache storage limit reached');
+      }
+    }
+
+    function showAuthError(rawMsg) {
+      const map = {
+        'EMAIL_NOT_FOUND': 'No account found with this email.',
+        'INVALID_PASSWORD': 'Incorrect password.',
+        'INVALID_LOGIN_CREDENTIALS': 'Invalid email or password.',
+        'EMAIL_EXISTS': 'This email is already registered. Click Sign In instead.',
+        'INVALID_EMAIL': 'Please enter a valid email address.',
+        'OPERATION_NOT_ALLOWED': 'Email/Password sign-in is disabled in Firebase Console -> Authentication.',
+        'USER_DISABLED': 'This account has been disabled.'
+      };
+      let friendly = map[rawMsg];
+      if (!friendly && rawMsg && rawMsg.startsWith('WEAK_PASSWORD')) {
+        friendly = 'Password must be at least 6 characters long.';
+      }
+      authError.textContent = friendly || ('Error: ' + rawMsg);
+      authError.style.display = 'block';
+    }
+
+    function escapeHTML(str) {
+      if (!str) return '';
+      const div = document.createElement('div');
+      div.textContent = String(str);
+      return div.innerHTML;
+    }
+
+    function isSafeImageSrc(src) {
+      return typeof src === 'string' && (src.startsWith('data:image/') || src.startsWith('https://') || src.startsWith('http://'));
+    }
+
+    function formatDate(isoString) {
+      if (!isoString) return 'Just now';
+      const d = new Date(isoString);
+      return d.toLocaleDateString('en-US', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+    }
+
+    function compressImage(file) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            const maxDim = 300;
+            let w = img.width;
+            let h = img.height;
+            if (w > h && w > maxDim) {
+              h = Math.round((h * maxDim) / w);
+              w = maxDim;
+            } else if (h > maxDim) {
+              w = Math.round((w * maxDim) / h);
+              h = maxDim;
+            }
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL('image/jpeg', 0.65));
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // Firestore Field Converters
+    function toFirestoreFields(obj) {
+      const fields = {};
+      for (const [key, val] of Object.entries(obj)) {
+        if (typeof val === 'string') fields[key] = { stringValue: val };
+        else if (typeof val === 'number') fields[key] = { doubleValue: val };
+        else if (typeof val === 'boolean') fields[key] = { booleanValue: val };
+      }
+      return fields;
+    }
+
+    function fromFirestoreDoc(docObj) {
+      const id = docObj.name.split('/').pop();
+      const data = { id };
+      const fields = docObj.fields || {};
+      for (const [key, valObj] of Object.entries(fields)) {
+        if ('stringValue' in valObj) data[key] = valObj.stringValue;
+        else if ('integerValue' in valObj) data[key] = Number(valObj.integerValue);
+        else if ('doubleValue' in valObj) data[key] = Number(valObj.doubleValue);
+        else if ('booleanValue' in valObj) data[key] = Boolean(valObj.booleanValue);
+      }
+      return data;
+    }
+
+    // Auth REST API
+    async function authRequest(endpoint, email, password) {
+      const res = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:${endpoint}?key=${API_KEY}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password, returnSecureToken: true })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error && data.error.message ? data.error.message : 'AUTH_FAILED');
+      }
+      session = {
+        uid: data.localId,
+        email: data.email,
+        idToken: data.idToken,
+        refreshToken: data.refreshToken,
+        expiresAt: Date.now() + (Number(data.expiresIn) - 120) * 1000
+      };
+      localStorage.setItem('gym_auth_session', JSON.stringify(session));
+      return session;
+    }
+
+    async function ensureValidToken() {
+      if (!session) throw new Error('NO_SESSION');
+      if (Date.now() < session.expiresAt) return session.idToken;
+
+      const res = await fetch(`https://securetoken.googleapis.com/v1/token?key=${API_KEY}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: `grant_type=refresh_token&refresh_token=${encodeURIComponent(session.refreshToken)}`
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        if (res.status === 400 || res.status === 401) {
+          logoutUser();
+        }
+        throw new Error('SESSION_EXPIRED');
+      }
+      session.idToken = data.id_token;
+      session.refreshToken = data.refresh_token;
+      session.expiresAt = Date.now() + (Number(data.expires_in) - 120) * 1000;
+      localStorage.setItem('gym_auth_session', JSON.stringify(session));
+      return session.idToken;
+    }
+
+    async function firestoreFetch(path, options = {}) {
+      const token = await ensureValidToken();
+      const res = await fetch(`${FIRESTORE_BASE}${path}`, {
+        ...options,
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json',
+          ...(options.headers || {})
+        }
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        const msg = data.error && data.error.message ? data.error.message : 'FIRESTORE_ERROR';
+        throw new Error(msg);
+      }
+      return data;
+    }
+
+    // Cloud Sync Functions
+    async function syncFromCloud(showLoadingBadge = false) {
+      if (!session || isSyncing) return;
+      isSyncing = true;
+      if (showLoadingBadge) setSyncStatus('Syncing...', true);
+
+      try {
+        const [splitsRes, exRes] = await Promise.all([
+          firestoreFetch(`/users/${session.uid}/splits?pageSize=100`),
+          firestoreFetch(`/users/${session.uid}/exercises?pageSize=300`)
+        ]);
+
+        let loadedSplits = (splitsRes.documents || []).map(fromFirestoreDoc);
+        if (loadedSplits.length === 0) {
+          await Promise.all(DEFAULT_SPLITS.map(s =>
+            firestoreFetch(`/users/${session.uid}/splits/${s.id}`, {
+              method: 'PATCH',
+              body: JSON.stringify({ fields: toFirestoreFields({ name: s.name, order: s.order }) })
+            })
+          ));
+          loadedSplits = [...DEFAULT_SPLITS];
+        }
+
+        loadedSplits.sort((a, b) => (a.order || 0) - (b.order || 0));
+
+        if (loadedSplits.length > 0 && !loadedSplits.some(s => s.id === activeSplitId)) {
+          activeSplitId = loadedSplits[0].id;
+          localStorage.setItem('active_split_id', activeSplitId);
+        }
+
+        const loadedExercises = (exRes.documents || []).map(fromFirestoreDoc);
+        loadedExercises.sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+
+        const newHash = JSON.stringify({ splits: loadedSplits, exercises: loadedExercises });
+        if (newHash !== lastDataHash) {
+          splits = loadedSplits;
+          exercises = loadedExercises;
+          saveLocalCache();
+          renderSplits();
+          renderExercises();
+        }
+
+        setSyncStatus('Synced ☁️', false);
+      } catch (err) {
+        console.error('Sync error:', err);
+        setSyncStatus('Offline ⚠️', true);
+      } finally {
+        isSyncing = false;
+      }
+    }
+
+    syncBadge.addEventListener('click', () => syncFromCloud(true));
+
+    function logoutUser() {
+      session = null;
+      lastDataHash = '';
+      localStorage.removeItem('gym_auth_session');
+      if (pollInterval) clearInterval(pollInterval);
+      appScreen.classList.add('hidden');
+      loadingScreen.classList.add('hidden');
+      authScreen.classList.remove('hidden');
+    }
+
+    function enterApp() {
+      let cached = null;
+      try {
+        cached = JSON.parse(localStorage.getItem(`gym_cache_${session.uid}`) || 'null');
+      } catch (e) {
+        cached = null;
+      }
+
+      if (cached && cached.splits && cached.splits.length > 0) {
+        splits = cached.splits;
+        exercises = cached.exercises || [];
+        lastDataHash = JSON.stringify({ splits, exercises });
+      } else {
+        splits = [...DEFAULT_SPLITS];
+        exercises = [];
+      }
+
+      loadingScreen.classList.add('hidden');
+      authScreen.classList.add('hidden');
+      appScreen.classList.remove('hidden');
+      renderSplits();
+      renderExercises();
+
+      syncFromCloud(true).catch(err => console.error('Background sync error:', err));
+
+      if (pollInterval) clearInterval(pollInterval);
+      pollInterval = setInterval(() => {
+        const isTyping = document.activeElement && document.activeElement.classList.contains('stat-input');
+        const isModalOpen = exerciseModal.classList.contains('open');
+        if (document.visibilityState === 'visible' && !isTyping && !isModalOpen) {
+          syncFromCloud(false);
+        }
+      }, 15000);
+    }
+
+    // Auth Form Handlers
+    document.getElementById('authForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      authError.style.display = 'none';
+      const email = document.getElementById('authEmail').value.trim();
+      const pass = document.getElementById('authPassword').value;
+      const loginBtn = document.getElementById('loginBtn');
+      loginBtn.disabled = true;
+      loginBtn.textContent = 'Signing in...';
+      try {
+        await authRequest('signInWithPassword', email, pass);
+        enterApp();
+      } catch (err) {
+        showAuthError(err.message);
+      } finally {
+        loginBtn.disabled = false;
+        loginBtn.textContent = 'Sign In';
+      }
+    });
+
+    document.getElementById('registerBtn').addEventListener('click', async () => {
+      authError.style.display = 'none';
+      const email = document.getElementById('authEmail').value.trim();
+      const pass = document.getElementById('authPassword').value;
+      if (!email) {
+        showAuthError('INVALID_EMAIL');
+        return;
+      }
+      if (pass.length < 6) {
+        showAuthError('WEAK_PASSWORD');
+        return;
+      }
+      const registerBtn = document.getElementById('registerBtn');
+      registerBtn.disabled = true;
+      registerBtn.textContent = 'Creating account...';
+      try {
+        await authRequest('signUp', email, pass);
+        enterApp();
+      } catch (err) {
+        showAuthError(err.message);
+      } finally {
+        registerBtn.disabled = false;
+        registerBtn.textContent = 'Create New Account';
+      }
+    });
+
+    document.getElementById('logoutBtn').addEventListener('click', logoutUser);
+
+    // Render Splits
+    function renderSplits() {
+      splitsBar.innerHTML = '';
+      splits.forEach(split => {
+        const btn = document.createElement('button');
+        btn.className = `split-tab ${split.id === activeSplitId ? 'active' : ''}`;
+        btn.textContent = split.name;
+        btn.onclick = () => {
+          activeSplitId = split.id;
+          localStorage.setItem('active_split_id', activeSplitId);
+          renderSplits();
+          renderExercises();
+        };
+        splitsBar.appendChild(btn);
+      });
+
+      const addBtn = document.createElement('button');
+      addBtn.className = 'split-tab add-split';
+      addBtn.textContent = '+ New Split';
+      addBtn.onclick = async () => {
+        const name = prompt('Enter new split name (e.g., Abs, Calves, Push):');
+        if (name && name.trim() && session) {
+          const id = 'split_' + Date.now();
+          const formatted = formatSplitNameWithEmoji(name);
+          const order = splits.length + 1;
+          splits.push({ id, name: formatted, order });
+          activeSplitId = id;
+          localStorage.setItem('active_split_id', activeSplitId);
+          saveLocalCache();
+          renderSplits();
+          renderExercises();
+
+          setSyncStatus('Saving...', true);
+          try {
+            await firestoreFetch(`/users/${session.uid}/splits/${id}`, {
+              method: 'PATCH',
+              body: JSON.stringify({ fields: toFirestoreFields({ name: formatted, order }) })
+            });
+            setSyncStatus('Synced ☁️', false);
+          } catch (e) {
+            setSyncStatus('Sync Failed ⚠️', true);
+          }
+        }
+      };
+      splitsBar.appendChild(addBtn);
+    }
+
+    // Weight & Reps Updates
+    window.adjustValue = async function(id, field, delta) {
+      if (!session) return;
+      const ex = exercises.find(item => item.id === id);
+      if (!ex) return;
+      const current = Number(ex[field]) || 0;
+      const next = Math.max(0, Math.round((current + delta) * 100) / 100);
+      const now = new Date().toISOString();
+
+      ex[field] = next;
+      ex.updatedAt = now;
+      saveLocalCache();
+      renderExercises();
+
+      setSyncStatus('Saving...', true);
+      try {
+        await firestoreFetch(`/users/${session.uid}/exercises/${id}?updateMask.fieldPaths=${field}&updateMask.fieldPaths=updatedAt`, {
+          method: 'PATCH',
+          body: JSON.stringify({ fields: toFirestoreFields({ [field]: next, updatedAt: now }) })
+        });
+        setSyncStatus('Synced ☁️', false);
+      } catch (e) {
+        setSyncStatus('Sync Failed ⚠️', true);
+      }
+    };
+
+    const typingTimers = {};
+    window.setDirectValue = function(id, field, rawValue) {
+      if (!session) return;
+      const ex = exercises.find(item => item.id === id);
+      if (!ex) return;
+      const val = parseFloat(rawValue);
+      const safeVal = isNaN(val) ? 0 : Math.max(0, val);
+      const now = new Date().toISOString();
+
+      ex[field] = safeVal;
+      ex.updatedAt = now;
+      saveLocalCache();
+      setSyncStatus('Saving...', true);
+
+      clearTimeout(typingTimers[`${id}_${field}`]);
+      typingTimers[`${id}_${field}`] = setTimeout(async () => {
+        try {
+          await firestoreFetch(`/users/${session.uid}/exercises/${id}?updateMask.fieldPaths=${field}&updateMask.fieldPaths=updatedAt`, {
+            method: 'PATCH',
+            body: JSON.stringify({ fields: toFirestoreFields({ [field]: safeVal, updatedAt: now }) })
+          });
+          setSyncStatus('Synced ☁️', false);
+        } catch (e) {
+          setSyncStatus('Sync Failed ⚠️', true);
+        }
+      }, 500);
+    };
+
+    // Edit Exercise Modal
+    window.openEditExerciseModal = function(id) {
+      const ex = exercises.find(item => item.id === id);
+      if (!ex) return;
+
+      editingExerciseId = id;
+      modalTitle.textContent = 'Edit Exercise';
+      saveExBtn.textContent = 'Save Changes';
+      exFileLabel.textContent = 'Replace Image (Optional - leave empty to keep current)';
+
+      exerciseForm.reset();
+      document.getElementById('exName').value = ex.name;
+      document.getElementById('exWeight').value = ex.weight;
+      document.getElementById('exReps').value = ex.reps;
+
+      if (ex.image && (ex.image.startsWith('http://') || ex.image.startsWith('https://'))) {
+        document.getElementById('exImageUrl').value = ex.image;
+      }
+
+      if (ex.image) {
+        removeImageWrap.classList.remove('hidden');
+        removeImageCheck.checked = false;
+      } else {
+        removeImageWrap.classList.add('hidden');
+      }
+
+      exerciseModal.classList.add('open');
+    };
+
+    window.deleteExercise = async function(id) {
+      if (!session || !confirm('Are you sure you want to delete this exercise?')) return;
+      exercises = exercises.filter(item => item.id !== id);
+      saveLocalCache();
+      renderExercises();
+
+      setSyncStatus('Deleting...', true);
+      try {
+        await firestoreFetch(`/users/${session.uid}/exercises/${id}`, { method: 'DELETE' });
+        setSyncStatus('Synced ☁️', false);
+      } catch (e) {
+        setSyncStatus('Sync Failed ⚠️', true);
+      }
+    };
+
+    window.openLightboxById = function(id) {
+      const ex = exercises.find(item => item.id === id);
+      if (!ex || !isSafeImageSrc(ex.image)) return;
+      lightboxImg.src = ex.image;
+      lightboxModal.classList.add('open');
+    };
+
+    function renderExercises() {
+      const activeSplit = splits.find(s => s.id === activeSplitId) || splits[0];
+      if (!activeSplit) return;
+
+      currentSplitTitle.textContent = activeSplit.name;
+      deleteSplitBtn.style.display = splits.length > 1 ? 'inline-flex' : 'none';
+
+      const activeEl = document.activeElement;
+      const focusedId = activeEl && activeEl.dataset ? activeEl.dataset.exId : null;
+      const focusedField = activeEl && activeEl.dataset ? activeEl.dataset.field : null;
+      const focusedVal = activeEl ? activeEl.value : null;
+
+      const filtered = exercises.filter(ex => ex.splitId === activeSplit.id);
+
+      if (filtered.length === 0) {
+        exercisesGrid.innerHTML = `
+          <div class="empty-state" style="grid-column: 1 / -1;">
+            <p style="font-size: 1.1rem; margin-bottom: 8px;">No exercises added in <strong>${escapeHTML(activeSplit.name)}</strong> yet</p>
+            <p style="font-size: 0.9rem;">Click <strong>"+ Add Exercise"</strong> above to get started.</p>
+          </div>
+        `;
+        return;
+      }
+
+      exercisesGrid.innerHTML = filtered.map(ex => {
+        const hasValidImg = isSafeImageSrc(ex.image);
+        return `
+        <div class="exercise-card">
+          <div class="card-top">
+            ${hasValidImg
+              ? `<img src="${escapeHTML(ex.image)}" class="exercise-img" onclick="openLightboxById('${ex.id}')" alt="${escapeHTML(ex.name)}" />`
+              : `<div class="exercise-img">💪</div>`
+            }
+            <div class="exercise-info">
+              <div class="exercise-title">${escapeHTML(ex.name)}</div>
+              <div class="exercise-date">Last updated: ${formatDate(ex.updatedAt)}</div>
+            </div>
+            <div class="card-actions">
+              <button class="btn btn-ghost" onclick="openEditExerciseModal('${ex.id}')" title="Edit Exercise">✏️</button>
+              <button class="btn btn-danger-ghost" onclick="deleteExercise('${ex.id}')" title="Delete Exercise">🗑️</button>
+            </div>
+          </div>
+
+          <div class="controls-body">
+            <div class="stat-box">
+              <div class="stat-header">
+                <span class="stat-label">Weight</span>
+                <div class="stat-input-wrap">
+                  <input
+                    type="number"
+                    step="any"
+                    min="0"
+                    class="stat-input"
+                    data-ex-id="${ex.id}"
+                    data-field="weight"
+                    value="${ex.weight}"
+                    oninput="setDirectValue('${ex.id}', 'weight', this.value)"
+                  />
+                  <span class="stat-unit">kg</span>
+                </div>
+              </div>
+              <div class="quick-btns">
+                <button class="q-btn minus" onclick="adjustValue('${ex.id}', 'weight', -5)">-5</button>
+                <button class="q-btn minus" onclick="adjustValue('${ex.id}', 'weight', -2.5)">-2.5</button>
+                <button class="q-btn minus" onclick="adjustValue('${ex.id}', 'weight', -1)">-1</button>
+                <button class="q-btn plus" onclick="adjustValue('${ex.id}', 'weight', 1)">+1</button>
+                <button class="q-btn plus" onclick="adjustValue('${ex.id}', 'weight', 2.5)">+2.5</button>
+                <button class="q-btn plus" onclick="adjustValue('${ex.id}', 'weight', 5)">+5</button>
+                <button class="q-btn plus" onclick="adjustValue('${ex.id}', 'weight', 10)">+10</button>
+              </div>
+            </div>
+
+            <div class="stat-box">
+              <div class="stat-header">
+                <span class="stat-label">Reps</span>
+                <div class="stat-input-wrap">
+                  <input
+                    type="number"
+                    min="0"
+                    class="stat-input"
+                    data-ex-id="${ex.id}"
+                    data-field="reps"
+                    value="${ex.reps}"
+                    oninput="setDirectValue('${ex.id}', 'reps', this.value)"
+                  />
+                  <span class="stat-unit">reps</span>
+                </div>
+              </div>
+              <div class="quick-btns">
+                <button class="q-btn minus" onclick="adjustValue('${ex.id}', 'reps', -2)">-2</button>
+                <button class="q-btn minus" onclick="adjustValue('${ex.id}', 'reps', -1)">-1</button>
+                <button class="q-btn plus" onclick="adjustValue('${ex.id}', 'reps', 1)">+1</button>
+                <button class="q-btn plus" onclick="adjustValue('${ex.id}', 'reps', 2)">+2</button>
+                <button class="q-btn plus" onclick="adjustValue('${ex.id}', 'reps', 5)">+5</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `}).join('');
+
+      if (focusedId && focusedField) {
+        const targetInput = exercisesGrid.querySelector(`input[data-ex-id="${focusedId}"][data-field="${focusedField}"]`);
+        if (targetInput) {
+          targetInput.value = focusedVal;
+          targetInput.focus();
+        }
+      }
+    }
+
+    document.getElementById('openAddModalBtn').onclick = () => {
+      editingExerciseId = null;
+      modalTitle.textContent = 'Add New Exercise';
+      saveExBtn.textContent = 'Save Exercise';
+      exFileLabel.textContent = 'Exercise Image (Optional - from device)';
+      removeImageWrap.classList.add('hidden');
+      exerciseForm.reset();
+      exerciseModal.classList.add('open');
+    };
+
+    document.getElementById('closeModalBtn').onclick = () => exerciseModal.classList.remove('open');
+    exerciseModal.onclick = (e) => { if (e.target === exerciseModal) exerciseModal.classList.remove('open'); };
+    lightboxModal.onclick = () => lightboxModal.classList.remove('open');
+
+    // Rename Split
+    renameSplitBtn.onclick = async () => {
+      if (!session) return;
+      const activeSplit = splits.find(s => s.id === activeSplitId);
+      if (!activeSplit) return;
+
+      const newName = prompt('Enter new split name:', activeSplit.name);
+      if (newName && newName.trim() && newName.trim() !== activeSplit.name) {
+        const formatted = formatSplitNameWithEmoji(newName);
+        activeSplit.name = formatted;
+        saveLocalCache();
+        renderSplits();
+        renderExercises();
+
+        setSyncStatus('Saving...', true);
+        try {
+          await firestoreFetch(`/users/${session.uid}/splits/${activeSplitId}?updateMask.fieldPaths=name`, {
+            method: 'PATCH',
+            body: JSON.stringify({ fields: toFirestoreFields({ name: formatted }) })
+          });
+          setSyncStatus('Synced ☁️', false);
+        } catch (e) {
+          setSyncStatus('Sync Failed ⚠️', true);
+        }
+      }
+    };
+
+    // Delete Split
+    deleteSplitBtn.onclick = async () => {
+      if (!session || splits.length <= 1) return;
+      const splitToDelete = splits.find(s => s.id === activeSplitId);
+      if (!splitToDelete || !confirm(`Delete the "${splitToDelete.name}" split and all its exercises?`)) return;
+
+      const deletedId = splitToDelete.id;
+      const toDelete = exercises.filter(ex => ex.splitId === deletedId);
+      exercises = exercises.filter(ex => ex.splitId !== deletedId);
+      splits = splits.filter(s => s.id !== deletedId);
+      activeSplitId = splits[0].id;
+      localStorage.setItem('active_split_id', activeSplitId);
+      saveLocalCache();
+      renderSplits();
+      renderExercises();
+
+      setSyncStatus('Deleting...', true);
+      try {
+        await Promise.all([
+          ...toDelete.map(ex => firestoreFetch(`/users/${session.uid}/exercises/${ex.id}`, { method: 'DELETE' })),
+          firestoreFetch(`/users/${session.uid}/splits/${deletedId}`, { method: 'DELETE' })
+        ]);
+        setSyncStatus('Synced ☁️', false);
+      } catch (e) {
+        setSyncStatus('Sync Failed ⚠️', true);
+      }
+    };
+
+    // Save New or Edited Exercise
+    exerciseForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!session) return;
+
+      const isEditing = Boolean(editingExerciseId);
+      saveExBtn.disabled = true;
+      saveExBtn.textContent = 'Saving...';
+      setSyncStatus('Saving...', true);
+
+      try {
+        const name = document.getElementById('exName').value.trim();
+        const weight = parseFloat(document.getElementById('exWeight').value) || 0;
+        const reps = parseInt(document.getElementById('exReps').value, 10) || 0;
+        const fileInput = document.getElementById('exImageFile');
+        const urlInput = document.getElementById('exImageUrl').value.trim();
+        const now = new Date().toISOString();
+
+        if (isEditing) {
+          const existingEx = exercises.find(item => item.id === editingExerciseId);
+          let image = existingEx ? existingEx.image : '';
+
+          if (fileInput.files && fileInput.files[0]) {
+            image = await compressImage(fileInput.files[0]);
+          } else if (removeImageCheck.checked) {
+            image = '';
+          } else if (urlInput) {
+            image = urlInput;
+          }
+
+          if (existingEx) {
+            Object.assign(existingEx, { name, image, weight, reps, updatedAt: now });
+          }
+          saveLocalCache();
+          renderExercises();
+
+          await firestoreFetch(`/users/${session.uid}/exercises/${editingExerciseId}`, {
+            method: 'PATCH',
+            body: JSON.stringify({
+              fields: toFirestoreFields({
+                splitId: existingEx ? existingEx.splitId : activeSplitId,
+                name,
+                image,
+                weight,
+                reps,
+                createdAt: existingEx ? existingEx.createdAt : now,
+                updatedAt: now
+              })
+            })
+          });
+        } else {
+          let image = urlInput || '';
+          if (fileInput.files && fileInput.files[0]) {
+            image = await compressImage(fileInput.files[0]);
+          }
+
+          const id = 'ex_' + Date.now();
+          const newEx = {
+            id,
+            splitId: activeSplitId,
+            name,
+            image,
+            weight,
+            reps,
+            createdAt: now,
+            updatedAt: now
+          };
+          exercises.unshift(newEx);
+          saveLocalCache();
+          renderExercises();
+
+          await firestoreFetch(`/users/${session.uid}/exercises/${id}`, {
+            method: 'PATCH',
+            body: JSON.stringify({
+              fields: toFirestoreFields({
+                splitId: activeSplitId,
+                name,
+                image,
+                weight,
+                reps,
+                createdAt: now,
+                updatedAt: now
+              })
+            })
+          });
+        }
+
+        editingExerciseId = null;
+        exerciseModal.classList.remove('open');
+        setSyncStatus('Synced ☁️', false);
+      } catch (err) {
+        alert('Save error: ' + err.message);
+        setSyncStatus('Sync Failed ⚠️', true);
+      } finally {
+        saveExBtn.disabled = false;
+        saveExBtn.textContent = isEditing ? 'Save Changes' : 'Save Exercise';
+      }
+    });
+
+    // Startup Flow
+    (function init() {
+      setTimeout(() => {
+        if (session && session.uid) {
+          enterApp();
+        } else {
+          loadingScreen.classList.add('hidden');
+          authScreen.classList.remove('hidden');
+        }
+      }, 300);
+    })();
+  </script>
+</body>
+</html>
