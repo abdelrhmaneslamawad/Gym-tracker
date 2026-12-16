@@ -8,6 +8,9 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="theme-color" content="#0f172a" />
   <title>Gym Tracker</title>
+  <meta name="apple-mobile-web-app-title" content="Gym Tracker" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icon.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="icon.png" />
   <style>
     :root {
       --bg: #0f172a;
@@ -75,23 +78,12 @@
       animation: dotBounce 0.9s infinite ease-in-out;
     }
 
-    .bouncing-dots span:nth-child(2) {
-      animation-delay: 0.16s;
-    }
-
-    .bouncing-dots span:nth-child(3) {
-      animation-delay: 0.32s;
-    }
+    .bouncing-dots span:nth-child(2) { animation-delay: 0.16s; }
+    .bouncing-dots span:nth-child(3) { animation-delay: 0.32s; }
 
     @keyframes dotBounce {
-      0%, 60%, 100% {
-        transform: translateY(0);
-        opacity: 0.6;
-      }
-      30% {
-        transform: translateY(-10px);
-        opacity: 1;
-      }
+      0%, 60%, 100% { transform: translateY(0); opacity: 0.6; }
+      30% { transform: translateY(-10px); opacity: 1; }
     }
 
     /* Auth Card */
@@ -99,9 +91,9 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 18px;
-      padding: 28px 24px;
+      padding: 26px 22px;
       width: 100%;
-      max-width: 400px;
+      max-width: 410px;
     }
 
     .auth-card h1 {
@@ -110,11 +102,74 @@
       margin-bottom: 6px;
     }
 
-    .auth-card p {
+    .auth-card p.subtitle {
       text-align: center;
       color: var(--text-muted);
       font-size: 0.9rem;
-      margin-bottom: 22px;
+      margin-bottom: 18px;
+    }
+
+    .btn-google {
+      width: 100%;
+      background: #ffffff;
+      color: #0f172a;
+      border: none;
+      border-radius: 10px;
+      padding: 11px 16px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: transform 0.1s, opacity 0.2s;
+    }
+
+    .btn-google:active { transform: scale(0.98); }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      margin: 16px 0;
+    }
+
+    .divider::before, .divider::after {
+      content: '';
+      flex: 1;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .divider span { padding: 0 10px; }
+
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--bg);
+      padding: 4px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+      border: 1px solid var(--border);
+    }
+
+    .auth-tab {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 8px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .auth-tab.active {
+      background: var(--surface-light);
+      color: #fff;
     }
 
     .error-msg {
@@ -516,9 +571,30 @@
   <!-- Auth Screen -->
   <div id="authScreen" class="center-screen hidden">
     <div class="auth-card">
-      <h1>🏋️ Gym Tracker</h1>
-      <p>Sign in to sync your workouts</p>
+      <h1>Gym Tracker 💀</h1>
+      <p class="subtitle">Sign in to sync your workouts</p>
       <div id="authError" class="error-msg"></div>
+
+      <!-- Google Sign-In -->
+      <button type="button" id="googleLoginBtn" class="btn-google">
+        <svg width="18" height="18" viewBox="0 0 48 48">
+          <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+          <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+          <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+          <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+        </svg>
+        <span>Continue with Google</span>
+      </button>
+
+      <div class="divider"><span>OR</span></div>
+
+      <!-- Switch between Email and Phone -->
+      <div class="auth-tabs">
+        <button type="button" id="tabEmailBtn" class="auth-tab active">📧 Email</button>
+        <button type="button" id="tabPhoneBtn" class="auth-tab">📱 Phone</button>
+      </div>
+
+      <!-- Email Form -->
       <form id="authForm">
         <div class="form-group">
           <label>Email Address</label>
@@ -533,6 +609,28 @@
           <button type="button" id="registerBtn" class="btn btn-secondary" style="width: 100%;">Create New Account</button>
         </div>
       </form>
+
+      <!-- Phone Form (Invisible reCAPTCHA) -->
+      <div id="phoneAuthBox" class="hidden">
+        <div id="phoneStep1">
+          <div class="form-group">
+            <label>Phone Number (with country code)</label>
+            <input type="tel" id="authPhone" class="form-control" placeholder="+201012345678" dir="ltr" />
+          </div>
+          <button type="button" id="sendOtpBtn" class="btn btn-primary" style="width: 100%;">Send Verification Code</button>
+        </div>
+
+        <div id="phoneStep2" class="hidden">
+          <div class="form-group">
+            <label>6-Digit Verification Code</label>
+            <input type="text" id="authOtpCode" class="form-control" placeholder="123456" maxlength="6" inputmode="numeric" />
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 8px;">
+            <button type="button" id="verifyOtpBtn" class="btn btn-primary" style="width: 100%;">Verify & Sign In</button>
+            <button type="button" id="backToPhoneBtn" class="btn btn-ghost" style="width: 100%;">Change Phone Number</button>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -610,10 +708,30 @@
     <img id="lightboxImg" class="lightbox-img" src="" alt="Exercise image" />
   </div>
 
-  <script>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getAuth,
+      onAuthStateChanged,
+      signInWithEmailAndPassword,
+      createUserWithEmailAndPassword,
+      GoogleAuthProvider,
+      signInWithPopup,
+      RecaptchaVerifier,
+      signInWithPhoneNumber,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
     const API_KEY = "AIzaSyBrumyq7zUsOyyGFlDjRujBdhA6k5oE_WY";
     const PROJECT_ID = "the-gym-184ea";
     const FIRESTORE_BASE = `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/(default)/documents`;
+
+    const app = initializeApp({
+      apiKey: API_KEY,
+      authDomain: `${PROJECT_ID}.firebaseapp.com`,
+      projectId: PROJECT_ID
+    });
+    const auth = getAuth(app);
 
     const DEFAULT_SPLITS = [
       { id: 'chest', name: '🏋️ Chest', order: 1 },
@@ -625,26 +743,11 @@
     ];
 
     const SPLIT_EMOJI_MAP = {
-      chest: '🏋️',
-      back: '🔙',
-      legs: '🦵',
-      leg: '🦵',
-      shoulders: '🛡️',
-      shoulder: '🛡️',
-      biceps: '💪',
-      bicep: '💪',
-      triceps: '🦾',
-      tricep: '🦾',
-      arms: '💪',
-      abs: '🍫',
-      core: '🍫',
-      calves: '🦶',
-      calf: '🦶',
-      forearms: '✊',
-      cardio: '🏃',
-      push: '🔥',
-      pull: '⚡',
-      glutes: '🍑'
+      chest: '🏋️', back: '🔙', legs: '🦵', leg: '🦵',
+      shoulders: '🛡️', shoulder: '🛡️', biceps: '💪', bicep: '💪',
+      triceps: '🦾', tricep: '🦾', arms: '💪', abs: '🍫',
+      core: '🍫', calves: '🦶', calf: '🦶', forearms: '✊',
+      cardio: '🏃', push: '🔥', pull: '⚡', glutes: '🍑'
     };
 
     function formatSplitNameWithEmoji(rawName) {
@@ -657,13 +760,7 @@
       return trimmed;
     }
 
-    let session = null;
-    try {
-      session = JSON.parse(localStorage.getItem('gym_auth_session') || 'null');
-    } catch (e) {
-      session = null;
-    }
-
+    let currentUser = null;
     let splits = [];
     let exercises = [];
     let activeSplitId = localStorage.getItem('active_split_id') || 'chest';
@@ -671,12 +768,19 @@
     let pollInterval = null;
     let isSyncing = false;
     let lastDataHash = '';
+    let confirmationResult = null;
+    let recaptchaVerifier = null;
 
     const loadingScreen = document.getElementById('loadingScreen');
     const authScreen = document.getElementById('authScreen');
     const appScreen = document.getElementById('appScreen');
     const authError = document.getElementById('authError');
     const syncBadge = document.getElementById('syncBadge');
+
+    const tabEmailBtn = document.getElementById('tabEmailBtn');
+    const tabPhoneBtn = document.getElementById('tabPhoneBtn');
+    const authForm = document.getElementById('authForm');
+    const phoneAuthBox = document.getElementById('phoneAuthBox');
 
     const splitsBar = document.getElementById('splitsBar');
     const currentSplitTitle = document.getElementById('currentSplitTitle');
@@ -702,31 +806,32 @@
     }
 
     function saveLocalCache() {
-      if (!session || !session.uid) return;
+      if (!currentUser) return;
       const payload = JSON.stringify({ splits, exercises });
       lastDataHash = payload;
       try {
-        localStorage.setItem(`gym_cache_${session.uid}`, payload);
+        localStorage.setItem(`gym_cache_${currentUser.uid}`, payload);
       } catch (e) {
-        console.warn('Cache storage limit reached');
+        console.warn('Cache limit reached');
       }
     }
 
-    function showAuthError(rawMsg) {
+    function showAuthError(err) {
+      const code = err && err.code ? err.code : '';
       const map = {
-        'EMAIL_NOT_FOUND': 'No account found with this email.',
-        'INVALID_PASSWORD': 'Incorrect password.',
-        'INVALID_LOGIN_CREDENTIALS': 'Invalid email or password.',
-        'EMAIL_EXISTS': 'This email is already registered. Click Sign In instead.',
-        'INVALID_EMAIL': 'Please enter a valid email address.',
-        'OPERATION_NOT_ALLOWED': 'Email/Password sign-in is disabled in Firebase Console -> Authentication.',
-        'USER_DISABLED': 'This account has been disabled.'
+        'auth/user-not-found': 'No account found with this email.',
+        'auth/wrong-password': 'Incorrect password.',
+        'auth/invalid-credential': 'Invalid email or password.',
+        'auth/email-already-in-use': 'This email is already registered. Click Sign In instead.',
+        'auth/invalid-email': 'Please enter a valid email address.',
+        'auth/weak-password': 'Password must be at least 6 characters long.',
+        'auth/popup-closed-by-user': 'Google sign-in popup was closed.',
+        'auth/unauthorized-domain': 'Add this domain to Firebase Console -> Authentication -> Settings -> Authorized domains.',
+        'auth/invalid-phone-number': 'Enter a valid phone number with country code (e.g. +201012345678).',
+        'auth/invalid-verification-code': 'Incorrect verification code.',
+        'auth/too-many-requests': 'Too many attempts. Please try again later.'
       };
-      let friendly = map[rawMsg];
-      if (!friendly && rawMsg && rawMsg.startsWith('WEAK_PASSWORD')) {
-        friendly = 'Password must be at least 6 characters long.';
-      }
-      authError.textContent = friendly || ('Error: ' + rawMsg);
+      authError.textContent = map[code] || (err && err.message ? err.message : 'Authentication failed');
       authError.style.display = 'block';
     }
 
@@ -800,53 +905,9 @@
       return data;
     }
 
-    // Auth REST API
-    async function authRequest(endpoint, email, password) {
-      const res = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:${endpoint}?key=${API_KEY}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password, returnSecureToken: true })
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error && data.error.message ? data.error.message : 'AUTH_FAILED');
-      }
-      session = {
-        uid: data.localId,
-        email: data.email,
-        idToken: data.idToken,
-        refreshToken: data.refreshToken,
-        expiresAt: Date.now() + (Number(data.expiresIn) - 120) * 1000
-      };
-      localStorage.setItem('gym_auth_session', JSON.stringify(session));
-      return session;
-    }
-
-    async function ensureValidToken() {
-      if (!session) throw new Error('NO_SESSION');
-      if (Date.now() < session.expiresAt) return session.idToken;
-
-      const res = await fetch(`https://securetoken.googleapis.com/v1/token?key=${API_KEY}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: `grant_type=refresh_token&refresh_token=${encodeURIComponent(session.refreshToken)}`
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        if (res.status === 400 || res.status === 401) {
-          logoutUser();
-        }
-        throw new Error('SESSION_EXPIRED');
-      }
-      session.idToken = data.id_token;
-      session.refreshToken = data.refresh_token;
-      session.expiresAt = Date.now() + (Number(data.expires_in) - 120) * 1000;
-      localStorage.setItem('gym_auth_session', JSON.stringify(session));
-      return session.idToken;
-    }
-
     async function firestoreFetch(path, options = {}) {
-      const token = await ensureValidToken();
+      if (!currentUser) throw new Error('NO_USER');
+      const token = await currentUser.getIdToken();
       const res = await fetch(`${FIRESTORE_BASE}${path}`, {
         ...options,
         headers: {
@@ -863,22 +924,22 @@
       return data;
     }
 
-    // Cloud Sync Functions
+    // Cloud Sync
     async function syncFromCloud(showLoadingBadge = false) {
-      if (!session || isSyncing) return;
+      if (!currentUser || isSyncing) return;
       isSyncing = true;
       if (showLoadingBadge) setSyncStatus('Syncing...', true);
 
       try {
         const [splitsRes, exRes] = await Promise.all([
-          firestoreFetch(`/users/${session.uid}/splits?pageSize=100`),
-          firestoreFetch(`/users/${session.uid}/exercises?pageSize=300`)
+          firestoreFetch(`/users/${currentUser.uid}/splits?pageSize=100`),
+          firestoreFetch(`/users/${currentUser.uid}/exercises?pageSize=300`)
         ]);
 
         let loadedSplits = (splitsRes.documents || []).map(fromFirestoreDoc);
         if (loadedSplits.length === 0) {
           await Promise.all(DEFAULT_SPLITS.map(s =>
-            firestoreFetch(`/users/${session.uid}/splits/${s.id}`, {
+            firestoreFetch(`/users/${currentUser.uid}/splits/${s.id}`, {
               method: 'PATCH',
               body: JSON.stringify({ fields: toFirestoreFields({ name: s.name, order: s.order }) })
             })
@@ -916,20 +977,10 @@
 
     syncBadge.addEventListener('click', () => syncFromCloud(true));
 
-    function logoutUser() {
-      session = null;
-      lastDataHash = '';
-      localStorage.removeItem('gym_auth_session');
-      if (pollInterval) clearInterval(pollInterval);
-      appScreen.classList.add('hidden');
-      loadingScreen.classList.add('hidden');
-      authScreen.classList.remove('hidden');
-    }
-
     function enterApp() {
       let cached = null;
       try {
-        cached = JSON.parse(localStorage.getItem(`gym_cache_${session.uid}`) || 'null');
+        cached = JSON.parse(localStorage.getItem(`gym_cache_${currentUser.uid}`) || 'null');
       } catch (e) {
         cached = null;
       }
@@ -961,8 +1012,60 @@
       }, 15000);
     }
 
-    // Auth Form Handlers
-    document.getElementById('authForm').addEventListener('submit', async (e) => {
+    // Auth State Observer
+    onAuthStateChanged(auth, (user) => {
+      currentUser = user;
+      if (user) {
+        enterApp();
+      } else {
+        lastDataHash = '';
+        if (pollInterval) clearInterval(pollInterval);
+        appScreen.classList.add('hidden');
+        loadingScreen.classList.add('hidden');
+        authScreen.classList.remove('hidden');
+      }
+    });
+
+    // Switch Email / Phone Tabs
+    tabEmailBtn.addEventListener('click', () => {
+      authError.style.display = 'none';
+      tabEmailBtn.classList.add('active');
+      tabPhoneBtn.classList.remove('active');
+      authForm.classList.remove('hidden');
+      phoneAuthBox.classList.add('hidden');
+    });
+
+    tabPhoneBtn.addEventListener('click', () => {
+      authError.style.display = 'none';
+      tabPhoneBtn.classList.add('active');
+      tabEmailBtn.classList.remove('active');
+      phoneAuthBox.classList.remove('hidden');
+      authForm.classList.add('hidden');
+
+      if (!recaptchaVerifier) {
+        recaptchaVerifier = new RecaptchaVerifier(auth, 'sendOtpBtn', {
+          size: 'invisible'
+        });
+      }
+    });
+
+    // Google Sign-In
+    document.getElementById('googleLoginBtn').addEventListener('click', async () => {
+      authError.style.display = 'none';
+      const btn = document.getElementById('googleLoginBtn');
+      btn.disabled = true;
+      try {
+        const provider = new GoogleAuthProvider();
+        await signInWithPopup(auth, provider);
+      } catch (err) {
+        showAuthError(err);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    // Email Sign-In & Register
+    authForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       authError.style.display = 'none';
       const email = document.getElementById('authEmail').value.trim();
@@ -971,10 +1074,9 @@
       loginBtn.disabled = true;
       loginBtn.textContent = 'Signing in...';
       try {
-        await authRequest('signInWithPassword', email, pass);
-        enterApp();
+        await signInWithEmailAndPassword(auth, email, pass);
       } catch (err) {
-        showAuthError(err.message);
+        showAuthError(err);
       } finally {
         loginBtn.disabled = false;
         loginBtn.textContent = 'Sign In';
@@ -985,29 +1087,67 @@
       authError.style.display = 'none';
       const email = document.getElementById('authEmail').value.trim();
       const pass = document.getElementById('authPassword').value;
-      if (!email) {
-        showAuthError('INVALID_EMAIL');
-        return;
-      }
-      if (pass.length < 6) {
-        showAuthError('WEAK_PASSWORD');
-        return;
-      }
       const registerBtn = document.getElementById('registerBtn');
       registerBtn.disabled = true;
       registerBtn.textContent = 'Creating account...';
       try {
-        await authRequest('signUp', email, pass);
-        enterApp();
+        await createUserWithEmailAndPassword(auth, email, pass);
       } catch (err) {
-        showAuthError(err.message);
+        showAuthError(err);
       } finally {
         registerBtn.disabled = false;
         registerBtn.textContent = 'Create New Account';
       }
     });
 
-    document.getElementById('logoutBtn').addEventListener('click', logoutUser);
+    // Phone Send OTP
+    document.getElementById('sendOtpBtn').addEventListener('click', async () => {
+      authError.style.display = 'none';
+      const phone = document.getElementById('authPhone').value.trim();
+      if (!phone.startsWith('+')) {
+        showAuthError({ message: 'Please include country code starting with + (e.g., +201012345678).' });
+        return;
+      }
+      const btn = document.getElementById('sendOtpBtn');
+      btn.disabled = true;
+      btn.textContent = 'Sending SMS...';
+      try {
+        confirmationResult = await signInWithPhoneNumber(auth, phone, recaptchaVerifier);
+        document.getElementById('phoneStep1').classList.add('hidden');
+        document.getElementById('phoneStep2').classList.remove('hidden');
+      } catch (err) {
+        showAuthError(err);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Send Verification Code';
+      }
+    });
+
+    // Phone Verify OTP
+    document.getElementById('verifyOtpBtn').addEventListener('click', async () => {
+      authError.style.display = 'none';
+      const code = document.getElementById('authOtpCode').value.trim();
+      if (!confirmationResult || !code) return;
+      const btn = document.getElementById('verifyOtpBtn');
+      btn.disabled = true;
+      btn.textContent = 'Verifying...';
+      try {
+        await confirmationResult.confirm(code);
+      } catch (err) {
+        showAuthError(err);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Verify & Sign In';
+      }
+    });
+
+    document.getElementById('backToPhoneBtn').addEventListener('click', () => {
+      authError.style.display = 'none';
+      document.getElementById('phoneStep2').classList.add('hidden');
+      document.getElementById('phoneStep1').classList.remove('hidden');
+    });
+
+    document.getElementById('logoutBtn').addEventListener('click', () => signOut(auth));
 
     // Render Splits
     function renderSplits() {
@@ -1030,7 +1170,7 @@
       addBtn.textContent = '+ New Split';
       addBtn.onclick = async () => {
         const name = prompt('Enter new split name (e.g., Abs, Calves, Push):');
-        if (name && name.trim() && session) {
+        if (name && name.trim() && currentUser) {
           const id = 'split_' + Date.now();
           const formatted = formatSplitNameWithEmoji(name);
           const order = splits.length + 1;
@@ -1043,7 +1183,7 @@
 
           setSyncStatus('Saving...', true);
           try {
-            await firestoreFetch(`/users/${session.uid}/splits/${id}`, {
+            await firestoreFetch(`/users/${currentUser.uid}/splits/${id}`, {
               method: 'PATCH',
               body: JSON.stringify({ fields: toFirestoreFields({ name: formatted, order }) })
             });
@@ -1058,7 +1198,7 @@
 
     // Weight & Reps Updates
     window.adjustValue = async function(id, field, delta) {
-      if (!session) return;
+      if (!currentUser) return;
       const ex = exercises.find(item => item.id === id);
       if (!ex) return;
       const current = Number(ex[field]) || 0;
@@ -1072,7 +1212,7 @@
 
       setSyncStatus('Saving...', true);
       try {
-        await firestoreFetch(`/users/${session.uid}/exercises/${id}?updateMask.fieldPaths=${field}&updateMask.fieldPaths=updatedAt`, {
+        await firestoreFetch(`/users/${currentUser.uid}/exercises/${id}?updateMask.fieldPaths=${field}&updateMask.fieldPaths=updatedAt`, {
           method: 'PATCH',
           body: JSON.stringify({ fields: toFirestoreFields({ [field]: next, updatedAt: now }) })
         });
@@ -1084,7 +1224,7 @@
 
     const typingTimers = {};
     window.setDirectValue = function(id, field, rawValue) {
-      if (!session) return;
+      if (!currentUser) return;
       const ex = exercises.find(item => item.id === id);
       if (!ex) return;
       const val = parseFloat(rawValue);
@@ -1099,7 +1239,7 @@
       clearTimeout(typingTimers[`${id}_${field}`]);
       typingTimers[`${id}_${field}`] = setTimeout(async () => {
         try {
-          await firestoreFetch(`/users/${session.uid}/exercises/${id}?updateMask.fieldPaths=${field}&updateMask.fieldPaths=updatedAt`, {
+          await firestoreFetch(`/users/${currentUser.uid}/exercises/${id}?updateMask.fieldPaths=${field}&updateMask.fieldPaths=updatedAt`, {
             method: 'PATCH',
             body: JSON.stringify({ fields: toFirestoreFields({ [field]: safeVal, updatedAt: now }) })
           });
@@ -1140,14 +1280,14 @@
     };
 
     window.deleteExercise = async function(id) {
-      if (!session || !confirm('Are you sure you want to delete this exercise?')) return;
+      if (!currentUser || !confirm('Are you sure you want to delete this exercise?')) return;
       exercises = exercises.filter(item => item.id !== id);
       saveLocalCache();
       renderExercises();
 
       setSyncStatus('Deleting...', true);
       try {
-        await firestoreFetch(`/users/${session.uid}/exercises/${id}`, { method: 'DELETE' });
+        await firestoreFetch(`/users/${currentUser.uid}/exercises/${id}`, { method: 'DELETE' });
         setSyncStatus('Synced ☁️', false);
       } catch (e) {
         setSyncStatus('Sync Failed ⚠️', true);
@@ -1286,7 +1426,7 @@
 
     // Rename Split
     renameSplitBtn.onclick = async () => {
-      if (!session) return;
+      if (!currentUser) return;
       const activeSplit = splits.find(s => s.id === activeSplitId);
       if (!activeSplit) return;
 
@@ -1300,7 +1440,7 @@
 
         setSyncStatus('Saving...', true);
         try {
-          await firestoreFetch(`/users/${session.uid}/splits/${activeSplitId}?updateMask.fieldPaths=name`, {
+          await firestoreFetch(`/users/${currentUser.uid}/splits/${activeSplitId}?updateMask.fieldPaths=name`, {
             method: 'PATCH',
             body: JSON.stringify({ fields: toFirestoreFields({ name: formatted }) })
           });
@@ -1313,7 +1453,7 @@
 
     // Delete Split
     deleteSplitBtn.onclick = async () => {
-      if (!session || splits.length <= 1) return;
+      if (!currentUser || splits.length <= 1) return;
       const splitToDelete = splits.find(s => s.id === activeSplitId);
       if (!splitToDelete || !confirm(`Delete the "${splitToDelete.name}" split and all its exercises?`)) return;
 
@@ -1330,8 +1470,8 @@
       setSyncStatus('Deleting...', true);
       try {
         await Promise.all([
-          ...toDelete.map(ex => firestoreFetch(`/users/${session.uid}/exercises/${ex.id}`, { method: 'DELETE' })),
-          firestoreFetch(`/users/${session.uid}/splits/${deletedId}`, { method: 'DELETE' })
+          ...toDelete.map(ex => firestoreFetch(`/users/${currentUser.uid}/exercises/${ex.id}`, { method: 'DELETE' })),
+          firestoreFetch(`/users/${currentUser.uid}/splits/${deletedId}`, { method: 'DELETE' })
         ]);
         setSyncStatus('Synced ☁️', false);
       } catch (e) {
@@ -1342,7 +1482,7 @@
     // Save New or Edited Exercise
     exerciseForm.addEventListener('submit', async (e) => {
       e.preventDefault();
-      if (!session) return;
+      if (!currentUser) return;
 
       const isEditing = Boolean(editingExerciseId);
       saveExBtn.disabled = true;
@@ -1375,7 +1515,7 @@
           saveLocalCache();
           renderExercises();
 
-          await firestoreFetch(`/users/${session.uid}/exercises/${editingExerciseId}`, {
+          await firestoreFetch(`/users/${currentUser.uid}/exercises/${editingExerciseId}`, {
             method: 'PATCH',
             body: JSON.stringify({
               fields: toFirestoreFields({
@@ -1410,7 +1550,7 @@
           saveLocalCache();
           renderExercises();
 
-          await firestoreFetch(`/users/${session.uid}/exercises/${id}`, {
+          await firestoreFetch(`/users/${currentUser.uid}/exercises/${id}`, {
             method: 'PATCH',
             body: JSON.stringify({
               fields: toFirestoreFields({
@@ -1437,18 +1577,6 @@
         saveExBtn.textContent = isEditing ? 'Save Changes' : 'Save Exercise';
       }
     });
-
-    // Startup Flow
-    (function init() {
-      setTimeout(() => {
-        if (session && session.uid) {
-          enterApp();
-        } else {
-          loadingScreen.classList.add('hidden');
-          authScreen.classList.remove('hidden');
-        }
-      }, 300);
-    })();
   </script>
 </body>
 </html>
