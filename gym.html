@@ -563,14 +563,14 @@
       <div class="divider"><span>OR</span></div>
 
       <!-- Email Form -->
-      <form id="authForm">
+      <form id="authForm" autocomplete="off">
         <div class="form-group">
           <label>Email Address</label>
-          <input type="email" id="authEmail" class="form-control" placeholder="name@example.com" required />
+          <input type="email" id="authEmail" class="form-control" placeholder="name@example.com" autocomplete="one-time-code" required />
         </div>
         <div class="form-group">
           <label>Password (min. 6 characters)</label>
-          <input type="password" id="authPassword" class="form-control" minlength="6" required />
+          <input type="password" id="authPassword" class="form-control" minlength="6" autocomplete="new-password" required />
         </div>
         <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 18px;">
           <button type="submit" id="loginBtn" class="btn btn-primary" style="width: 100%;">Sign In</button>
@@ -625,10 +625,10 @@
   <div id="exerciseModal" class="modal-backdrop">
     <div class="modal">
       <h3 id="modalTitle">Add New Exercise</h3>
-      <form id="exerciseForm">
+      <form id="exerciseForm" autocomplete="off">
         <div class="form-group">
           <label>Exercise Name</label>
-          <input type="text" id="exName" class="form-control" placeholder="e.g., Incline Dumbbell Bench Press" required />
+          <input type="text" id="exName" class="form-control" placeholder="e.g., Incline Dumbbell Bench Press" autocomplete="one-time-code" required />
         </div>
 
         <div class="form-group">
@@ -638,7 +638,7 @@
 
         <div class="form-group">
           <label>Or Image URL (Optional)</label>
-          <input type="url" id="exImageUrl" class="form-control" placeholder="https://..." />
+          <input type="url" id="exImageUrl" class="form-control" placeholder="https://..." autocomplete="one-time-code" />
           <label id="removeImageWrap" class="checkbox-row hidden">
             <input type="checkbox" id="removeImageCheck" />
             <span>Remove current image</span>
@@ -648,11 +648,11 @@
         <div class="form-row">
           <div class="form-group">
             <label>Current Weight (kg)</label>
-            <input type="number" id="exWeight" class="form-control" step="any" min="0" value="10" required />
+            <input type="number" id="exWeight" class="form-control" step="any" min="0" value="10" autocomplete="one-time-code" required />
           </div>
           <div class="form-group">
             <label>Reps</label>
-            <input type="number" id="exReps" class="form-control" min="0" value="10" required />
+            <input type="number" id="exReps" class="form-control" min="0" value="10" autocomplete="one-time-code" required />
           </div>
         </div>
 
@@ -1236,6 +1236,7 @@
                     type="number"
                     step="any"
                     min="0"
+                    autocomplete="one-time-code"
                     class="stat-input"
                     data-ex-id="${ex.id}"
                     data-field="weight"
@@ -1263,6 +1264,7 @@
                   <input
                     type="number"
                     min="0"
+                    autocomplete="one-time-code"
                     class="stat-input"
                     data-ex-id="${ex.id}"
                     data-field="reps"
