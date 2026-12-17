@@ -187,6 +187,8 @@
       scrollbar-width: none;
       border-bottom: 1px solid var(--border);
       background: var(--bg);
+      user-select: none;
+      -webkit-user-select: none;
     }
 
     .splits-bar::-webkit-scrollbar { display: none; }
@@ -201,7 +203,10 @@
       font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
-      transition: all 0.2s;
+      transition: transform 0.15s, background 0.2s, border-color 0.2s, box-shadow 0.2s;
+      touch-action: pan-x;
+      user-select: none;
+      -webkit-user-select: none;
     }
 
     .split-tab.active {
@@ -214,6 +219,19 @@
       border-style: dashed;
       color: var(--primary);
       background: transparent;
+    }
+
+    .split-tab.dragging {
+      opacity: 0.75;
+      transform: scale(1.06);
+      border-color: var(--primary);
+      box-shadow: 0 8px 20px rgba(59, 130, 246, 0.35);
+      z-index: 10;
+    }
+
+    .split-tab.drag-over {
+      border-color: var(--success);
+      box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.45);
     }
 
     /* Main Container */
@@ -292,6 +310,21 @@
       overflow: hidden;
       display: flex;
       flex-direction: column;
+      transition: transform 0.15s, border-color 0.2s, box-shadow 0.2s, opacity 0.2s;
+      touch-action: pan-y;
+    }
+
+    .exercise-card.dragging {
+      opacity: 0.8;
+      transform: scale(1.02);
+      border-color: var(--primary);
+      box-shadow: 0 12px 28px rgba(59, 130, 246, 0.32);
+      z-index: 10;
+    }
+
+    .exercise-card.drag-over {
+      border-color: var(--success);
+      box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.45);
     }
 
     .card-top {
@@ -300,6 +333,8 @@
       padding: 14px;
       align-items: center;
       border-bottom: 1px solid var(--border);
+      user-select: none;
+      -webkit-user-select: none;
     }
 
     .exercise-media-wrap {
@@ -694,19 +729,22 @@
     const auth = getAuth(app);
 
     const DEFAULT_SPLITS = [
-      { id: 'chest', name: '🏋️ Chest', order: 1 },
-      { id: 'back', name: '🔙 Back', order: 2 },
-      { id: 'legs', name: '🦵 Legs', order: 3 },
-      { id: 'shoulders', name: '🛡️ Shoulders', order: 4 },
-      { id: 'biceps', name: '💪 Biceps', order: 5 },
-      { id: 'triceps', name: '🦾 Triceps', order: 6 }
+      { id: 'chest', name: '🏋️ Chest', order: 1, fixed: true },
+      { id: 'back', name: '🔙 Back', order: 2, fixed: true },
+      { id: 'legs', name: '🦵 Legs', order: 3, fixed: true },
+      { id: 'shoulders', name: '🛡️ Shoulders', order: 4, fixed: true },
+      { id: 'biceps', name: '💪 Biceps', order: 5, fixed: true },
+      { id: 'triceps', name: '🦾 Triceps', order: 6, fixed: true },
+      { id: 'forearms', name: '✊ Forearms', order: 7, fixed: true }
     ];
+
+    const FIXED_SPLIT_IDS = new Set(DEFAULT_SPLITS.map(s => s.id));
 
     const SPLIT_EMOJI_MAP = {
       chest: '🏋️', back: '🔙', legs: '🦵', leg: '🦵',
       shoulders: '🛡️', shoulder: '🛡️', biceps: '💪', bicep: '💪',
       triceps: '🦾', tricep: '🦾', arms: '💪', abs: '🍫',
-      core: '🍫', calves: '🦶', calf: '🦶', forearms: '✊',
+      core: '🍫', calves: '🦶', calf: '🦶', forearms: '✊', forearm: '✊',
       cardio: '🏃', push: '🔥', pull: '⚡', glutes: '🍑'
     };
 
@@ -720,6 +758,33 @@
       return trimmed;
     }
 
+    function ensureFixedSplits(list) {
+      const result = list.map(s => ({ ...s, fixed: FIXED_SPLIT_IDS.has(s.id) || Boolean(s.fixed) }));
+      let maxOrder = result.reduce((m, s) => Math.max(m, Number(s.order) || 0), 0);
+      const missing = [];
+      DEFAULT_SPLITS.forEach(def => {
+        if (!result.some(s => s.id === def.id)) {
+          maxOrder += 1;
+          const added = { ...def, order: maxOrder };
+          result.push(added);
+          missing.push(added);
+        }
+      });
+      result.sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0));
+      return { splits: result, missing };
+    }
+
+    function sortExercisesList(list) {
+      return list.sort((a, b) => {
+        const ao = typeof a.order === 'number' ? a.order : null;
+        const bo = typeof b.order === 'number' ? b.order : null;
+        if (ao !== null && bo !== null && ao !== bo) return ao - bo;
+        if (ao !== null && bo === null) return -1;
+        if (ao === null && bo !== null) return 1;
+        return (b.createdAt || '').localeCompare(a.createdAt || '');
+      });
+    }
+
     let currentUser = null;
     let splits = [];
     let exercises = [];
@@ -727,6 +792,7 @@
     let editingExerciseId = null;
     let pollInterval = null;
     let isSyncing = false;
+    let isDraggingAny = false;
     let lastDataHash = '';
 
     const loadingScreen = document.getElementById('loadingScreen');
@@ -1007,8 +1073,136 @@
       return data;
     }
 
+    async function persistSplitsOrder() {
+      if (!currentUser) return;
+      splits.forEach((s, idx) => { s.order = idx + 1; });
+      saveLocalCache();
+      setSyncStatus('Saving...', true);
+      try {
+        await Promise.all(splits.map(s =>
+          firestoreFetch(`/users/${currentUser.uid}/splits/${s.id}?updateMask.fieldPaths=order`, {
+            method: 'PATCH',
+            body: JSON.stringify({ fields: toFirestoreFields({ order: s.order }) })
+          })
+        ));
+        setSyncStatus('Synced ☁️', false);
+      } catch (e) {
+        setSyncStatus('Sync Failed ⚠️', true);
+      }
+    }
+
+    async function persistExercisesOrder(splitId) {
+      if (!currentUser) return;
+      const inSplit = exercises.filter(ex => ex.splitId === splitId);
+      inSplit.forEach((ex, idx) => { ex.order = idx + 1; });
+      saveLocalCache();
+      setSyncStatus('Saving...', true);
+      try {
+        await Promise.all(inSplit.map(ex =>
+          firestoreFetch(`/users/${currentUser.uid}/exercises/${ex.id}?updateMask.fieldPaths=order`, {
+            method: 'PATCH',
+            body: JSON.stringify({ fields: toFirestoreFields({ order: ex.order }) })
+          })
+        ));
+        setSyncStatus('Synced ☁️', false);
+      } catch (e) {
+        setSyncStatus('Sync Failed ⚠️', true);
+      }
+    }
+
+    function attachLongPressReorder({ el, container, selector, onReorder, onShortClick }) {
+      let pressTimer = null;
+      let startX = 0;
+      let startY = 0;
+      let dragging = false;
+      let suppressClick = false;
+      let currentTargetEl = null;
+
+      const clearHighlights = () => {
+        container.querySelectorAll('.drag-over').forEach(node => node.classList.remove('drag-over'));
+      };
+
+      const startDrag = () => {
+        dragging = true;
+        isDraggingAny = true;
+        suppressClick = true;
+        el.classList.add('dragging');
+        if (navigator.vibrate) {
+          try { navigator.vibrate(25); } catch (_) {}
+        }
+      };
+
+      const stopDrag = () => {
+        clearTimeout(pressTimer);
+        pressTimer = null;
+        if (dragging) {
+          dragging = false;
+          isDraggingAny = false;
+          el.classList.remove('dragging');
+          const targetEl = currentTargetEl;
+          currentTargetEl = null;
+          clearHighlights();
+          if (targetEl && targetEl !== el) {
+            onReorder(el.dataset.dragId, targetEl.dataset.dragId);
+          }
+          setTimeout(() => { suppressClick = false; }, 120);
+        }
+      };
+
+      const handleMove = (clientX, clientY, e) => {
+        if (!dragging) {
+          if (Math.hypot(clientX - startX, clientY - startY) > 10) {
+            clearTimeout(pressTimer);
+            pressTimer = null;
+          }
+          return;
+        }
+        if (e && e.cancelable) e.preventDefault();
+        const hit = document.elementFromPoint(clientX, clientY);
+        const candidate = hit ? hit.closest(selector) : null;
+        if (candidate && candidate !== el && container.contains(candidate)) {
+          if (currentTargetEl !== candidate) {
+            clearHighlights();
+            currentTargetEl = candidate;
+            candidate.classList.add('drag-over');
+          }
+        } else {
+          clearHighlights();
+          currentTargetEl = null;
+        }
+      };
+
+      el.addEventListener('pointerdown', (e) => {
+        if (e.button !== undefined && e.button !== 0) return;
+        if (e.target.closest('input, button, .exercise-media-wrap')) return;
+        startX = e.clientX;
+        startY = e.clientY;
+        suppressClick = false;
+        clearTimeout(pressTimer);
+        pressTimer = setTimeout(() => {
+          startDrag();
+          try { el.setPointerCapture(e.pointerId); } catch (_) {}
+        }, 380);
+      });
+
+      el.addEventListener('pointermove', (e) => handleMove(e.clientX, e.clientY, e));
+      el.addEventListener('pointerup', () => stopDrag());
+      el.addEventListener('pointercancel', () => stopDrag());
+
+      if (onShortClick) {
+        el.addEventListener('click', (e) => {
+          if (suppressClick) {
+            e.preventDefault();
+            e.stopPropagation();
+            return;
+          }
+          onShortClick();
+        });
+      }
+    }
+
     async function syncFromCloud(showLoadingBadge = false) {
-      if (!currentUser || isSyncing) return;
+      if (!currentUser || isSyncing || isDraggingAny) return;
       isSyncing = true;
       if (showLoadingBadge) setSyncStatus('Syncing...', true);
 
@@ -1018,26 +1212,25 @@
           firestoreFetch(`/users/${currentUser.uid}/exercises?pageSize=300`)
         ]);
 
-        let loadedSplits = (splitsRes.documents || []).map(fromFirestoreDoc);
-        if (loadedSplits.length === 0) {
-          await Promise.all(DEFAULT_SPLITS.map(s =>
+        const rawSplits = (splitsRes.documents || []).map(fromFirestoreDoc);
+        const ensured = ensureFixedSplits(rawSplits);
+        const loadedSplits = ensured.splits;
+
+        if (ensured.missing.length > 0) {
+          await Promise.all(ensured.missing.map(s =>
             firestoreFetch(`/users/${currentUser.uid}/splits/${s.id}`, {
               method: 'PATCH',
-              body: JSON.stringify({ fields: toFirestoreFields({ name: s.name, order: s.order }) })
+              body: JSON.stringify({ fields: toFirestoreFields({ name: s.name, order: s.order, fixed: true }) })
             })
           ));
-          loadedSplits = [...DEFAULT_SPLITS];
         }
-
-        loadedSplits.sort((a, b) => (a.order || 0) - (b.order || 0));
 
         if (loadedSplits.length > 0 && !loadedSplits.some(s => s.id === activeSplitId)) {
           activeSplitId = loadedSplits[0].id;
           localStorage.setItem('active_split_id', activeSplitId);
         }
 
-        const loadedExercises = (exRes.documents || []).map(fromFirestoreDoc);
-        loadedExercises.sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+        const loadedExercises = sortExercisesList((exRes.documents || []).map(fromFirestoreDoc));
 
         const newHash = JSON.stringify({ splits: loadedSplits, exercises: loadedExercises });
         if (newHash !== lastDataHash) {
@@ -1068,11 +1261,11 @@
       }
 
       if (cached && cached.splits && cached.splits.length > 0) {
-        splits = cached.splits;
-        exercises = cached.exercises || [];
+        splits = ensureFixedSplits(cached.splits).splits;
+        exercises = sortExercisesList(cached.exercises || []);
         lastDataHash = JSON.stringify({ splits, exercises });
       } else {
-        splits = [...DEFAULT_SPLITS];
+        splits = DEFAULT_SPLITS.map(s => ({ ...s }));
         exercises = [];
       }
 
@@ -1088,7 +1281,7 @@
       pollInterval = setInterval(() => {
         const isTyping = document.activeElement && document.activeElement.classList.contains('stat-input');
         const isModalOpen = exerciseModal.classList.contains('open');
-        if (document.visibilityState === 'visible' && !isTyping && !isModalOpen) {
+        if (document.visibilityState === 'visible' && !isTyping && !isModalOpen && !isDraggingAny) {
           syncFromCloud(false);
         }
       }, 12000);
@@ -1128,14 +1321,32 @@
       splitsBar.innerHTML = '';
       splits.forEach(split => {
         const btn = document.createElement('button');
+        btn.type = 'button';
         btn.className = `split-tab ${split.id === activeSplitId ? 'active' : ''}`;
+        btn.dataset.dragId = split.id;
         btn.textContent = split.name;
-        btn.onclick = () => {
-          activeSplitId = split.id;
-          localStorage.setItem('active_split_id', activeSplitId);
-          renderSplits();
-          renderExercises();
-        };
+
+        attachLongPressReorder({
+          el: btn,
+          container: splitsBar,
+          selector: '.split-tab[data-drag-id]',
+          onShortClick: () => {
+            activeSplitId = split.id;
+            localStorage.setItem('active_split_id', activeSplitId);
+            renderSplits();
+            renderExercises();
+          },
+          onReorder: (fromId, toId) => {
+            const fromIdx = splits.findIndex(s => s.id === fromId);
+            const toIdx = splits.findIndex(s => s.id === toId);
+            if (fromIdx === -1 || toIdx === -1 || fromIdx === toIdx) return;
+            const [moved] = splits.splice(fromIdx, 1);
+            splits.splice(toIdx, 0, moved);
+            renderSplits();
+            persistSplitsOrder();
+          }
+        });
+
         splitsBar.appendChild(btn);
       });
 
@@ -1148,7 +1359,7 @@
           const id = 'split_' + Date.now();
           const formatted = formatSplitNameWithEmoji(name);
           const order = splits.length + 1;
-          splits.push({ id, name: formatted, order });
+          splits.push({ id, name: formatted, order, fixed: false });
           activeSplitId = id;
           localStorage.setItem('active_split_id', activeSplitId);
           saveLocalCache();
@@ -1159,7 +1370,7 @@
           try {
             await firestoreFetch(`/users/${currentUser.uid}/splits/${id}`, {
               method: 'PATCH',
-              body: JSON.stringify({ fields: toFirestoreFields({ name: formatted, order }) })
+              body: JSON.stringify({ fields: toFirestoreFields({ name: formatted, order, fixed: false }) })
             });
             setSyncStatus('Synced ☁️', false);
           } catch (e) {
@@ -1286,7 +1497,8 @@
       if (!activeSplit) return;
 
       currentSplitTitle.textContent = activeSplit.name;
-      deleteSplitBtn.style.display = splits.length > 1 ? 'inline-flex' : 'none';
+      const isFixed = FIXED_SPLIT_IDS.has(activeSplit.id) || Boolean(activeSplit.fixed);
+      deleteSplitBtn.style.display = (!isFixed && splits.length > 1) ? 'inline-flex' : 'none';
 
       const activeEl = document.activeElement;
       const focusedId = activeEl && activeEl.dataset ? activeEl.dataset.exId : null;
@@ -1328,8 +1540,8 @@
         }
 
         return `
-        <div class="exercise-card">
-          <div class="card-top">
+        <div class="exercise-card" data-drag-id="${ex.id}">
+          <div class="card-top" title="Long-press to reorder">
             ${mediaHtml}
             <div class="exercise-info">
               <div class="exercise-title">${safeName}</div>
@@ -1400,6 +1612,29 @@
         </div>
       `}).join('');
 
+      exercisesGrid.querySelectorAll('.exercise-card[data-drag-id]').forEach(card => {
+        attachLongPressReorder({
+          el: card,
+          container: exercisesGrid,
+          selector: '.exercise-card[data-drag-id]',
+          onReorder: (fromId, toId) => {
+            const inSplit = exercises.filter(ex => ex.splitId === activeSplit.id);
+            const fromIdx = inSplit.findIndex(ex => ex.id === fromId);
+            const toIdx = inSplit.findIndex(ex => ex.id === toId);
+            if (fromIdx === -1 || toIdx === -1 || fromIdx === toIdx) return;
+
+            const [moved] = inSplit.splice(fromIdx, 1);
+            inSplit.splice(toIdx, 0, moved);
+            inSplit.forEach((ex, idx) => { ex.order = idx + 1; });
+
+            const others = exercises.filter(ex => ex.splitId !== activeSplit.id);
+            exercises = [...inSplit, ...others];
+            renderExercises();
+            persistExercisesOrder(activeSplit.id);
+          }
+        });
+      });
+
       if (focusedId && focusedField) {
         const targetInput = exercisesGrid.querySelector(`input[data-ex-id="${focusedId}"][data-field="${focusedField}"]`);
         if (targetInput) {
@@ -1456,7 +1691,9 @@
     deleteSplitBtn.onclick = async () => {
       if (!currentUser || splits.length <= 1) return;
       const splitToDelete = splits.find(s => s.id === activeSplitId);
-      if (!splitToDelete || !confirm(`Delete the "${splitToDelete.name}" split and all its exercises?`)) return;
+      if (!splitToDelete) return;
+      if (FIXED_SPLIT_IDS.has(splitToDelete.id) || splitToDelete.fixed) return;
+      if (!confirm(`Delete the "${splitToDelete.name}" split and all its exercises?`)) return;
 
       const deletedId = splitToDelete.id;
       const toDelete = exercises.filter(ex => ex.splitId === deletedId);
@@ -1520,20 +1757,21 @@
           saveLocalCache();
           renderExercises();
 
+          const payload = {
+            splitId: existingEx ? existingEx.splitId : activeSplitId,
+            name,
+            image,
+            mediaType,
+            weight,
+            reps,
+            createdAt: existingEx ? existingEx.createdAt : now,
+            updatedAt: now
+          };
+          if (existingEx && typeof existingEx.order === 'number') payload.order = existingEx.order;
+
           await firestoreFetch(`/users/${currentUser.uid}/exercises/${editingExerciseId}`, {
             method: 'PATCH',
-            body: JSON.stringify({
-              fields: toFirestoreFields({
-                splitId: existingEx ? existingEx.splitId : activeSplitId,
-                name,
-                image,
-                mediaType,
-                weight,
-                reps,
-                createdAt: existingEx ? existingEx.createdAt : now,
-                updatedAt: now
-              })
-            })
+            body: JSON.stringify({ fields: toFirestoreFields(payload) })
           });
         } else {
           let image = '';
@@ -1548,6 +1786,10 @@
             mediaType = getMediaType(urlInput);
           }
 
+          const inSplit = exercises.filter(ex => ex.splitId === activeSplitId);
+          const minOrder = inSplit.reduce((m, ex) => typeof ex.order === 'number' ? Math.min(m, ex.order) : m, 1);
+          const order = minOrder - 1;
+
           const id = 'ex_' + Date.now();
           const newEx = {
             id,
@@ -1557,6 +1799,7 @@
             mediaType,
             weight,
             reps,
+            order,
             createdAt: now,
             updatedAt: now
           };
@@ -1574,6 +1817,7 @@
                 mediaType,
                 weight,
                 reps,
+                order,
                 createdAt: now,
                 updatedAt: now
               })
