@@ -272,6 +272,7 @@
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-primary:hover { background: var(--primary-hover); }
     .btn-secondary { background: var(--surface-light); color: var(--text); }
+    .btn-sm { padding: 6px 10px; font-size: 0.8rem; border-radius: 8px; }
 
     .btn-ghost {
       background: transparent;
@@ -362,11 +363,28 @@
 
     .exercise-info { flex: 1; min-width: 0; }
 
+    .exercise-title-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 4px;
+    }
+
     .exercise-title {
       font-size: 1.1rem;
       font-weight: 700;
-      margin-bottom: 4px;
       word-break: break-word;
+    }
+
+    .drop-pill {
+      font-size: 0.7rem;
+      font-weight: 800;
+      color: #fcd34d;
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      padding: 2px 7px;
+      border-radius: 999px;
     }
 
     .exercise-date {
@@ -400,6 +418,7 @@
       justify-content: space-between;
       align-items: center;
       margin-bottom: 8px;
+      gap: 8px;
     }
 
     .stat-label {
@@ -425,6 +444,13 @@
       padding: 6px 8px;
       border-radius: 8px;
       outline: none;
+    }
+
+    .stat-input.sm-input {
+      width: 78px;
+      font-size: 1rem;
+      padding: 4px 6px;
+      border-color: rgba(245, 158, 11, 0.75);
     }
 
     .stat-unit {
@@ -467,16 +493,9 @@
     .q-btn:active { transform: scale(0.95); }
 
     /* Drop Set Optional Section */
-    .dropset-toggle-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .btn-dropset {
+    .btn-dropset-optional {
       width: 100%;
-      background: rgba(245, 158, 11, 0.12);
+      background: rgba(245, 158, 11, 0.1);
       border: 1px dashed rgba(245, 158, 11, 0.55);
       color: #fbbf24;
       border-radius: 10px;
@@ -491,57 +510,75 @@
       transition: background 0.15s, border-color 0.15s;
     }
 
-    .btn-dropset:hover {
-      background: rgba(245, 158, 11, 0.2);
+    .btn-dropset-optional:hover {
+      background: rgba(245, 158, 11, 0.18);
       border-color: #fbbf24;
     }
 
-    .dropset-panel {
-      background: rgba(245, 158, 11, 0.07);
-      border: 1px solid rgba(245, 158, 11, 0.4);
+    .drops-section {
+      background: rgba(15, 23, 42, 0.45);
+      border: 1px solid rgba(245, 158, 11, 0.32);
       border-radius: 12px;
-      padding: 11px 12px;
+      padding: 10px 12px;
       display: flex;
       flex-direction: column;
       gap: 10px;
     }
 
-    .dropset-top {
+    .drops-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
     }
 
-    .dropset-badge {
-      font-size: 0.84rem;
+    .drops-title {
+      font-size: 0.85rem;
       font-weight: 800;
-      color: #fbbf24;
-      letter-spacing: 0.2px;
+      color: #fcd34d;
     }
 
-    .btn-remove-drop {
-      background: rgba(239, 68, 68, 0.14);
-      border: 1px solid rgba(239, 68, 68, 0.35);
-      color: #fca5a5;
-      border-radius: 7px;
-      padding: 3px 8px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .dropset-sub-box {
-      background: rgba(15, 23, 42, 0.55);
-      border: 1px solid rgba(245, 158, 11, 0.24);
+    .drop-item {
+      background: rgba(30, 41, 59, 0.8);
+      border: 1px solid var(--border);
       border-radius: 10px;
       padding: 9px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
     }
 
-    .stat-input.drop-input {
-      border-color: #f59e0b;
-      font-size: 1.1rem;
-      width: 100px;
-      padding: 5px 6px;
+    .drop-item-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .drop-badge {
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: #fbbf24;
+    }
+
+    .drop-fields-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .drop-mini-group {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .drop-mini-label {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      font-weight: 700;
     }
 
     .empty-state {
@@ -572,7 +609,7 @@
       border: 1px solid var(--border);
       border-radius: 16px;
       width: 100%;
-      max-width: 430px;
+      max-width: 440px;
       padding: 22px;
       max-height: 92vh;
       overflow-y: auto;
@@ -646,26 +683,47 @@
       cursor: pointer;
     }
 
-    .dropset-modal-box {
-      background: rgba(245, 158, 11, 0.08);
-      border: 1px solid rgba(245, 158, 11, 0.35);
+    .drop-toggle-box {
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid rgba(245, 158, 11, 0.32);
       border-radius: 12px;
       padding: 12px;
       margin-bottom: 14px;
     }
 
-    .dropset-modal-toggle {
+    .drop-toggle-label {
       display: flex;
       align-items: center;
-      gap: 8px;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
       font-size: 0.92rem;
       font-weight: 700;
-      color: #fbbf24;
-      cursor: pointer;
+      color: #fcd34d;
+      margin: 0;
     }
 
-    .dropset-modal-fields {
-      margin-top: 10px;
+    .modal-drops-list {
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .modal-drop-row {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      display: grid;
+      grid-template-columns: auto 1fr 1fr auto;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .modal-drop-row input {
+      padding: 6px 8px;
+      font-size: 0.9rem;
     }
 
     .modal-actions {
@@ -810,23 +868,15 @@
           </div>
         </div>
 
-        <!-- Optional Drop Set inside Add/Edit Modal -->
-        <div class="dropset-modal-box">
-          <label class="dropset-modal-toggle">
-            <input type="checkbox" id="exDropEnabled" />
-            <span>⚡ Include Drop Set option for this exercise</span>
+        <!-- Optional Multi-Step Drop Sets Option -->
+        <div class="drop-toggle-box">
+          <label class="drop-toggle-label">
+            <span>🔥 Include Drop Sets (Optional)</span>
+            <input type="checkbox" id="exHasDrops" style="width: 18px; height: 18px; accent-color: var(--drop);" />
           </label>
-          <div id="exDropFields" class="dropset-modal-fields hidden">
-            <div class="form-row">
-              <div class="form-group" style="margin-bottom: 0;">
-                <label>Drop Weight (kg)</label>
-                <input type="number" id="exDropWeight" class="form-control" step="any" min="0" value="5" autocomplete="one-time-code" />
-              </div>
-              <div class="form-group" style="margin-bottom: 0;">
-                <label>Drop Reps</label>
-                <input type="number" id="exDropReps" class="form-control" min="0" value="10" autocomplete="one-time-code" />
-              </div>
-            </div>
+          <div id="modalDropsContainer" class="hidden">
+            <div id="modalDropsList" class="modal-drops-list"></div>
+            <button type="button" id="addModalDropBtn" class="btn btn-secondary btn-sm" style="margin-top: 8px; width: 100%;">+ Add Drop Step</button>
           </div>
         </div>
 
@@ -973,14 +1023,38 @@
       return { splits: result, missing };
     }
 
+    function parseDropSets(rawDrops) {
+      if (Array.isArray(rawDrops)) {
+        return rawDrops.map(d => ({
+          weight: Math.max(0, Number(d.weight) || 0),
+          reps: Math.max(0, Number(d.reps) || 0)
+        }));
+      }
+      if (typeof rawDrops === 'string' && rawDrops.trim()) {
+        try {
+          const parsed = JSON.parse(rawDrops);
+          if (Array.isArray(parsed)) {
+            return parsed.map(d => ({
+              weight: Math.max(0, Number(d.weight) || 0),
+              reps: Math.max(0, Number(d.reps) || 0)
+            }));
+          }
+        } catch (_) {}
+      }
+      return [];
+    }
+
     function normalizeExercise(raw) {
+      const dropSets = parseDropSets(raw.dropSets);
+      const hasDrops = raw.hasDrops !== undefined
+        ? Boolean(raw.hasDrops)
+        : (Boolean(raw.dropEnabled) || dropSets.length > 0);
       return {
         ...raw,
         weight: Number(raw.weight) || 0,
         reps: Number(raw.reps) || 0,
-        dropEnabled: Boolean(raw.dropEnabled),
-        dropWeight: Number(raw.dropWeight) || 0,
-        dropReps: Number(raw.dropReps) || 0
+        hasDrops,
+        dropSets
       };
     }
 
@@ -1001,6 +1075,7 @@
     let activeSplitId = localStorage.getItem('active_split_id') || 'chest';
     let editingExerciseId = null;
     let selectedPresetMedia = null;
+    let draftModalDrops = [];
     let pollInterval = null;
     let isSyncing = false;
     let isDraggingAny = false;
@@ -1030,18 +1105,14 @@
     const exFileLabel = document.getElementById('exFileLabel');
     const removeMediaWrap = document.getElementById('removeMediaWrap');
     const removeMediaCheck = document.getElementById('removeMediaCheck');
-    const exDropEnabled = document.getElementById('exDropEnabled');
-    const exDropFields = document.getElementById('exDropFields');
-    const exDropWeightInput = document.getElementById('exDropWeight');
-    const exDropRepsInput = document.getElementById('exDropReps');
+    const exHasDrops = document.getElementById('exHasDrops');
+    const modalDropsContainer = document.getElementById('modalDropsContainer');
+    const modalDropsList = document.getElementById('modalDropsList');
+    const addModalDropBtn = document.getElementById('addModalDropBtn');
     const saveExBtn = document.getElementById('saveExBtn');
 
     const lightboxModal = document.getElementById('lightboxModal');
     const lightboxBox = document.getElementById('lightboxBox');
-
-    exDropEnabled.addEventListener('change', () => {
-      exDropFields.classList.toggle('hidden', !exDropEnabled.checked);
-    });
 
     function setSyncStatus(text, isWarning = false) {
       syncBadge.textContent = text;
@@ -1195,6 +1266,24 @@
         throw new Error(msg);
       }
       return data;
+    }
+
+    async function persistExerciseDrops(ex) {
+      if (!currentUser || !ex) return;
+      const serializedDrops = JSON.stringify(ex.dropSets || []);
+      await firestoreFetch(
+        `/users/${currentUser.uid}/exercises/${ex.id}?updateMask.fieldPaths=hasDrops&updateMask.fieldPaths=dropSets&updateMask.fieldPaths=updatedAt`,
+        {
+          method: 'PATCH',
+          body: JSON.stringify({
+            fields: toFirestoreFields({
+              hasDrops: Boolean(ex.hasDrops),
+              dropSets: serializedDrops,
+              updatedAt: ex.updatedAt
+            })
+          })
+        }
+      );
     }
 
     async function persistSplitsOrder() {
@@ -1582,46 +1671,7 @@
       }
     });
 
-    window.toggleDropSet = async function(id, enabled) {
-      if (!currentUser) return;
-      const ex = exercises.find(item => item.id === id);
-      if (!ex) return;
-
-      const isEnabled = Boolean(enabled);
-      const suggestedDropWeight = isEnabled
-        ? (Number(ex.dropWeight) > 0 ? Number(ex.dropWeight) : Math.max(0, Math.round(((Number(ex.weight) || 0) * 0.75) * 2) / 2))
-        : (Number(ex.dropWeight) || 0);
-      const suggestedDropReps = isEnabled
-        ? (Number(ex.dropReps) > 0 ? Number(ex.dropReps) : (Number(ex.reps) || 10))
-        : (Number(ex.dropReps) || 0);
-      const now = new Date().toISOString();
-
-      ex.dropEnabled = isEnabled;
-      ex.dropWeight = suggestedDropWeight;
-      ex.dropReps = suggestedDropReps;
-      ex.updatedAt = now;
-      saveLocalCache();
-      renderExercises();
-
-      setSyncStatus('Saving...', true);
-      try {
-        await firestoreFetch(`/users/${currentUser.uid}/exercises/${id}?updateMask.fieldPaths=dropEnabled&updateMask.fieldPaths=dropWeight&updateMask.fieldPaths=dropReps&updateMask.fieldPaths=updatedAt`, {
-          method: 'PATCH',
-          body: JSON.stringify({
-            fields: toFirestoreFields({
-              dropEnabled: isEnabled,
-              dropWeight: suggestedDropWeight,
-              dropReps: suggestedDropReps,
-              updatedAt: now
-            })
-          })
-        });
-        setSyncStatus('Synced ☁️', false);
-      } catch (e) {
-        setSyncStatus('Sync Failed ⚠️', true);
-      }
-    };
-
+    // Main Weight & Reps Controls
     window.adjustValue = async function(id, field, delta) {
       if (!currentUser) return;
       const ex = exercises.find(item => item.id === id);
@@ -1675,9 +1725,203 @@
       }, 450);
     };
 
-    window.openEditExerciseModal = function(id) {
-      const ex = exercises.find(item => item.id === id);
+    // Card Drop Set Controls
+    window.enableOptionalDropSet = async function(exId) {
+      if (!currentUser) return;
+      const ex = exercises.find(item => item.id === exId);
       if (!ex) return;
+
+      const normalized = normalizeExercise(ex);
+      const nextDrops = normalized.dropSets.length > 0
+        ? normalized.dropSets
+        : [{
+            weight: Math.max(0, Math.round(((Number(normalized.weight) || 10) - 2.5) * 100) / 100),
+            reps: Number(normalized.reps) || 10
+          }];
+
+      ex.hasDrops = true;
+      ex.dropSets = nextDrops;
+      ex.updatedAt = new Date().toISOString();
+      saveLocalCache();
+      renderExercises();
+
+      setSyncStatus('Saving...', true);
+      try {
+        await persistExerciseDrops(ex);
+        setSyncStatus('Synced ☁️', false);
+      } catch (e) {
+        setSyncStatus('Sync Failed ⚠️', true);
+      }
+    };
+
+    window.addCardDropStep = async function(exId) {
+      if (!currentUser) return;
+      const ex = exercises.find(item => item.id === exId);
+      if (!ex) return;
+
+      const normalized = normalizeExercise(ex);
+      const prev = normalized.dropSets[normalized.dropSets.length - 1];
+      const nextWeight = prev ? prev.weight : Math.max(0, (Number(normalized.weight) || 0) - 2.5);
+      const nextReps = prev ? prev.reps : (Number(normalized.reps) || 10);
+
+      ex.hasDrops = true;
+      ex.dropSets = [...normalized.dropSets, { weight: nextWeight, reps: nextReps }];
+      ex.updatedAt = new Date().toISOString();
+      saveLocalCache();
+      renderExercises();
+
+      setSyncStatus('Saving...', true);
+      try {
+        await persistExerciseDrops(ex);
+        setSyncStatus('Synced ☁️', false);
+      } catch (e) {
+        setSyncStatus('Sync Failed ⚠️', true);
+      }
+    };
+
+    window.removeCardDropStep = async function(exId, dropIndex) {
+      if (!currentUser) return;
+      const ex = exercises.find(item => item.id === exId);
+      if (!ex) return;
+
+      const normalized = normalizeExercise(ex);
+      const nextDrops = normalized.dropSets.filter((_, idx) => idx !== dropIndex);
+      ex.dropSets = nextDrops;
+      ex.hasDrops = nextDrops.length > 0;
+      ex.updatedAt = new Date().toISOString();
+      saveLocalCache();
+      renderExercises();
+
+      setSyncStatus('Saving...', true);
+      try {
+        await persistExerciseDrops(ex);
+        setSyncStatus('Synced ☁️', false);
+      } catch (e) {
+        setSyncStatus('Sync Failed ⚠️', true);
+      }
+    };
+
+    window.adjustDropValue = async function(exId, dropIndex, field, delta) {
+      if (!currentUser) return;
+      const ex = exercises.find(item => item.id === exId);
+      if (!ex) return;
+
+      const normalized = normalizeExercise(ex);
+      if (!normalized.dropSets[dropIndex]) return;
+
+      const current = Number(normalized.dropSets[dropIndex][field]) || 0;
+      const next = Math.max(0, Math.round((current + delta) * 100) / 100);
+      normalized.dropSets[dropIndex][field] = next;
+
+      ex.hasDrops = true;
+      ex.dropSets = normalized.dropSets;
+      ex.updatedAt = new Date().toISOString();
+      saveLocalCache();
+      renderExercises();
+
+      setSyncStatus('Saving...', true);
+      try {
+        await persistExerciseDrops(ex);
+        setSyncStatus('Synced ☁️', false);
+      } catch (e) {
+        setSyncStatus('Sync Failed ⚠️', true);
+      }
+    };
+
+    window.setDirectDropValue = function(exId, dropIndex, field, rawValue) {
+      if (!currentUser) return;
+      const ex = exercises.find(item => item.id === exId);
+      if (!ex) return;
+
+      const normalized = normalizeExercise(ex);
+      if (!normalized.dropSets[dropIndex]) return;
+
+      const val = parseFloat(rawValue);
+      const safeVal = isNaN(val) ? 0 : Math.max(0, val);
+      normalized.dropSets[dropIndex][field] = safeVal;
+
+      ex.hasDrops = true;
+      ex.dropSets = normalized.dropSets;
+      ex.updatedAt = new Date().toISOString();
+      saveLocalCache();
+      setSyncStatus('Saving...', true);
+
+      const timerKey = `${exId}_drop_${dropIndex}_${field}`;
+      clearTimeout(typingTimers[timerKey]);
+      typingTimers[timerKey] = setTimeout(async () => {
+        try {
+          await persistExerciseDrops(ex);
+          setSyncStatus('Synced ☁️', false);
+        } catch (e) {
+          setSyncStatus('Sync Failed ⚠️', true);
+        }
+      }, 450);
+    };
+
+    // Modal Drop Set Draft Renderer
+    function renderModalDrops() {
+      modalDropsList.innerHTML = draftModalDrops.map((d, idx) => `
+        <div class="modal-drop-row">
+          <span style="font-size: 0.78rem; font-weight: 800; color: #fcd34d;">D${idx + 1}</span>
+          <input
+            type="number"
+            step="any"
+            min="0"
+            class="form-control"
+            placeholder="kg"
+            value="${d.weight}"
+            oninput="updateModalDropDraft(${idx}, 'weight', this.value)"
+          />
+          <input
+            type="number"
+            min="0"
+            class="form-control"
+            placeholder="reps"
+            value="${d.reps}"
+            oninput="updateModalDropDraft(${idx}, 'reps', this.value)"
+          />
+          <button type="button" class="btn btn-danger-ghost btn-sm" onclick="removeModalDropDraft(${idx})" title="Remove drop">✕</button>
+        </div>
+      `).join('');
+    }
+
+    window.updateModalDropDraft = function(idx, field, val) {
+      if (!draftModalDrops[idx]) return;
+      const num = parseFloat(val);
+      draftModalDrops[idx][field] = isNaN(num) ? 0 : Math.max(0, num);
+    };
+
+    window.removeModalDropDraft = function(idx) {
+      draftModalDrops.splice(idx, 1);
+      renderModalDrops();
+    };
+
+    exHasDrops.addEventListener('change', () => {
+      if (exHasDrops.checked) {
+        modalDropsContainer.classList.remove('hidden');
+        if (draftModalDrops.length === 0) {
+          const baseW = Math.max(0, (parseFloat(document.getElementById('exWeight').value) || 10) - 2.5);
+          const baseR = parseInt(document.getElementById('exReps').value, 10) || 10;
+          draftModalDrops.push({ weight: baseW, reps: baseR });
+        }
+        renderModalDrops();
+      } else {
+        modalDropsContainer.classList.add('hidden');
+      }
+    });
+
+    addModalDropBtn.onclick = () => {
+      const last = draftModalDrops[draftModalDrops.length - 1];
+      const w = last ? last.weight : 10;
+      const r = last ? last.reps : 10;
+      draftModalDrops.push({ weight: w, reps: r });
+      renderModalDrops();
+    };
+
+    window.openEditExerciseModal = function(id) {
+      const rawEx = exercises.find(item => item.id === id);
+      if (!rawEx) return;
+      const ex = normalizeExercise(rawEx);
 
       editingExerciseId = id;
       selectedPresetMedia = null;
@@ -1691,10 +1935,16 @@
       document.getElementById('exWeight').value = ex.weight;
       document.getElementById('exReps').value = ex.reps;
 
-      exDropEnabled.checked = Boolean(ex.dropEnabled);
-      exDropFields.classList.toggle('hidden', !ex.dropEnabled);
-      exDropWeightInput.value = ex.dropWeight || 5;
-      exDropRepsInput.value = ex.dropReps || 10;
+      draftModalDrops = ex.dropSets.map(d => ({ weight: d.weight, reps: d.reps }));
+      const showDrops = ex.hasDrops || draftModalDrops.length > 0;
+      exHasDrops.checked = showDrops;
+      if (showDrops) {
+        modalDropsContainer.classList.remove('hidden');
+        renderModalDrops();
+      } else {
+        modalDropsContainer.classList.add('hidden');
+        modalDropsList.innerHTML = '';
+      }
 
       if (ex.image && !ex.image.startsWith('data:')) {
         exMediaUrlInput.value = ex.image;
@@ -1740,6 +1990,72 @@
       lightboxModal.classList.add('open');
     };
 
+    function renderDropSectionHtml(ex) {
+      const drops = ex.dropSets || [];
+      if (!ex.hasDrops && drops.length === 0) {
+        return `
+          <button type="button" class="btn-dropset-optional" onclick="enableOptionalDropSet('${ex.id}')">
+            ⚡ + Drop Set (Optional)
+          </button>
+        `;
+      }
+
+      const dropsRowsHtml = drops.map((drop, idx) => `
+        <div class="drop-item">
+          <div class="drop-item-header">
+            <span class="drop-badge">🔥 Drop ${idx + 1}</span>
+            <button type="button" class="btn btn-danger-ghost btn-sm" onclick="removeCardDropStep('${ex.id}', ${idx})" title="Remove Drop">✕</button>
+          </div>
+          <div class="drop-fields-row">
+            <div class="drop-mini-group">
+              <span class="drop-mini-label">Wt:</span>
+              <input
+                type="number"
+                step="any"
+                min="0"
+                autocomplete="one-time-code"
+                class="stat-input sm-input"
+                value="${drop.weight}"
+                oninput="setDirectDropValue('${ex.id}', ${idx}, 'weight', this.value)"
+              />
+              <span class="stat-unit">kg</span>
+            </div>
+            <div class="drop-mini-group">
+              <span class="drop-mini-label">Reps:</span>
+              <input
+                type="number"
+                min="0"
+                autocomplete="one-time-code"
+                class="stat-input sm-input"
+                value="${drop.reps}"
+                oninput="setDirectDropValue('${ex.id}', ${idx}, 'reps', this.value)"
+              />
+              <span class="stat-unit">reps</span>
+            </div>
+          </div>
+          <div class="quick-btns">
+            <button type="button" class="q-btn minus" onclick="adjustDropValue('${ex.id}', ${idx}, 'weight', -5)">-5kg</button>
+            <button type="button" class="q-btn minus" onclick="adjustDropValue('${ex.id}', ${idx}, 'weight', -2.5)">-2.5kg</button>
+            <button type="button" class="q-btn plus" onclick="adjustDropValue('${ex.id}', ${idx}, 'weight', 2.5)">+2.5kg</button>
+            <button type="button" class="q-btn plus" onclick="adjustDropValue('${ex.id}', ${idx}, 'weight', 5)">+5kg</button>
+            <button type="button" class="q-btn minus" onclick="adjustDropValue('${ex.id}', ${idx}, 'reps', -1)">-1r</button>
+            <button type="button" class="q-btn plus" onclick="adjustDropValue('${ex.id}', ${idx}, 'reps', 1)">+1r</button>
+            <button type="button" class="q-btn plus" onclick="adjustDropValue('${ex.id}', ${idx}, 'reps', 2)">+2r</button>
+          </div>
+        </div>
+      `).join('');
+
+      return `
+        <div class="drops-section">
+          <div class="drops-top">
+            <span class="drops-title">🔥 Drop Sets (${drops.length})</span>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="addCardDropStep('${ex.id}')">+ Drop</button>
+          </div>
+          ${dropsRowsHtml || `<p style="font-size: 0.78rem; color: var(--text-muted);">No drop steps yet. Click "+ Drop" to add one.</p>`}
+        </div>
+      `;
+    }
+
     function renderExercises() {
       const activeSplit = splits.find(s => s.id === activeSplitId) || splits[0];
       if (!activeSplit) return;
@@ -1771,6 +2087,7 @@
         const mType = hasValidMedia ? getMediaType(ex.image, ex.mediaType) : 'none';
         const safeSrc = escapeHTML(getEncodedMediaSrc(ex.image));
         const safeName = escapeHTML(ex.name);
+        const dropCount = ex.dropSets.length;
 
         let mediaHtml = `<div class="exercise-media-wrap">💪</div>`;
         if (mType === 'video') {
@@ -1787,83 +2104,15 @@
           `;
         }
 
-        const dropSectionHtml = ex.dropEnabled
-          ? `
-            <div class="dropset-panel">
-              <div class="dropset-top">
-                <span class="dropset-badge">⚡ Drop Set</span>
-                <button type="button" class="btn-remove-drop" onclick="toggleDropSet('${ex.id}', false)" title="Remove Drop Set">✕ Remove</button>
-              </div>
-
-              <div class="dropset-sub-box">
-                <div class="stat-header" style="margin-bottom: 6px;">
-                  <span class="stat-label">Drop Weight</span>
-                  <div class="stat-input-wrap">
-                    <input
-                      type="number"
-                      step="any"
-                      min="0"
-                      autocomplete="one-time-code"
-                      class="stat-input drop-input"
-                      data-ex-id="${ex.id}"
-                      data-field="dropWeight"
-                      value="${ex.dropWeight}"
-                      oninput="setDirectValue('${ex.id}', 'dropWeight', this.value)"
-                    />
-                    <span class="stat-unit">kg</span>
-                  </div>
-                </div>
-                <div class="quick-btns">
-                  <button class="q-btn minus" onclick="adjustValue('${ex.id}', 'dropWeight', -5)">-5</button>
-                  <button class="q-btn minus" onclick="adjustValue('${ex.id}', 'dropWeight', -2.5)">-2.5</button>
-                  <button class="q-btn minus" onclick="adjustValue('${ex.id}', 'dropWeight', -1)">-1</button>
-                  <button class="q-btn plus" onclick="adjustValue('${ex.id}', 'dropWeight', 1)">+1</button>
-                  <button class="q-btn plus" onclick="adjustValue('${ex.id}', 'dropWeight', 2.5)">+2.5</button>
-                  <button class="q-btn plus" onclick="adjustValue('${ex.id}', 'dropWeight', 5)">+5</button>
-                </div>
-              </div>
-
-              <div class="dropset-sub-box">
-                <div class="stat-header" style="margin-bottom: 6px;">
-                  <span class="stat-label">Drop Reps</span>
-                  <div class="stat-input-wrap">
-                    <input
-                      type="number"
-                      min="0"
-                      autocomplete="one-time-code"
-                      class="stat-input drop-input"
-                      data-ex-id="${ex.id}"
-                      data-field="dropReps"
-                      value="${ex.dropReps}"
-                      oninput="setDirectValue('${ex.id}', 'dropReps', this.value)"
-                    />
-                    <span class="stat-unit">reps</span>
-                  </div>
-                </div>
-                <div class="quick-btns">
-                  <button class="q-btn minus" onclick="adjustValue('${ex.id}', 'dropReps', -2)">-2</button>
-                  <button class="q-btn minus" onclick="adjustValue('${ex.id}', 'dropReps', -1)">-1</button>
-                  <button class="q-btn plus" onclick="adjustValue('${ex.id}', 'dropReps', 1)">+1</button>
-                  <button class="q-btn plus" onclick="adjustValue('${ex.id}', 'dropReps', 2)">+2</button>
-                  <button class="q-btn plus" onclick="adjustValue('${ex.id}', 'dropReps', 5)">+5</button>
-                </div>
-              </div>
-            </div>
-          `
-          : `
-            <div class="dropset-toggle-row">
-              <button type="button" class="btn-dropset" onclick="toggleDropSet('${ex.id}', true)">
-                ⚡ + Drop Set (Optional)
-              </button>
-            </div>
-          `;
-
         return `
         <div class="exercise-card" data-drag-id="${ex.id}">
           <div class="card-top" title="Long-press to reorder">
             ${mediaHtml}
             <div class="exercise-info">
-              <div class="exercise-title">${safeName}</div>
+              <div class="exercise-title-row">
+                <span class="exercise-title">${safeName}</span>
+                ${(ex.hasDrops || dropCount > 0) ? `<span class="drop-pill">🔥 ${dropCount} Drop${dropCount === 1 ? '' : 's'}</span>` : ''}
+              </div>
               <div class="exercise-date">Last updated: ${formatDate(ex.updatedAt)}</div>
             </div>
             <div class="card-actions">
@@ -1928,7 +2177,7 @@
               </div>
             </div>
 
-            ${dropSectionHtml}
+            ${renderDropSectionHtml(ex)}
           </div>
         </div>
       `}).join('');
@@ -1972,10 +2221,10 @@
       saveExBtn.textContent = 'Save Exercise';
       removeMediaWrap.classList.add('hidden');
       exerciseForm.reset();
-      exDropEnabled.checked = false;
-      exDropFields.classList.add('hidden');
-      exDropWeightInput.value = 5;
-      exDropRepsInput.value = 10;
+      draftModalDrops = [];
+      exHasDrops.checked = false;
+      modalDropsContainer.classList.add('hidden');
+      modalDropsList.innerHTML = '';
       exFileLabel.textContent = 'Image from device (Optional)';
 
       const activeSplit = splits.find(s => s.id === activeSplitId) || splits[0];
@@ -2077,9 +2326,14 @@
         const name = exNameInput.value.trim();
         const weight = parseFloat(document.getElementById('exWeight').value) || 0;
         const reps = parseInt(document.getElementById('exReps').value, 10) || 0;
-        const dropEnabled = Boolean(exDropEnabled.checked);
-        const dropWeight = dropEnabled ? (parseFloat(exDropWeightInput.value) || 0) : 0;
-        const dropReps = dropEnabled ? (parseInt(exDropRepsInput.value, 10) || 0) : 0;
+        const hasDrops = Boolean(exHasDrops.checked);
+        const dropSets = hasDrops
+          ? draftModalDrops.map(d => ({
+              weight: Math.max(0, parseFloat(d.weight) || 0),
+              reps: Math.max(0, parseInt(d.reps, 10) || 0)
+            }))
+          : [];
+        const serializedDrops = JSON.stringify(dropSets);
         const fileInput = document.getElementById('exMediaFile');
         const urlInput = exMediaUrlInput.value.trim();
         const now = new Date().toISOString();
@@ -2112,9 +2366,8 @@
               mediaType,
               weight,
               reps,
-              dropEnabled,
-              dropWeight,
-              dropReps,
+              hasDrops,
+              dropSets,
               updatedAt: now
             });
           }
@@ -2128,9 +2381,8 @@
             mediaType,
             weight,
             reps,
-            dropEnabled,
-            dropWeight,
-            dropReps,
+            hasDrops,
+            dropSets: serializedDrops,
             createdAt: existingEx ? existingEx.createdAt : now,
             updatedAt: now
           };
@@ -2169,9 +2421,8 @@
             mediaType,
             weight,
             reps,
-            dropEnabled,
-            dropWeight,
-            dropReps,
+            hasDrops,
+            dropSets,
             order,
             createdAt: now,
             updatedAt: now
@@ -2190,9 +2441,8 @@
                 mediaType,
                 weight,
                 reps,
-                dropEnabled,
-                dropWeight,
-                dropReps,
+                hasDrops,
+                dropSets: serializedDrops,
                 order,
                 createdAt: now,
                 updatedAt: now
@@ -2203,6 +2453,7 @@
 
         editingExerciseId = null;
         selectedPresetMedia = null;
+        draftModalDrops = [];
         exerciseModal.classList.remove('open');
         setSyncStatus('Synced ☁️', false);
       } catch (err) {
