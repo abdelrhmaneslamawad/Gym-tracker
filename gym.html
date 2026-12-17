@@ -41,6 +41,11 @@
       padding-bottom: 90px;
     }
 
+    input, textarea {
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
     .hidden { display: none !important; }
 
     /* Loading & Bouncing Blue Dots */
@@ -203,6 +208,9 @@
       cursor: pointer;
       white-space: nowrap;
       transition: all 0.2s;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
     }
 
     .split-tab.active {
@@ -301,6 +309,27 @@
       overflow: hidden;
       display: flex;
       flex-direction: column;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    /* Long-press Drag Visuals */
+    .drag-placeholder {
+      opacity: 0.35 !important;
+      border: 2px dashed var(--primary) !important;
+    }
+
+    .drag-ghost {
+      position: fixed !important;
+      z-index: 9999 !important;
+      pointer-events: none !important;
+      opacity: 0.94 !important;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55) !important;
+      border-color: var(--primary) !important;
+      margin: 0 !important;
+      transition: none !important;
+      will-change: transform;
     }
 
     .card-top {
@@ -955,6 +984,14 @@
     let isSyncing = false;
     let lastDataHash = '';
     const objectUrlCache = new Map();
+    const detectedMediaTypes = new Map();
+
+    // Long-press drag state
+    const LONG_PRESS_MS = 350;
+    const MOVE_CANCEL_PX = 10;
+    let dragState = null;
+    let suppressClickUntil = 0;
+    let dragAutoScrollRaf = null;
 
     const loadingScreen = document.getElementById('loadingScreen');
     const authScreen = document.getElementById('authScreen');
@@ -1076,14 +1113,41 @@
       );
     }
 
+    function isLikelyVideoUrl(src) {
+      if (typeof src !== 'string') return false;
+      if (src.startsWith('data:video/')) return true;
+      const lower = src.toLowerCase();
+      const cleanUrl = lower.split('?')[0];
+      if (/\.(mp4|webm|ogg|mov|m4v|3gp|avi|mkv)(\b|$)/.test(cleanUrl)) return true;
+      if (/vimeocdn\.com|player\.vimeo\.com\/progressive_redirect|download-video|\/playback\//.test(lower)) {
+        return true;
+      }
+      return false;
+    }
+
     function getMediaType(src, explicitType = '') {
       if (!isSafeMediaSrc(src)) return 'none';
+      if (detectedMediaTypes.get(src) === 'video' || isLikelyVideoUrl(src)) return 'video';
       if (explicitType === 'video' || explicitType === 'image') return explicitType;
-      if (src.startsWith('data:video/')) return 'video';
       if (src.startsWith('data:image/')) return 'image';
-      const cleanUrl = src.split('?')[0].toLowerCase();
-      if (/\.(mp4|webm|ogg|mov|m4v|3gp|avi|mkv)(\b|$)/.test(cleanUrl)) return 'video';
       return 'image';
+    }
+
+    function getMediaCacheKey(exerciseId, src) {
+      if (!src) return exerciseId || '';
+      return src.startsWith('http') ? src : (exerciseId || src);
+    }
+
+    function normalizeCachedVideoBlob(blob, src, knownType) {
+      if (!blob) return null;
+      const isVid =
+        knownType === 'video' ||
+        isLikelyVideoUrl(src) ||
+        (blob.type && blob.type.toLowerCase().startsWith('video/'));
+      if (isVid && (!blob.type || blob.type === 'application/octet-stream')) {
+        return new Blob([blob], { type: 'video/mp4' });
+      }
+      return blob;
     }
 
     // IndexedDB for permanent offline media blobs
@@ -1110,14 +1174,19 @@
       return mediaDbPromise;
     }
 
-    async function saveMediaBlobToDb(key, blob) {
+    async function saveMediaBlobToDb(key, blob, sourceUrl = '') {
       if (!key || !blob) return;
       const db = await openMediaDb();
       if (!db) return;
       return new Promise((resolve) => {
         try {
           const tx = db.transaction(MEDIA_STORE_NAME, 'readwrite');
-          tx.objectStore(MEDIA_STORE_NAME).put({ key, blob, updatedAt: Date.now() });
+          tx.objectStore(MEDIA_STORE_NAME).put({
+            key,
+            blob,
+            sourceUrl: sourceUrl || '',
+            updatedAt: Date.now()
+          });
           tx.oncomplete = () => resolve(true);
           tx.onerror = () => resolve(false);
         } catch (_) {
@@ -1126,7 +1195,7 @@
       });
     }
 
-    async function getMediaBlobFromDb(key) {
+    async function getMediaEntryFromDb(key) {
       if (!key) return null;
       const db = await openMediaDb();
       if (!db) return null;
@@ -1134,12 +1203,43 @@
         try {
           const tx = db.transaction(MEDIA_STORE_NAME, 'readonly');
           const req = tx.objectStore(MEDIA_STORE_NAME).get(key);
-          req.onsuccess = () => resolve(req.result ? req.result.blob : null);
+          req.onsuccess = () => resolve(req.result || null);
           req.onerror = () => resolve(null);
         } catch (_) {
           resolve(null);
         }
       });
+    }
+
+    async function deleteMediaBlobFromDb(key) {
+      if (!key) return;
+      const db = await openMediaDb();
+      if (!db) return;
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction(MEDIA_STORE_NAME, 'readwrite');
+          tx.objectStore(MEDIA_STORE_NAME).delete(key);
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => resolve(false);
+        } catch (_) {
+          resolve(false);
+        }
+      });
+    }
+
+    async function findVideoInCacheStorage(src) {
+      if (!src || !src.startsWith('http') || !('caches' in window)) return null;
+      try {
+        const cache = await caches.open(VIDEO_CACHE_NAME);
+        let cachedRes = await cache.match(src);
+        if (!cachedRes && /vimeocdn\.com/i.test(src)) {
+          cachedRes = await cache.match(src, { ignoreSearch: true });
+        }
+        if (cachedRes && cachedRes.type !== 'opaque') {
+          return cachedRes;
+        }
+      } catch (_) {}
+      return null;
     }
 
     function dataUrlToBlob(dataUrl) {
@@ -1156,44 +1256,108 @@
       return new Blob([ab], { type: mime });
     }
 
-    async function cacheMediaInApp(exerciseId, src, mediaType) {
-      if (!src || !isSafeMediaSrc(src)) return;
+    async function cacheMediaInApp(exerciseId, src, mediaType, forceRefresh = false) {
+      if (!src || !isSafeMediaSrc(src)) return mediaType || 'none';
+      const cacheKey = getMediaCacheKey(exerciseId, src);
 
-      // 1) Save uploaded/data-URL media into IndexedDB keyed by exerciseId
+      // 1) Uploaded/data-URL media saved into IndexedDB keyed by exerciseId
       if (src.startsWith('data:') && exerciseId) {
-        const blob = dataUrlToBlob(src);
-        if (blob) {
-          await saveMediaBlobToDb(exerciseId, blob);
-          if (!objectUrlCache.has(exerciseId)) {
-            objectUrlCache.set(exerciseId, URL.createObjectURL(blob));
+        if (!forceRefresh) {
+          const existing = await getMediaEntryFromDb(exerciseId);
+          if (existing && existing.blob) {
+            const finalType = existing.blob.type && existing.blob.type.startsWith('video/') ? 'video' : mediaType;
+            if (!objectUrlCache.has(cacheKey)) {
+              objectUrlCache.set(cacheKey, URL.createObjectURL(existing.blob));
+            }
+            return finalType;
           }
         }
-        return;
+        const blob = dataUrlToBlob(src);
+        if (blob) {
+          await saveMediaBlobToDb(exerciseId, blob, '');
+          if (objectUrlCache.has(cacheKey)) {
+            URL.revokeObjectURL(objectUrlCache.get(cacheKey));
+          }
+          objectUrlCache.set(cacheKey, URL.createObjectURL(blob));
+          return blob.type && blob.type.startsWith('video/') ? 'video' : mediaType;
+        }
+        return mediaType;
       }
 
-      // 2) For HTTP/HTTPS URLs, download & save into IndexedDB + Cache Storage when online
-      if (src.startsWith('http') && navigator.onLine) {
+      // 2) For HTTP/HTTPS URLs: check IndexedDB & Cache Storage FIRST before hitting the network
+      if (src.startsWith('http')) {
+        if (!forceRefresh) {
+          let cachedBlob = null;
+          const byId = await getMediaEntryFromDb(exerciseId);
+          if (byId && byId.blob && (!byId.sourceUrl || byId.sourceUrl === src)) {
+            cachedBlob = byId.blob;
+          }
+          if (!cachedBlob) {
+            const bySrc = await getMediaEntryFromDb(src);
+            if (bySrc && bySrc.blob) {
+              cachedBlob = bySrc.blob;
+            }
+          }
+          if (!cachedBlob) {
+            const cachedRes = await findVideoInCacheStorage(src);
+            if (cachedRes) {
+              cachedBlob = await cachedRes.blob();
+              if (cachedBlob && cachedBlob.size > 0) {
+                if (exerciseId) await saveMediaBlobToDb(exerciseId, cachedBlob, src);
+                await saveMediaBlobToDb(src, cachedBlob, src);
+              }
+            }
+          }
+          if (cachedBlob && cachedBlob.size > 0) {
+            const detectedType =
+              (cachedBlob.type && cachedBlob.type.toLowerCase().startsWith('video/')) ||
+              isLikelyVideoUrl(src) ||
+              mediaType === 'video'
+                ? 'video'
+                : mediaType;
+            const readyBlob = normalizeCachedVideoBlob(cachedBlob, src, detectedType);
+            if (detectedType === 'video') detectedMediaTypes.set(src, 'video');
+            if (!objectUrlCache.has(cacheKey)) {
+              objectUrlCache.set(cacheKey, URL.createObjectURL(readyBlob));
+            }
+            return detectedType;
+          }
+        }
+
+        if (!navigator.onLine) return mediaType;
+
         try {
           const res = await fetch(src);
           if (res.ok) {
-            if ('caches' in window && mediaType === 'video') {
+            const contentType = (res.headers.get('content-type') || '').toLowerCase();
+            const rawBlob = await res.blob();
+            const blobType = (rawBlob && rawBlob.type ? rawBlob.type : '').toLowerCase();
+            const detectedType =
+              contentType.startsWith('video/') ||
+              blobType.startsWith('video/') ||
+              isLikelyVideoUrl(src)
+                ? 'video'
+                : mediaType;
+
+            if (detectedType === 'video' && 'caches' in window) {
               try {
                 const cache = await caches.open(VIDEO_CACHE_NAME);
                 await cache.put(src, res.clone());
               } catch (_) {}
             }
-            const blob = await res.blob();
-            if (blob && blob.size > 0) {
-              if (exerciseId) await saveMediaBlobToDb(exerciseId, blob);
-              await saveMediaBlobToDb(src, blob);
-              if (exerciseId) {
-                objectUrlCache.set(exerciseId, URL.createObjectURL(blob));
-              }
+
+            if (rawBlob && rawBlob.size > 0) {
+              const readyBlob = normalizeCachedVideoBlob(rawBlob, src, detectedType);
+              if (exerciseId) await saveMediaBlobToDb(exerciseId, readyBlob, src);
+              await saveMediaBlobToDb(src, readyBlob, src);
+              if (detectedType === 'video') detectedMediaTypes.set(src, 'video');
+              objectUrlCache.set(cacheKey, URL.createObjectURL(readyBlob));
             }
+            return detectedType;
           }
         } catch (_) {
           // Fallback preloader for HTTP cache if CORS blocks fetch
-          if (mediaType === 'video') {
+          if (mediaType === 'video' || isLikelyVideoUrl(src)) {
             const preloader = document.createElement('video');
             preloader.preload = 'auto';
             preloader.muted = true;
@@ -1206,56 +1370,106 @@
           }
         }
       }
+
+      return mediaType;
     }
 
-    async function getOfflineReadyMediaSrc(exerciseId, src, mediaType) {
-      if (!src) return '';
-      if (objectUrlCache.has(exerciseId)) {
-        return objectUrlCache.get(exerciseId);
-      }
-      if (objectUrlCache.has(src)) {
-        return objectUrlCache.get(src);
+    async function getOfflineReadyMediaSrc(exerciseId, src, mediaType, withMeta = false) {
+      const wrap = (url, resolvedType) => (withMeta ? { url, mediaType: resolvedType } : url);
+      if (!src) return wrap('', mediaType);
+
+      const cacheKey = getMediaCacheKey(exerciseId, src);
+      let resolvedType = getMediaType(src, mediaType);
+
+      if (objectUrlCache.has(cacheKey)) {
+        return wrap(objectUrlCache.get(cacheKey), resolvedType);
       }
 
       // Check IndexedDB first (works 100% offline for both images & videos)
-      let blob = await getMediaBlobFromDb(exerciseId);
+      let blob = null;
+      const byId = await getMediaEntryFromDb(exerciseId);
+      if (byId && byId.blob && (src.startsWith('data:') || !byId.sourceUrl || byId.sourceUrl === src)) {
+        blob = byId.blob;
+      }
       if (!blob && src.startsWith('http')) {
-        blob = await getMediaBlobFromDb(src);
+        const bySrc = await getMediaEntryFromDb(src);
+        if (bySrc && bySrc.blob) blob = bySrc.blob;
       }
       if (!blob && src.startsWith('data:')) {
         blob = dataUrlToBlob(src);
-        if (blob && exerciseId) await saveMediaBlobToDb(exerciseId, blob);
+        if (blob && exerciseId) await saveMediaBlobToDb(exerciseId, blob, '');
       }
 
-      if (blob) {
-        const objUrl = URL.createObjectURL(blob);
-        if (exerciseId) objectUrlCache.set(exerciseId, objUrl);
-        objectUrlCache.set(src, objUrl);
-        return objUrl;
-      }
-
-      // Check Cache Storage for videos
-      if (src.startsWith('http') && mediaType === 'video' && ('caches' in window)) {
-        try {
-          const cache = await caches.open(VIDEO_CACHE_NAME);
-          const cachedRes = await cache.match(src);
-          if (cachedRes && cachedRes.type !== 'opaque') {
-            const cachedBlob = await cachedRes.blob();
-            const objUrl = URL.createObjectURL(cachedBlob);
-            if (exerciseId) objectUrlCache.set(exerciseId, objUrl);
-            objectUrlCache.set(src, objUrl);
-            return objUrl;
+      // Check Cache Storage unconditionally (fixes misclassified extensionless videos like Vimeo)
+      if (!blob && src.startsWith('http')) {
+        const cachedRes = await findVideoInCacheStorage(src);
+        if (cachedRes) {
+          blob = await cachedRes.blob();
+          if (blob && blob.size > 0) {
+            detectedMediaTypes.set(src, 'video');
+            resolvedType = 'video';
           }
-        } catch (_) {}
+        }
+      }
+
+      if (blob && blob.size > 0) {
+        if ((blob.type && blob.type.toLowerCase().startsWith('video/')) || isLikelyVideoUrl(src)) {
+          detectedMediaTypes.set(src, 'video');
+          resolvedType = 'video';
+        }
+        const readyBlob = normalizeCachedVideoBlob(blob, src, resolvedType);
+        const objUrl = URL.createObjectURL(readyBlob);
+        objectUrlCache.set(cacheKey, objUrl);
+        return wrap(objUrl, resolvedType);
       }
 
       // If online, download & cache in background for future offline use
       if (src.startsWith('http') && navigator.onLine) {
-        cacheMediaInApp(exerciseId, src, mediaType);
+        cacheMediaInApp(exerciseId, src, resolvedType).then((detected) => {
+          if (detected === 'video' && detectedMediaTypes.get(src) !== 'video') {
+            detectedMediaTypes.set(src, 'video');
+          }
+        });
       }
 
-      return src;
+      return wrap(src, resolvedType);
     }
+
+    function upgradeImgToVideoElement(imgEl, exId, rawSrc, playableSrc) {
+      const wrap = imgEl.closest('.exercise-media-wrap');
+      if (!wrap) return;
+      const videoEl = document.createElement('video');
+      videoEl.className = 'exercise-media';
+      videoEl.setAttribute('data-ex-media-id', exId);
+      videoEl.setAttribute('data-raw-src', rawSrc);
+      videoEl.setAttribute('data-media-type', 'video');
+      videoEl.muted = true;
+      videoEl.loop = true;
+      videoEl.playsInline = true;
+      videoEl.autoplay = true;
+      videoEl.src = playableSrc;
+      wrap.title = 'Tap to play fullscreen';
+      wrap.innerHTML = '';
+      wrap.appendChild(videoEl);
+      const badge = document.createElement('span');
+      badge.className = 'media-badge';
+      badge.textContent = '▶ VID';
+      wrap.appendChild(badge);
+      videoEl.load();
+      videoEl.play().catch(() => {});
+    }
+
+    window.fallbackImgToVideo = function(imgEl) {
+      if (!imgEl || imgEl.getAttribute('data-tried-video') === '1') return;
+      const rawSrc = imgEl.getAttribute('data-raw-src') || '';
+      const exId = imgEl.getAttribute('data-ex-media-id') || '';
+      if (!rawSrc || !rawSrc.startsWith('http')) return;
+      const cleanUrl = rawSrc.split('?')[0].toLowerCase();
+      if (/\.(jpg|jpeg|png|gif|webp|svg|avif|bmp|ico)(\b|$)/.test(cleanUrl)) return;
+      imgEl.setAttribute('data-tried-video', '1');
+      detectedMediaTypes.set(rawSrc, 'video');
+      upgradeImgToVideoElement(imgEl, exId, rawSrc, imgEl.src || rawSrc);
+    };
 
     async function hydrateOfflineMediaInGrid() {
       const mediaEls = exercisesGrid.querySelectorAll('[data-ex-media-id]');
@@ -1265,10 +1479,19 @@
         const mType = el.getAttribute('data-media-type');
         if (!rawSrc) continue;
 
-        const localSrc = await getOfflineReadyMediaSrc(exId, rawSrc, mType);
-        if (localSrc && localSrc !== rawSrc && el.src !== localSrc) {
+        const result = await getOfflineReadyMediaSrc(exId, rawSrc, mType, true);
+        const localSrc = result.url;
+        const resolvedType = result.mediaType;
+
+        if (el.tagName === 'IMG' && resolvedType === 'video') {
+          upgradeImgToVideoElement(el, exId, rawSrc, localSrc);
+          continue;
+        }
+
+        if (localSrc && localSrc !== el.getAttribute('src') && el.src !== localSrc) {
           el.src = localSrc;
           if (el.tagName === 'VIDEO') {
+            el.load();
             el.play().catch(() => {});
           }
         }
@@ -1277,11 +1500,23 @@
 
     async function warmUpAllMediaOffline() {
       if (!navigator.onLine || !exercises.length) return;
+      let anyTypeUpdated = false;
       for (const ex of exercises) {
         if (ex.image && isSafeMediaSrc(ex.image)) {
-          const mType = getMediaType(ex.image, ex.mediaType);
-          await cacheMediaInApp(ex.id, ex.image, mType);
+          const prevType = ex.mediaType;
+          const mType = getMediaType(ex.image, prevType);
+          const detected = await cacheMediaInApp(ex.id, ex.image, mType);
+          if (detected === 'video' && prevType !== 'video') {
+            ex.mediaType = 'video';
+            anyTypeUpdated = true;
+          }
         }
+      }
+      if (anyTypeUpdated) {
+        saveLocalCache();
+        renderExercises();
+      } else {
+        hydrateOfflineMediaInGrid();
       }
     }
 
@@ -1308,11 +1543,14 @@
 
     function normalizeExercise(docObj) {
       const dropSets = parseDropSets(docObj.dropSets);
+      const image = docObj.image || '';
+      const mediaType = image ? getMediaType(image, docObj.mediaType) : 'none';
       return {
         ...docObj,
         weight: Number(docObj.weight) || 0,
         reps: Number(docObj.reps) || 0,
         order: typeof docObj.order === 'number' ? docObj.order : 0,
+        mediaType,
         hasDrops: Boolean(docObj.hasDrops) || dropSets.length > 0,
         dropSets
       };
@@ -1734,7 +1972,8 @@
           exerciseModal.classList.contains('open') ||
           splitsOrderModal.classList.contains('open') ||
           swapExerciseModal.classList.contains('open');
-        if (navigator.onLine && document.visibilityState === 'visible' && !isTyping && !isModalOpen) {
+        const isDragging = Boolean(dragState && dragState.active);
+        if (navigator.onLine && document.visibilityState === 'visible' && !isTyping && !isModalOpen && !isDragging) {
           syncFromCloud(false);
         }
       }, 12000);
@@ -1775,6 +2014,7 @@
       splits.forEach(split => {
         const btn = document.createElement('button');
         btn.className = `split-tab ${split.id === activeSplitId ? 'active' : ''}`;
+        btn.dataset.splitId = split.id;
         btn.textContent = split.name;
         btn.onclick = () => {
           activeSplitId = split.id;
@@ -1812,6 +2052,250 @@
       };
       splitsBar.appendChild(addBtn);
     }
+
+    // Long-Press Drag-to-Reorder (Splits & Exercises)
+    function stopAutoScroll() {
+      if (dragAutoScrollRaf) {
+        cancelAnimationFrame(dragAutoScrollRaf);
+        dragAutoScrollRaf = null;
+      }
+    }
+
+    function runAutoScrollLoop() {
+      if (!dragState || !dragState.active) {
+        stopAutoScroll();
+        return;
+      }
+      if (dragState.type === 'split') {
+        const barRect = splitsBar.getBoundingClientRect();
+        if (dragState.lastX < barRect.left + 40) splitsBar.scrollLeft -= 8;
+        else if (dragState.lastX > barRect.right - 40) splitsBar.scrollLeft += 8;
+      } else if (dragState.type === 'exercise') {
+        if (dragState.lastY < 75) window.scrollBy(0, -10);
+        else if (dragState.lastY > window.innerHeight - 75) window.scrollBy(0, 10);
+      }
+      dragAutoScrollRaf = requestAnimationFrame(runAutoScrollLoop);
+    }
+
+    function startLongPressDrag(type, el, e) {
+      if (e.button !== undefined && e.button !== 0) return;
+      if (dragState && dragState.timer) clearTimeout(dragState.timer);
+
+      dragState = {
+        type,
+        el,
+        pointerId: e.pointerId,
+        startX: e.clientX,
+        startY: e.clientY,
+        lastX: e.clientX,
+        lastY: e.clientY,
+        active: false,
+        ghost: null,
+        lastSwapTime: 0,
+        timer: setTimeout(() => {
+          if (!dragState || dragState.el !== el) return;
+          dragState.active = true;
+          if (navigator.vibrate) {
+            try { navigator.vibrate(25); } catch (_) {}
+          }
+          const rect = el.getBoundingClientRect();
+          const ghost = el.cloneNode(true);
+          ghost.querySelectorAll('[id]').forEach(node => node.removeAttribute('id'));
+          ghost.querySelectorAll('[data-ex-media-id]').forEach(node => node.removeAttribute('data-ex-media-id'));
+          ghost.querySelectorAll('[data-ex-id]').forEach(node => node.removeAttribute('data-ex-id'));
+          ghost.querySelectorAll('[data-split-id]').forEach(node => node.removeAttribute('data-split-id'));
+          ghost.querySelectorAll('video').forEach(v => v.pause());
+          ghost.classList.add('drag-ghost');
+          ghost.style.width = `${rect.width}px`;
+          ghost.style.height = `${rect.height}px`;
+          ghost.style.left = `${rect.left}px`;
+          ghost.style.top = `${rect.top}px`;
+          ghost.style.transform = 'translate3d(0, 0, 0) scale(1.03)';
+          document.body.appendChild(ghost);
+          el.classList.add('drag-placeholder');
+          dragState.ghost = ghost;
+          dragState.lastX = dragState.startX;
+          dragState.lastY = dragState.startY;
+          runAutoScrollLoop();
+        }, LONG_PRESS_MS)
+      };
+    }
+
+    async function finishLongPressDrag() {
+      if (!dragState) return;
+      const state = dragState;
+      dragState = null;
+
+      if (state.timer) clearTimeout(state.timer);
+      stopAutoScroll();
+
+      if (!state.active) return;
+
+      suppressClickUntil = Date.now() + 300;
+      if (state.ghost && state.ghost.parentNode) {
+        state.ghost.parentNode.removeChild(state.ghost);
+      }
+      state.el.classList.remove('drag-placeholder');
+
+      if (!currentUser) return;
+
+      if (state.type === 'split') {
+        const oldOrder = splits.map(s => s.id);
+        const newIds = Array.from(splitsBar.querySelectorAll('.split-tab:not(.add-split)'))
+          .map(btn => btn.dataset.splitId)
+          .filter(Boolean);
+        const changed = newIds.length === oldOrder.length && newIds.some((id, i) => id !== oldOrder[i]);
+        if (changed) {
+          splits = newIds
+            .map((id, idx) => {
+              const sp = splits.find(item => item.id === id);
+              if (sp) {
+                sp.order = idx + 1;
+                markSplitPending(sp.id);
+              }
+              return sp;
+            })
+            .filter(Boolean);
+          saveLocalCache();
+          renderSplits();
+          if (navigator.onLine) {
+            setSyncStatus('Saving...', true);
+            try {
+              await Promise.all(splits.map(sp => persistSplit(sp, ['order'])));
+              updateSyncBadgeVisual();
+            } catch (_) {
+              updateSyncBadgeVisual();
+            }
+          } else {
+            updateSyncBadgeVisual();
+          }
+        }
+      } else if (state.type === 'exercise') {
+        const currentSorted = getSplitExercisesSorted(activeSplitId);
+        const oldOrder = currentSorted.map(item => item.id);
+        const newIds = Array.from(exercisesGrid.querySelectorAll('.exercise-card'))
+          .map(card => card.dataset.exId)
+          .filter(Boolean);
+        const changed = newIds.length === oldOrder.length && newIds.some((id, i) => id !== oldOrder[i]);
+        if (changed) {
+          const orderedList = newIds
+            .map(id => exercises.find(item => item.id === id))
+            .filter(Boolean);
+          reassignSplitExerciseOrders(activeSplitId, orderedList);
+          saveLocalCache();
+          renderExercises();
+          if (navigator.onLine) {
+            setSyncStatus('Saving...', true);
+            try {
+              await Promise.all(orderedList.map(item => persistExercise(item, ['order'])));
+              updateSyncBadgeVisual();
+            } catch (_) {
+              updateSyncBadgeVisual();
+            }
+          } else {
+            updateSyncBadgeVisual();
+          }
+        }
+      }
+    }
+
+    splitsBar.addEventListener('pointerdown', (e) => {
+      const tab = e.target.closest('.split-tab:not(.add-split)');
+      if (!tab || !splitsBar.contains(tab)) return;
+      startLongPressDrag('split', tab, e);
+    });
+
+    exercisesGrid.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('input, button, select, textarea, label, a, .quick-btns, .stat-input-wrap, .drop-item')) {
+        return;
+      }
+      const card = e.target.closest('.exercise-card');
+      if (!card || !exercisesGrid.contains(card)) return;
+      startLongPressDrag('exercise', card, e);
+    });
+
+    window.addEventListener('pointermove', (e) => {
+      if (!dragState) return;
+      if (dragState.pointerId !== undefined && e.pointerId !== dragState.pointerId) return;
+
+      dragState.lastX = e.clientX;
+      dragState.lastY = e.clientY;
+
+      if (!dragState.active) {
+        if (Math.hypot(e.clientX - dragState.startX, e.clientY - dragState.startY) > MOVE_CANCEL_PX) {
+          clearTimeout(dragState.timer);
+          dragState = null;
+        }
+        return;
+      }
+
+      if (dragState.ghost) {
+        const dx = e.clientX - dragState.startX;
+        const dy = e.clientY - dragState.startY;
+        dragState.ghost.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(1.03)`;
+      }
+
+      if (dragState.type === 'split') {
+        const tabs = Array.from(splitsBar.querySelectorAll('.split-tab:not(.add-split)')).filter(t => t !== dragState.el);
+        const addBtn = splitsBar.querySelector('.add-split');
+        let inserted = false;
+        for (const other of tabs) {
+          const r = other.getBoundingClientRect();
+          if (e.clientX < r.left + r.width / 2) {
+            if (dragState.el.nextSibling !== other) {
+              splitsBar.insertBefore(dragState.el, other);
+            }
+            inserted = true;
+            break;
+          }
+        }
+        if (!inserted && addBtn && dragState.el.nextSibling !== addBtn) {
+          splitsBar.insertBefore(dragState.el, addBtn);
+        }
+      } else if (dragState.type === 'exercise') {
+        if (Date.now() - dragState.lastSwapTime >= 120) {
+          const allCards = Array.from(exercisesGrid.querySelectorAll('.exercise-card'));
+          const hovered = allCards.find(c => {
+            if (c === dragState.el) return false;
+            const r = c.getBoundingClientRect();
+            return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+          });
+          if (hovered) {
+            const dragIdx = allCards.indexOf(dragState.el);
+            const hoverIdx = allCards.indexOf(hovered);
+            if (dragIdx < hoverIdx) {
+              exercisesGrid.insertBefore(dragState.el, hovered.nextSibling);
+            } else {
+              exercisesGrid.insertBefore(dragState.el, hovered);
+            }
+            dragState.lastSwapTime = Date.now();
+          }
+        }
+      }
+    });
+
+    window.addEventListener('touchmove', (e) => {
+      if (dragState && dragState.active) {
+        e.preventDefault();
+      }
+    }, { passive: false });
+
+    window.addEventListener('pointerup', finishLongPressDrag);
+    window.addEventListener('pointercancel', finishLongPressDrag);
+    window.addEventListener('blur', finishLongPressDrag);
+
+    document.addEventListener('contextmenu', (e) => {
+      if (dragState && dragState.active) {
+        e.preventDefault();
+      }
+    });
+
+    document.addEventListener('click', (e) => {
+      if (Date.now() < suppressClickUntil) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    }, true);
 
     // Reorder Splits Modal Logic
     function renderSplitsOrderModalList() {
@@ -2216,7 +2700,10 @@
 
       exercises = exercises.filter(item => item.id !== id);
       pendingSyncIds.delete(id);
-      objectUrlCache.delete(id);
+      if (ex && ex.image && ex.image.startsWith('data:')) {
+        objectUrlCache.delete(id);
+      }
+      deleteMediaBlobFromDb(id);
 
       const remaining = getSplitExercisesSorted(splitId);
       reassignSplitExerciseOrders(splitId, remaining);
@@ -2243,10 +2730,17 @@
       if (!ex || !isSafeMediaSrc(ex.image)) return;
       const mType = getMediaType(ex.image, ex.mediaType);
       const safeName = escapeHTML(ex.name);
-      const playableSrc = await getOfflineReadyMediaSrc(ex.id, ex.image, mType);
+      const result = await getOfflineReadyMediaSrc(ex.id, ex.image, mType, true);
+      const playableSrc = result.url;
+      const finalType = result.mediaType || mType;
 
-      if (mType === 'video') {
+      if (finalType === 'video') {
         lightboxBox.innerHTML = `<video class="lightbox-media" src="${escapeHTML(playableSrc)}" controls autoplay loop playsinline></video>`;
+        const vid = lightboxBox.querySelector('video');
+        if (vid) {
+          vid.load();
+          vid.play().catch(() => {});
+        }
       } else {
         lightboxBox.innerHTML = `<img class="lightbox-media" src="${escapeHTML(playableSrc)}" alt="${safeName}" />`;
       }
@@ -2341,7 +2835,8 @@
         const safeSrc = escapeHTML(ex.image);
         const safeName = escapeHTML(ex.name);
         const dropCount = (ex.dropSets || []).length;
-        const initialSrc = objectUrlCache.get(ex.id) || objectUrlCache.get(ex.image) || ex.image;
+        const cacheKey = getMediaCacheKey(ex.id, ex.image);
+        const initialSrc = objectUrlCache.get(cacheKey) || ex.image;
 
         let mediaHtml = `<div class="exercise-media-wrap">💪</div>`;
         if (mType === 'video') {
@@ -2371,13 +2866,14 @@
                 data-media-type="image"
                 src="${escapeHTML(initialSrc)}"
                 alt="${safeName}"
+                onerror="fallbackImgToVideo(this)"
               />
             </div>
           `;
         }
 
         return `
-        <div class="exercise-card">
+        <div class="exercise-card" data-ex-id="${ex.id}">
           <div class="card-top">
             ${mediaHtml}
             <div class="exercise-info">
@@ -2529,7 +3025,10 @@
       exercises = exercises.filter(ex => ex.splitId !== deletedId);
       toDelete.forEach(ex => {
         pendingSyncIds.delete(ex.id);
-        objectUrlCache.delete(ex.id);
+        if (ex.image && ex.image.startsWith('data:')) {
+          objectUrlCache.delete(ex.id);
+        }
+        deleteMediaBlobFromDb(ex.id);
       });
       splits = splits.filter(s => s.id !== deletedId);
       pendingSplitSyncIds.delete(deletedId);
@@ -2588,16 +3087,21 @@
             image = processed.src;
             mediaType = processed.type;
             objectUrlCache.delete(editingExerciseId);
-            await cacheMediaInApp(editingExerciseId, image, mediaType);
+            mediaType = await cacheMediaInApp(editingExerciseId, image, mediaType, true);
           } else if (removeMediaCheck.checked) {
             image = '';
             mediaType = 'none';
             objectUrlCache.delete(editingExerciseId);
+            await deleteMediaBlobFromDb(editingExerciseId);
           } else if (urlInput) {
             image = urlInput;
-            mediaType = getMediaType(urlInput);
-            objectUrlCache.delete(editingExerciseId);
-            await cacheMediaInApp(editingExerciseId, image, mediaType);
+            if (existingEx && urlInput === existingEx.image) {
+              // Keep existing cached media intact when editing non-media fields
+              mediaType = getMediaType(urlInput, existingEx.mediaType);
+            } else {
+              mediaType = getMediaType(urlInput);
+              mediaType = await cacheMediaInApp(editingExerciseId, image, mediaType, true);
+            }
           }
 
           if (existingEx) {
@@ -2618,11 +3122,11 @@
             const processed = await processUploadedMedia(fileInput.files[0]);
             image = processed.src;
             mediaType = processed.type;
-            await cacheMediaInApp(id, image, mediaType);
+            mediaType = await cacheMediaInApp(id, image, mediaType, true);
           } else if (urlInput) {
             image = urlInput;
             mediaType = getMediaType(urlInput);
-            await cacheMediaInApp(id, image, mediaType);
+            mediaType = await cacheMediaInApp(id, image, mediaType);
           }
 
           const currentSplitList = getSplitExercisesSorted(activeSplitId);
