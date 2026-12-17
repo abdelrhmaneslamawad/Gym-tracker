@@ -20,7 +20,6 @@
       --primary-hover: #2563eb;
       --success: #10b981;
       --danger: #ef4444;
-      --amber: #f59e0b;
       --text: #f8fafc;
       --text-muted: #94a3b8;
       --border: #334155;
@@ -39,11 +38,6 @@
       color: var(--text);
       min-height: 100vh;
       padding-bottom: 90px;
-    }
-
-    input, textarea {
-      user-select: text;
-      -webkit-user-select: text;
     }
 
     .hidden { display: none !important; }
@@ -208,9 +202,6 @@
       cursor: pointer;
       white-space: nowrap;
       transition: all 0.2s;
-      user-select: none;
-      -webkit-user-select: none;
-      -webkit-touch-callout: none;
     }
 
     .split-tab.active {
@@ -243,18 +234,11 @@
 
     .section-header h2 { font-size: 1.3rem; }
 
-    .section-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      align-items: center;
-    }
-
     .btn {
       border: none;
       border-radius: 10px;
-      padding: 10px 15px;
-      font-size: 0.92rem;
+      padding: 10px 16px;
+      font-size: 0.95rem;
       font-weight: 700;
       cursor: pointer;
       display: inline-flex;
@@ -269,16 +253,15 @@
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-primary:hover { background: var(--primary-hover); }
     .btn-secondary { background: var(--surface-light); color: var(--text); }
-    .btn-sm { padding: 6px 10px; font-size: 0.8rem; border-radius: 8px; }
 
     .btn-ghost {
       background: transparent;
       color: var(--text-muted);
-      padding: 6px 9px;
-      font-size: 0.84rem;
+      padding: 6px 10px;
+      font-size: 0.85rem;
     }
 
-    .btn-ghost:hover:not(:disabled) {
+    .btn-ghost:hover {
       color: var(--text);
       background: rgba(148, 163, 184, 0.14);
     }
@@ -286,11 +269,11 @@
     .btn-danger-ghost {
       background: transparent;
       color: var(--text-muted);
-      padding: 6px 9px;
-      font-size: 0.84rem;
+      padding: 6px 10px;
+      font-size: 0.85rem;
     }
 
-    .btn-danger-ghost:hover:not(:disabled) {
+    .btn-danger-ghost:hover {
       color: var(--danger);
       background: rgba(239, 68, 68, 0.1);
     }
@@ -309,32 +292,11 @@
       overflow: hidden;
       display: flex;
       flex-direction: column;
-      user-select: none;
-      -webkit-user-select: none;
-      -webkit-touch-callout: none;
-    }
-
-    /* Long-press Drag Visuals */
-    .drag-placeholder {
-      opacity: 0.35 !important;
-      border: 2px dashed var(--primary) !important;
-    }
-
-    .drag-ghost {
-      position: fixed !important;
-      z-index: 9999 !important;
-      pointer-events: none !important;
-      opacity: 0.94 !important;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55) !important;
-      border-color: var(--primary) !important;
-      margin: 0 !important;
-      transition: none !important;
-      will-change: transform;
     }
 
     .card-top {
       display: flex;
-      gap: 10px;
+      gap: 12px;
       padding: 14px;
       align-items: center;
       border-bottom: 1px solid var(--border);
@@ -342,8 +304,8 @@
 
     .exercise-media-wrap {
       position: relative;
-      width: 74px;
-      height: 74px;
+      width: 78px;
+      height: 78px;
       border-radius: 10px;
       overflow: hidden;
       background: var(--surface-light);
@@ -377,44 +339,22 @@
 
     .exercise-info { flex: 1; min-width: 0; }
 
-    .exercise-title-row {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-      margin-bottom: 4px;
-    }
-
     .exercise-title {
-      font-size: 1.08rem;
+      font-size: 1.1rem;
       font-weight: 700;
+      margin-bottom: 4px;
       word-break: break-word;
     }
 
-    .drop-pill {
-      font-size: 0.7rem;
-      font-weight: 800;
-      color: #fcd34d;
-      background: rgba(245, 158, 11, 0.16);
-      border: 1px solid rgba(245, 158, 11, 0.4);
-      padding: 2px 7px;
-      border-radius: 999px;
-    }
-
     .exercise-date {
-      font-size: 0.76rem;
+      font-size: 0.78rem;
       color: var(--text-muted);
     }
 
     .card-actions {
       display: flex;
       flex-direction: column;
-      gap: 2px;
-    }
-
-    .reorder-row {
-      display: flex;
-      gap: 2px;
+      gap: 4px;
     }
 
     /* Controls Block */
@@ -422,7 +362,7 @@
       padding: 14px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 14px;
     }
 
     .stat-box {
@@ -437,13 +377,12 @@
       justify-content: space-between;
       align-items: center;
       margin-bottom: 8px;
-      gap: 8px;
     }
 
     .stat-label {
       font-size: 0.85rem;
       color: var(--text-muted);
-      font-weight: 700;
+      font-weight: 600;
     }
 
     .stat-input-wrap {
@@ -453,26 +392,20 @@
     }
 
     .stat-input {
-      width: 105px;
+      width: 115px;
       background: var(--surface);
       border: 1px solid var(--primary);
       color: #fff;
-      font-size: 1.15rem;
+      font-size: 1.25rem;
       font-weight: 800;
       text-align: center;
-      padding: 5px 7px;
+      padding: 6px 8px;
       border-radius: 8px;
       outline: none;
     }
 
-    .stat-input.sm-input {
-      width: 78px;
-      font-size: 1rem;
-      padding: 4px 6px;
-    }
-
     .stat-unit {
-      font-size: 0.82rem;
+      font-size: 0.85rem;
       color: var(--text-muted);
       font-weight: 600;
     }
@@ -485,13 +418,13 @@
 
     .q-btn {
       flex: 1;
-      min-width: 40px;
-      padding: 7px 4px;
+      min-width: 44px;
+      padding: 8px 4px;
       border-radius: 8px;
       border: 1px solid var(--border);
       background: var(--surface-light);
       color: var(--text);
-      font-size: 0.82rem;
+      font-size: 0.85rem;
       font-weight: 700;
       cursor: pointer;
     }
@@ -509,73 +442,6 @@
     }
 
     .q-btn:active { transform: scale(0.95); }
-
-    /* Drop Sets Section */
-    .drops-section {
-      background: rgba(15, 23, 42, 0.45);
-      border: 1px solid rgba(245, 158, 11, 0.28);
-      border-radius: 12px;
-      padding: 10px 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .drops-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .drops-title {
-      font-size: 0.85rem;
-      font-weight: 800;
-      color: #fcd34d;
-    }
-
-    .drop-item {
-      background: rgba(30, 41, 59, 0.75);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 9px 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .drop-item-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .drop-badge {
-      font-size: 0.78rem;
-      font-weight: 800;
-      color: var(--text);
-    }
-
-    .drop-fields-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .drop-mini-group {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-    }
-
-    .drop-mini-label {
-      font-size: 0.75rem;
-      color: var(--text-muted);
-      font-weight: 700;
-    }
 
     .empty-state {
       text-align: center;
@@ -605,7 +471,7 @@
       border: 1px solid var(--border);
       border-radius: 16px;
       width: 100%;
-      max-width: 450px;
+      max-width: 430px;
       padding: 22px;
       max-height: 92vh;
       overflow-y: auto;
@@ -656,78 +522,6 @@
       color: #fca5a5;
       margin-top: 8px;
       cursor: pointer;
-    }
-
-    .drop-toggle-box {
-      background: rgba(15, 23, 42, 0.55);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      margin-bottom: 14px;
-    }
-
-    .drop-toggle-label {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      cursor: pointer;
-      font-size: 0.92rem;
-      font-weight: 700;
-      color: #fcd34d;
-      margin: 0;
-    }
-
-    .modal-drops-list {
-      margin-top: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .modal-drop-row {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px 10px;
-      display: grid;
-      grid-template-columns: auto 1fr 1fr auto;
-      gap: 8px;
-      align-items: center;
-    }
-
-    .modal-drop-row input {
-      padding: 6px 8px;
-      font-size: 0.9rem;
-    }
-
-    .split-order-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-
-    .split-order-item {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .split-order-name {
-      font-weight: 700;
-      font-size: 0.95rem;
-      flex: 1;
-    }
-
-    .split-order-btns {
-      display: flex;
-      gap: 6px;
     }
 
     .modal-actions {
@@ -818,8 +612,7 @@
     <main class="container">
       <div class="section-header">
         <h2 id="currentSplitTitle">🏋️ Chest</h2>
-        <div class="section-actions">
-          <button id="orderSplitsBtn" class="btn btn-ghost" title="Reorder Splits">↕️ Order Splits</button>
+        <div style="display: flex; gap: 6px; align-items: center;">
           <button id="renameSplitBtn" class="btn btn-ghost" title="Rename Split">✏️ Rename</button>
           <button id="deleteSplitBtn" class="btn btn-danger-ghost" title="Delete Split">🗑️ Delete</button>
           <button id="openAddModalBtn" class="btn btn-primary">+ Add Exercise</button>
@@ -843,12 +636,12 @@
         <div class="form-group">
           <label id="exFileLabel">Image or Video (Optional - from device)</label>
           <input type="file" id="exMediaFile" class="form-control" accept="image/*,video/*" />
-          <p class="form-hint">Media is saved locally on your device so it works offline anytime.</p>
+          <p class="form-hint">Uploaded videos are compressed to keep syncing fast.</p>
         </div>
 
         <div class="form-group">
           <label>Or Image / Video URL (Optional)</label>
-          <input type="url" id="exMediaUrl" class="form-control" placeholder="https://... (any image or video link)" autocomplete="one-time-code" />
+          <input type="url" id="exMediaUrl" class="form-control" placeholder="https://... (image or .mp4 / .webm)" autocomplete="one-time-code" />
           <label id="removeMediaWrap" class="checkbox-row hidden">
             <input type="checkbox" id="removeMediaCheck" />
             <span>Remove current image / video</span>
@@ -866,51 +659,11 @@
           </div>
         </div>
 
-        <!-- Drop Sets Option -->
-        <div class="drop-toggle-box">
-          <label class="drop-toggle-label">
-            <span>🔥 Include Drop Sets</span>
-            <input type="checkbox" id="exHasDrops" style="width: 18px; height: 18px; accent-color: var(--amber);" />
-          </label>
-          <div id="modalDropsContainer" class="hidden">
-            <div id="modalDropsList" class="modal-drops-list"></div>
-            <button type="button" id="addModalDropBtn" class="btn btn-secondary btn-sm" style="margin-top: 8px; width: 100%;">+ Add Drop Step</button>
-          </div>
-        </div>
-
         <div class="modal-actions">
           <button type="button" id="closeModalBtn" class="btn btn-secondary">Cancel</button>
           <button type="submit" id="saveExBtn" class="btn btn-primary">Save Exercise</button>
         </div>
       </form>
-    </div>
-  </div>
-
-  <!-- Reorder Splits Modal -->
-  <div id="splitsOrderModal" class="modal-backdrop">
-    <div class="modal">
-      <h3>Reorder Muscle Splits</h3>
-      <div id="splitsOrderList" class="split-order-list"></div>
-      <div class="modal-actions">
-        <button type="button" id="closeSplitsOrderBtn" class="btn btn-secondary">Cancel</button>
-        <button type="button" id="saveSplitsOrderBtn" class="btn btn-primary">Save Order</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Swap Exercise Modal -->
-  <div id="swapExerciseModal" class="modal-backdrop">
-    <div class="modal">
-      <h3>Swap Exercise Position</h3>
-      <p id="swapSourceLabel" style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 12px;"></p>
-      <div class="form-group">
-        <label>Choose exercise to swap with:</label>
-        <select id="swapTargetSelect" class="form-control"></select>
-      </div>
-      <div class="modal-actions">
-        <button type="button" id="closeSwapModalBtn" class="btn btn-secondary">Cancel</button>
-        <button type="button" id="confirmSwapBtn" class="btn btn-primary">Swap Now</button>
-      </div>
     </div>
   </div>
 
@@ -932,9 +685,6 @@
     const API_KEY = "AIzaSyAb67vRRih2l04kUnDU06FP3llySC-orpE";
     const PROJECT_ID = "my-gym-e0c59";
     const FIRESTORE_BASE = `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/(default)/documents`;
-    const VIDEO_CACHE_NAME = 'gym-video-cache-v1';
-    const MEDIA_DB_NAME = 'GymTrackerOfflineMediaDB';
-    const MEDIA_STORE_NAME = 'mediaBlobs';
 
     const app = initializeApp({
       apiKey: API_KEY,
@@ -973,25 +723,11 @@
     let currentUser = null;
     let splits = [];
     let exercises = [];
-    let pendingSyncIds = new Set();
-    let pendingSplitSyncIds = new Set();
     let activeSplitId = localStorage.getItem('active_split_id') || 'chest';
     let editingExerciseId = null;
-    let swappingSourceId = null;
-    let draftSplitsOrder = [];
-    let draftModalDrops = [];
     let pollInterval = null;
     let isSyncing = false;
     let lastDataHash = '';
-    const objectUrlCache = new Map();
-    const detectedMediaTypes = new Map();
-
-    // Long-press drag state
-    const LONG_PRESS_MS = 350;
-    const MOVE_CANCEL_PX = 10;
-    let dragState = null;
-    let suppressClickUntil = 0;
-    let dragAutoScrollRaf = null;
 
     const loadingScreen = document.getElementById('loadingScreen');
     const authScreen = document.getElementById('authScreen');
@@ -1001,7 +737,6 @@
 
     const splitsBar = document.getElementById('splitsBar');
     const currentSplitTitle = document.getElementById('currentSplitTitle');
-    const orderSplitsBtn = document.getElementById('orderSplitsBtn');
     const renameSplitBtn = document.getElementById('renameSplitBtn');
     const deleteSplitBtn = document.getElementById('deleteSplitBtn');
     const exercisesGrid = document.getElementById('exercisesGrid');
@@ -1012,31 +747,10 @@
     const exFileLabel = document.getElementById('exFileLabel');
     const removeMediaWrap = document.getElementById('removeMediaWrap');
     const removeMediaCheck = document.getElementById('removeMediaCheck');
-    const exHasDrops = document.getElementById('exHasDrops');
-    const modalDropsContainer = document.getElementById('modalDropsContainer');
-    const modalDropsList = document.getElementById('modalDropsList');
-    const addModalDropBtn = document.getElementById('addModalDropBtn');
     const saveExBtn = document.getElementById('saveExBtn');
-
-    const splitsOrderModal = document.getElementById('splitsOrderModal');
-    const splitsOrderList = document.getElementById('splitsOrderList');
-
-    const swapExerciseModal = document.getElementById('swapExerciseModal');
-    const swapSourceLabel = document.getElementById('swapSourceLabel');
-    const swapTargetSelect = document.getElementById('swapTargetSelect');
 
     const lightboxModal = document.getElementById('lightboxModal');
     const lightboxBox = document.getElementById('lightboxBox');
-
-    function updateSyncBadgeVisual() {
-      if (!navigator.onLine) {
-        setSyncStatus(pendingSyncIds.size > 0 || pendingSplitSyncIds.size > 0 ? 'Offline (Saved) 📴' : 'Offline 📴', true);
-      } else if (pendingSyncIds.size > 0 || pendingSplitSyncIds.size > 0) {
-        setSyncStatus('Pending Sync ⏳', true);
-      } else {
-        setSyncStatus('Synced ☁️', false);
-      }
-    }
 
     function setSyncStatus(text, isWarning = false) {
       syncBadge.textContent = text;
@@ -1046,33 +760,13 @@
 
     function saveLocalCache() {
       if (!currentUser) return;
-      const payloadObj = {
-        splits,
-        exercises,
-        pendingSyncIds: Array.from(pendingSyncIds),
-        pendingSplitSyncIds: Array.from(pendingSplitSyncIds)
-      };
-      const payload = JSON.stringify(payloadObj);
-      lastDataHash = JSON.stringify({ splits, exercises });
+      const payload = JSON.stringify({ splits, exercises });
+      lastDataHash = payload;
       try {
         localStorage.setItem(`gym_cache_${currentUser.uid}`, payload);
       } catch (e) {
         console.warn('Local cache full (large media):', e);
       }
-    }
-
-    function markExercisePending(id) {
-      if (!id) return;
-      pendingSyncIds.add(id);
-      saveLocalCache();
-      updateSyncBadgeVisual();
-    }
-
-    function markSplitPending(id) {
-      if (!id) return;
-      pendingSplitSyncIds.add(id);
-      saveLocalCache();
-      updateSyncBadgeVisual();
     }
 
     function showAuthError(err) {
@@ -1107,470 +801,19 @@
       return typeof src === 'string' && (
         src.startsWith('data:image/') ||
         src.startsWith('data:video/') ||
-        src.startsWith('blob:') ||
         src.startsWith('https://') ||
         src.startsWith('http://')
       );
     }
 
-    function isLikelyVideoUrl(src) {
-      if (typeof src !== 'string') return false;
-      if (src.startsWith('data:video/')) return true;
-      const lower = src.toLowerCase();
-      const cleanUrl = lower.split('?')[0];
-      if (/\.(mp4|webm|ogg|mov|m4v|3gp|avi|mkv)(\b|$)/.test(cleanUrl)) return true;
-      if (/vimeocdn\.com|player\.vimeo\.com\/progressive_redirect|download-video|\/playback\//.test(lower)) {
-        return true;
-      }
-      return false;
-    }
-
     function getMediaType(src, explicitType = '') {
       if (!isSafeMediaSrc(src)) return 'none';
-      if (detectedMediaTypes.get(src) === 'video' || isLikelyVideoUrl(src)) return 'video';
       if (explicitType === 'video' || explicitType === 'image') return explicitType;
+      if (src.startsWith('data:video/')) return 'video';
       if (src.startsWith('data:image/')) return 'image';
+      const cleanUrl = src.split('?')[0].toLowerCase();
+      if (/\.(mp4|webm|ogg|mov|m4v)(\b|$)/.test(cleanUrl)) return 'video';
       return 'image';
-    }
-
-    function getMediaCacheKey(exerciseId, src) {
-      if (!src) return exerciseId || '';
-      return src.startsWith('http') ? src : (exerciseId || src);
-    }
-
-    function normalizeCachedVideoBlob(blob, src, knownType) {
-      if (!blob) return null;
-      const isVid =
-        knownType === 'video' ||
-        isLikelyVideoUrl(src) ||
-        (blob.type && blob.type.toLowerCase().startsWith('video/'));
-      if (isVid && (!blob.type || blob.type === 'application/octet-stream')) {
-        return new Blob([blob], { type: 'video/mp4' });
-      }
-      return blob;
-    }
-
-    // IndexedDB for permanent offline media blobs
-    let mediaDbPromise = null;
-    function openMediaDb() {
-      if (!('indexedDB' in window)) return Promise.resolve(null);
-      if (mediaDbPromise) return mediaDbPromise;
-
-      mediaDbPromise = new Promise((resolve) => {
-        try {
-          const req = indexedDB.open(MEDIA_DB_NAME, 1);
-          req.onupgradeneeded = (e) => {
-            const db = e.target.result;
-            if (!db.objectStoreNames.contains(MEDIA_STORE_NAME)) {
-              db.createObjectStore(MEDIA_STORE_NAME, { keyPath: 'key' });
-            }
-          };
-          req.onsuccess = (e) => resolve(e.target.result);
-          req.onerror = () => resolve(null);
-        } catch (_) {
-          resolve(null);
-        }
-      });
-      return mediaDbPromise;
-    }
-
-    async function saveMediaBlobToDb(key, blob, sourceUrl = '') {
-      if (!key || !blob) return;
-      const db = await openMediaDb();
-      if (!db) return;
-      return new Promise((resolve) => {
-        try {
-          const tx = db.transaction(MEDIA_STORE_NAME, 'readwrite');
-          tx.objectStore(MEDIA_STORE_NAME).put({
-            key,
-            blob,
-            sourceUrl: sourceUrl || '',
-            updatedAt: Date.now()
-          });
-          tx.oncomplete = () => resolve(true);
-          tx.onerror = () => resolve(false);
-        } catch (_) {
-          resolve(false);
-        }
-      });
-    }
-
-    async function getMediaEntryFromDb(key) {
-      if (!key) return null;
-      const db = await openMediaDb();
-      if (!db) return null;
-      return new Promise((resolve) => {
-        try {
-          const tx = db.transaction(MEDIA_STORE_NAME, 'readonly');
-          const req = tx.objectStore(MEDIA_STORE_NAME).get(key);
-          req.onsuccess = () => resolve(req.result || null);
-          req.onerror = () => resolve(null);
-        } catch (_) {
-          resolve(null);
-        }
-      });
-    }
-
-    async function deleteMediaBlobFromDb(key) {
-      if (!key) return;
-      const db = await openMediaDb();
-      if (!db) return;
-      return new Promise((resolve) => {
-        try {
-          const tx = db.transaction(MEDIA_STORE_NAME, 'readwrite');
-          tx.objectStore(MEDIA_STORE_NAME).delete(key);
-          tx.oncomplete = () => resolve(true);
-          tx.onerror = () => resolve(false);
-        } catch (_) {
-          resolve(false);
-        }
-      });
-    }
-
-    async function findVideoInCacheStorage(src) {
-      if (!src || !src.startsWith('http') || !('caches' in window)) return null;
-      try {
-        const cache = await caches.open(VIDEO_CACHE_NAME);
-        let cachedRes = await cache.match(src);
-        if (!cachedRes && /vimeocdn\.com/i.test(src)) {
-          cachedRes = await cache.match(src, { ignoreSearch: true });
-        }
-        if (cachedRes && cachedRes.type !== 'opaque') {
-          return cachedRes;
-        }
-      } catch (_) {}
-      return null;
-    }
-
-    function dataUrlToBlob(dataUrl) {
-      const parts = dataUrl.split(',');
-      if (parts.length < 2) return null;
-      const mimeMatch = parts[0].match(/:(.*?);/);
-      const mime = mimeMatch ? mimeMatch[1] : 'application/octet-stream';
-      const byteString = atob(parts[1]);
-      const ab = new ArrayBuffer(byteString.length);
-      const ia = new Uint8Array(ab);
-      for (let i = 0; i < byteString.length; i++) {
-        ia[i] = byteString.charCodeAt(i);
-      }
-      return new Blob([ab], { type: mime });
-    }
-
-    async function cacheMediaInApp(exerciseId, src, mediaType, forceRefresh = false) {
-      if (!src || !isSafeMediaSrc(src)) return mediaType || 'none';
-      const cacheKey = getMediaCacheKey(exerciseId, src);
-
-      // 1) Uploaded/data-URL media saved into IndexedDB keyed by exerciseId
-      if (src.startsWith('data:') && exerciseId) {
-        if (!forceRefresh) {
-          const existing = await getMediaEntryFromDb(exerciseId);
-          if (existing && existing.blob) {
-            const finalType = existing.blob.type && existing.blob.type.startsWith('video/') ? 'video' : mediaType;
-            if (!objectUrlCache.has(cacheKey)) {
-              objectUrlCache.set(cacheKey, URL.createObjectURL(existing.blob));
-            }
-            return finalType;
-          }
-        }
-        const blob = dataUrlToBlob(src);
-        if (blob) {
-          await saveMediaBlobToDb(exerciseId, blob, '');
-          if (objectUrlCache.has(cacheKey)) {
-            URL.revokeObjectURL(objectUrlCache.get(cacheKey));
-          }
-          objectUrlCache.set(cacheKey, URL.createObjectURL(blob));
-          return blob.type && blob.type.startsWith('video/') ? 'video' : mediaType;
-        }
-        return mediaType;
-      }
-
-      // 2) For HTTP/HTTPS URLs: check IndexedDB & Cache Storage FIRST before hitting the network
-      if (src.startsWith('http')) {
-        if (!forceRefresh) {
-          let cachedBlob = null;
-          const byId = await getMediaEntryFromDb(exerciseId);
-          if (byId && byId.blob && (!byId.sourceUrl || byId.sourceUrl === src)) {
-            cachedBlob = byId.blob;
-          }
-          if (!cachedBlob) {
-            const bySrc = await getMediaEntryFromDb(src);
-            if (bySrc && bySrc.blob) {
-              cachedBlob = bySrc.blob;
-            }
-          }
-          if (!cachedBlob) {
-            const cachedRes = await findVideoInCacheStorage(src);
-            if (cachedRes) {
-              cachedBlob = await cachedRes.blob();
-              if (cachedBlob && cachedBlob.size > 0) {
-                if (exerciseId) await saveMediaBlobToDb(exerciseId, cachedBlob, src);
-                await saveMediaBlobToDb(src, cachedBlob, src);
-              }
-            }
-          }
-          if (cachedBlob && cachedBlob.size > 0) {
-            const detectedType =
-              (cachedBlob.type && cachedBlob.type.toLowerCase().startsWith('video/')) ||
-              isLikelyVideoUrl(src) ||
-              mediaType === 'video'
-                ? 'video'
-                : mediaType;
-            const readyBlob = normalizeCachedVideoBlob(cachedBlob, src, detectedType);
-            if (detectedType === 'video') detectedMediaTypes.set(src, 'video');
-            if (!objectUrlCache.has(cacheKey)) {
-              objectUrlCache.set(cacheKey, URL.createObjectURL(readyBlob));
-            }
-            return detectedType;
-          }
-        }
-
-        if (!navigator.onLine) return mediaType;
-
-        try {
-          const res = await fetch(src);
-          if (res.ok) {
-            const contentType = (res.headers.get('content-type') || '').toLowerCase();
-            const rawBlob = await res.blob();
-            const blobType = (rawBlob && rawBlob.type ? rawBlob.type : '').toLowerCase();
-            const detectedType =
-              contentType.startsWith('video/') ||
-              blobType.startsWith('video/') ||
-              isLikelyVideoUrl(src)
-                ? 'video'
-                : mediaType;
-
-            if (detectedType === 'video' && 'caches' in window) {
-              try {
-                const cache = await caches.open(VIDEO_CACHE_NAME);
-                await cache.put(src, res.clone());
-              } catch (_) {}
-            }
-
-            if (rawBlob && rawBlob.size > 0) {
-              const readyBlob = normalizeCachedVideoBlob(rawBlob, src, detectedType);
-              if (exerciseId) await saveMediaBlobToDb(exerciseId, readyBlob, src);
-              await saveMediaBlobToDb(src, readyBlob, src);
-              if (detectedType === 'video') detectedMediaTypes.set(src, 'video');
-              objectUrlCache.set(cacheKey, URL.createObjectURL(readyBlob));
-            }
-            return detectedType;
-          }
-        } catch (_) {
-          // Fallback preloader for HTTP cache if CORS blocks fetch
-          if (mediaType === 'video' || isLikelyVideoUrl(src)) {
-            const preloader = document.createElement('video');
-            preloader.preload = 'auto';
-            preloader.muted = true;
-            preloader.playsInline = true;
-            preloader.src = src;
-            preloader.load();
-          } else if (mediaType === 'image') {
-            const imgPre = new Image();
-            imgPre.src = src;
-          }
-        }
-      }
-
-      return mediaType;
-    }
-
-    async function getOfflineReadyMediaSrc(exerciseId, src, mediaType, withMeta = false) {
-      const wrap = (url, resolvedType) => (withMeta ? { url, mediaType: resolvedType } : url);
-      if (!src) return wrap('', mediaType);
-
-      const cacheKey = getMediaCacheKey(exerciseId, src);
-      let resolvedType = getMediaType(src, mediaType);
-
-      if (objectUrlCache.has(cacheKey)) {
-        return wrap(objectUrlCache.get(cacheKey), resolvedType);
-      }
-
-      // Check IndexedDB first (works 100% offline for both images & videos)
-      let blob = null;
-      const byId = await getMediaEntryFromDb(exerciseId);
-      if (byId && byId.blob && (src.startsWith('data:') || !byId.sourceUrl || byId.sourceUrl === src)) {
-        blob = byId.blob;
-      }
-      if (!blob && src.startsWith('http')) {
-        const bySrc = await getMediaEntryFromDb(src);
-        if (bySrc && bySrc.blob) blob = bySrc.blob;
-      }
-      if (!blob && src.startsWith('data:')) {
-        blob = dataUrlToBlob(src);
-        if (blob && exerciseId) await saveMediaBlobToDb(exerciseId, blob, '');
-      }
-
-      // Check Cache Storage unconditionally (fixes misclassified extensionless videos like Vimeo)
-      if (!blob && src.startsWith('http')) {
-        const cachedRes = await findVideoInCacheStorage(src);
-        if (cachedRes) {
-          blob = await cachedRes.blob();
-          if (blob && blob.size > 0) {
-            detectedMediaTypes.set(src, 'video');
-            resolvedType = 'video';
-          }
-        }
-      }
-
-      if (blob && blob.size > 0) {
-        if ((blob.type && blob.type.toLowerCase().startsWith('video/')) || isLikelyVideoUrl(src)) {
-          detectedMediaTypes.set(src, 'video');
-          resolvedType = 'video';
-        }
-        const readyBlob = normalizeCachedVideoBlob(blob, src, resolvedType);
-        const objUrl = URL.createObjectURL(readyBlob);
-        objectUrlCache.set(cacheKey, objUrl);
-        return wrap(objUrl, resolvedType);
-      }
-
-      // If online, download & cache in background for future offline use
-      if (src.startsWith('http') && navigator.onLine) {
-        cacheMediaInApp(exerciseId, src, resolvedType).then((detected) => {
-          if (detected === 'video' && detectedMediaTypes.get(src) !== 'video') {
-            detectedMediaTypes.set(src, 'video');
-          }
-        });
-      }
-
-      return wrap(src, resolvedType);
-    }
-
-    function upgradeImgToVideoElement(imgEl, exId, rawSrc, playableSrc) {
-      const wrap = imgEl.closest('.exercise-media-wrap');
-      if (!wrap) return;
-      const videoEl = document.createElement('video');
-      videoEl.className = 'exercise-media';
-      videoEl.setAttribute('data-ex-media-id', exId);
-      videoEl.setAttribute('data-raw-src', rawSrc);
-      videoEl.setAttribute('data-media-type', 'video');
-      videoEl.muted = true;
-      videoEl.loop = true;
-      videoEl.playsInline = true;
-      videoEl.autoplay = true;
-      videoEl.src = playableSrc;
-      wrap.title = 'Tap to play fullscreen';
-      wrap.innerHTML = '';
-      wrap.appendChild(videoEl);
-      const badge = document.createElement('span');
-      badge.className = 'media-badge';
-      badge.textContent = '▶ VID';
-      wrap.appendChild(badge);
-      videoEl.load();
-      videoEl.play().catch(() => {});
-    }
-
-    window.fallbackImgToVideo = function(imgEl) {
-      if (!imgEl || imgEl.getAttribute('data-tried-video') === '1') return;
-      const rawSrc = imgEl.getAttribute('data-raw-src') || '';
-      const exId = imgEl.getAttribute('data-ex-media-id') || '';
-      if (!rawSrc || !rawSrc.startsWith('http')) return;
-      const cleanUrl = rawSrc.split('?')[0].toLowerCase();
-      if (/\.(jpg|jpeg|png|gif|webp|svg|avif|bmp|ico)(\b|$)/.test(cleanUrl)) return;
-      imgEl.setAttribute('data-tried-video', '1');
-      detectedMediaTypes.set(rawSrc, 'video');
-      upgradeImgToVideoElement(imgEl, exId, rawSrc, imgEl.src || rawSrc);
-    };
-
-    async function hydrateOfflineMediaInGrid() {
-      const mediaEls = exercisesGrid.querySelectorAll('[data-ex-media-id]');
-      for (const el of mediaEls) {
-        const exId = el.getAttribute('data-ex-media-id');
-        const rawSrc = el.getAttribute('data-raw-src');
-        const mType = el.getAttribute('data-media-type');
-        if (!rawSrc) continue;
-
-        const result = await getOfflineReadyMediaSrc(exId, rawSrc, mType, true);
-        const localSrc = result.url;
-        const resolvedType = result.mediaType;
-
-        if (el.tagName === 'IMG' && resolvedType === 'video') {
-          upgradeImgToVideoElement(el, exId, rawSrc, localSrc);
-          continue;
-        }
-
-        if (localSrc && localSrc !== el.getAttribute('src') && el.src !== localSrc) {
-          el.src = localSrc;
-          if (el.tagName === 'VIDEO') {
-            el.load();
-            el.play().catch(() => {});
-          }
-        }
-      }
-    }
-
-    async function warmUpAllMediaOffline() {
-      if (!navigator.onLine || !exercises.length) return;
-      let anyTypeUpdated = false;
-      for (const ex of exercises) {
-        if (ex.image && isSafeMediaSrc(ex.image)) {
-          const prevType = ex.mediaType;
-          const mType = getMediaType(ex.image, prevType);
-          const detected = await cacheMediaInApp(ex.id, ex.image, mType);
-          if (detected === 'video' && prevType !== 'video') {
-            ex.mediaType = 'video';
-            anyTypeUpdated = true;
-          }
-        }
-      }
-      if (anyTypeUpdated) {
-        saveLocalCache();
-        renderExercises();
-      } else {
-        hydrateOfflineMediaInGrid();
-      }
-    }
-
-    function parseDropSets(rawDrops) {
-      if (Array.isArray(rawDrops)) {
-        return rawDrops.map(d => ({
-          weight: Number(d.weight) || 0,
-          reps: Number(d.reps) || 0
-        }));
-      }
-      if (typeof rawDrops === 'string' && rawDrops.trim()) {
-        try {
-          const parsed = JSON.parse(rawDrops);
-          if (Array.isArray(parsed)) {
-            return parsed.map(d => ({
-              weight: Number(d.weight) || 0,
-              reps: Number(d.reps) || 0
-            }));
-          }
-        } catch (_) {}
-      }
-      return [];
-    }
-
-    function normalizeExercise(docObj) {
-      const dropSets = parseDropSets(docObj.dropSets);
-      const image = docObj.image || '';
-      const mediaType = image ? getMediaType(image, docObj.mediaType) : 'none';
-      return {
-        ...docObj,
-        weight: Number(docObj.weight) || 0,
-        reps: Number(docObj.reps) || 0,
-        order: typeof docObj.order === 'number' ? docObj.order : 0,
-        mediaType,
-        hasDrops: Boolean(docObj.hasDrops) || dropSets.length > 0,
-        dropSets
-      };
-    }
-
-    function getSplitExercisesSorted(splitId) {
-      return exercises
-        .filter(ex => ex.splitId === splitId)
-        .sort((a, b) => {
-          const orderDiff = (a.order ?? 0) - (b.order ?? 0);
-          if (orderDiff !== 0) return orderDiff;
-          return (b.createdAt || '').localeCompare(a.createdAt || '');
-        });
-    }
-
-    function reassignSplitExerciseOrders(splitId, orderedList) {
-      orderedList.forEach((item, idx) => {
-        item.order = idx + 1;
-        markExercisePending(item.id);
-      });
     }
 
     function formatDate(isoString) {
@@ -1586,7 +829,7 @@
           const img = new Image();
           img.onload = () => {
             const canvas = document.createElement('canvas');
-            const maxDim = 480;
+            const maxDim = 360;
             let w = img.width;
             let h = img.height;
             if (w > h && w > maxDim) {
@@ -1600,7 +843,7 @@
             canvas.height = h;
             const ctx = canvas.getContext('2d');
             ctx.drawImage(img, 0, 0, w, h);
-            resolve({ src: canvas.toDataURL('image/jpeg', 0.72), type: 'image' });
+            resolve({ src: canvas.toDataURL('image/jpeg', 0.7), type: 'image' });
           };
           img.src = e.target.result;
         };
@@ -1746,7 +989,6 @@
 
     async function firestoreFetch(path, options = {}) {
       if (!currentUser) throw new Error('NO_USER');
-      if (!navigator.onLine) throw new Error('OFFLINE');
       const token = await currentUser.getIdToken();
       const res = await fetch(`${FIRESTORE_BASE}${path}`, {
         ...options,
@@ -1765,101 +1007,12 @@
       return data;
     }
 
-    async function persistExercise(ex, maskFields = null) {
-      if (!currentUser || !ex) return;
-      markExercisePending(ex.id);
-      if (!navigator.onLine) return;
-
-      const payloadObj = {
-        splitId: ex.splitId,
-        name: ex.name,
-        image: ex.image || '',
-        mediaType: ex.mediaType || 'none',
-        weight: Number(ex.weight) || 0,
-        reps: Number(ex.reps) || 0,
-        order: Number(ex.order) || 0,
-        hasDrops: Boolean(ex.hasDrops),
-        dropSets: JSON.stringify(ex.dropSets || []),
-        createdAt: ex.createdAt || new Date().toISOString(),
-        updatedAt: ex.updatedAt || new Date().toISOString()
-      };
-
-      const query = maskFields && maskFields.length
-        ? `?${maskFields.map(f => `updateMask.fieldPaths=${encodeURIComponent(f)}`).join('&')}`
-        : '';
-
-      await firestoreFetch(`/users/${currentUser.uid}/exercises/${ex.id}${query}`, {
-        method: 'PATCH',
-        body: JSON.stringify({ fields: toFirestoreFields(payloadObj) })
-      });
-
-      pendingSyncIds.delete(ex.id);
-      saveLocalCache();
-      updateSyncBadgeVisual();
-    }
-
-    async function persistSplit(sp, maskFields = null) {
-      if (!currentUser || !sp) return;
-      markSplitPending(sp.id);
-      if (!navigator.onLine) return;
-
-      const payloadObj = { name: sp.name, order: Number(sp.order) || 0 };
-      const query = maskFields && maskFields.length
-        ? `?${maskFields.map(f => `updateMask.fieldPaths=${encodeURIComponent(f)}`).join('&')}`
-        : '';
-
-      await firestoreFetch(`/users/${currentUser.uid}/splits/${sp.id}${query}`, {
-        method: 'PATCH',
-        body: JSON.stringify({ fields: toFirestoreFields(payloadObj) })
-      });
-
-      pendingSplitSyncIds.delete(sp.id);
-      saveLocalCache();
-      updateSyncBadgeVisual();
-    }
-
-    async function flushPendingChanges() {
-      if (!currentUser || !navigator.onLine) return;
-
-      for (const spId of Array.from(pendingSplitSyncIds)) {
-        const sp = splits.find(item => item.id === spId);
-        if (sp) {
-          try {
-            await persistSplit(sp);
-          } catch (_) {}
-        } else {
-          pendingSplitSyncIds.delete(spId);
-        }
-      }
-
-      for (const exId of Array.from(pendingSyncIds)) {
-        const ex = exercises.find(item => item.id === exId);
-        if (ex) {
-          try {
-            await persistExercise(ex);
-          } catch (_) {}
-        } else {
-          pendingSyncIds.delete(exId);
-        }
-      }
-
-      saveLocalCache();
-    }
-
     async function syncFromCloud(showLoadingBadge = false) {
       if (!currentUser || isSyncing) return;
-
-      if (!navigator.onLine) {
-        updateSyncBadgeVisual();
-        return;
-      }
-
       isSyncing = true;
       if (showLoadingBadge) setSyncStatus('Syncing...', true);
 
       try {
-        await flushPendingChanges();
-
         const [splitsRes, exRes] = await Promise.all([
           firestoreFetch(`/users/${currentUser.uid}/splits?pageSize=100`),
           firestoreFetch(`/users/${currentUser.uid}/exercises?pageSize=300`)
@@ -1876,15 +1029,6 @@
           loadedSplits = [...DEFAULT_SPLITS];
         }
 
-        // Preserve any unsynced local split edits
-        for (const localSp of splits) {
-          if (pendingSplitSyncIds.has(localSp.id)) {
-            const idx = loadedSplits.findIndex(s => s.id === localSp.id);
-            if (idx >= 0) loadedSplits[idx] = { ...localSp };
-            else loadedSplits.push({ ...localSp });
-          }
-        }
-
         loadedSplits.sort((a, b) => (a.order || 0) - (b.order || 0));
 
         if (loadedSplits.length > 0 && !loadedSplits.some(s => s.id === activeSplitId)) {
@@ -1892,16 +1036,8 @@
           localStorage.setItem('active_split_id', activeSplitId);
         }
 
-        const loadedExercises = (exRes.documents || []).map(fromFirestoreDoc).map(normalizeExercise);
-
-        // Preserve any unsynced local exercise edits (weights, reps, drops, order)
-        for (const localEx of exercises) {
-          if (pendingSyncIds.has(localEx.id)) {
-            const idx = loadedExercises.findIndex(e => e.id === localEx.id);
-            if (idx >= 0) loadedExercises[idx] = normalizeExercise(localEx);
-            else loadedExercises.push(normalizeExercise(localEx));
-          }
-        }
+        const loadedExercises = (exRes.documents || []).map(fromFirestoreDoc);
+        loadedExercises.sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
 
         const newHash = JSON.stringify({ splits: loadedSplits, exercises: loadedExercises });
         if (newHash !== lastDataHash) {
@@ -1912,28 +1048,16 @@
           renderExercises();
         }
 
-        updateSyncBadgeVisual();
-        warmUpAllMediaOffline();
+        setSyncStatus('Synced ☁️', false);
       } catch (err) {
         console.error('Sync error:', err);
-        setSyncStatus(!navigator.onLine ? 'Offline (Saved) 📴' : 'Check Rules ⚠️', true);
+        setSyncStatus('Check Rules ⚠️', true);
       } finally {
         isSyncing = false;
       }
     }
 
     syncBadge.addEventListener('click', () => syncFromCloud(true));
-
-    window.addEventListener('online', () => {
-      updateSyncBadgeVisual();
-      if (currentUser) {
-        syncFromCloud(true);
-      }
-    });
-
-    window.addEventListener('offline', () => {
-      updateSyncBadgeVisual();
-    });
 
     function enterApp() {
       let cached = null;
@@ -1945,21 +1069,16 @@
 
       if (cached && cached.splits && cached.splits.length > 0) {
         splits = cached.splits;
-        exercises = (cached.exercises || []).map(normalizeExercise);
-        pendingSyncIds = new Set(cached.pendingSyncIds || []);
-        pendingSplitSyncIds = new Set(cached.pendingSplitSyncIds || []);
+        exercises = cached.exercises || [];
         lastDataHash = JSON.stringify({ splits, exercises });
       } else {
         splits = [...DEFAULT_SPLITS];
         exercises = [];
-        pendingSyncIds = new Set();
-        pendingSplitSyncIds = new Set();
       }
 
       loadingScreen.classList.add('hidden');
       authScreen.classList.add('hidden');
       appScreen.classList.remove('hidden');
-      updateSyncBadgeVisual();
       renderSplits();
       renderExercises();
 
@@ -1968,12 +1087,8 @@
       if (pollInterval) clearInterval(pollInterval);
       pollInterval = setInterval(() => {
         const isTyping = document.activeElement && document.activeElement.classList.contains('stat-input');
-        const isModalOpen =
-          exerciseModal.classList.contains('open') ||
-          splitsOrderModal.classList.contains('open') ||
-          swapExerciseModal.classList.contains('open');
-        const isDragging = Boolean(dragState && dragState.active);
-        if (navigator.onLine && document.visibilityState === 'visible' && !isTyping && !isModalOpen && !isDragging) {
+        const isModalOpen = exerciseModal.classList.contains('open');
+        if (document.visibilityState === 'visible' && !isTyping && !isModalOpen) {
           syncFromCloud(false);
         }
       }, 12000);
@@ -2014,7 +1129,6 @@
       splits.forEach(split => {
         const btn = document.createElement('button');
         btn.className = `split-tab ${split.id === activeSplitId ? 'active' : ''}`;
-        btn.dataset.splitId = split.id;
         btn.textContent = split.name;
         btn.onclick = () => {
           activeSplitId = split.id;
@@ -2034,414 +1148,28 @@
           const id = 'split_' + Date.now();
           const formatted = formatSplitNameWithEmoji(name);
           const order = splits.length + 1;
-          const newSplit = { id, name: formatted, order };
-          splits.push(newSplit);
+          splits.push({ id, name: formatted, order });
           activeSplitId = id;
           localStorage.setItem('active_split_id', activeSplitId);
-          markSplitPending(id);
+          saveLocalCache();
           renderSplits();
           renderExercises();
 
-          if (navigator.onLine) setSyncStatus('Saving...', true);
+          setSyncStatus('Saving...', true);
           try {
-            await persistSplit(newSplit);
+            await firestoreFetch(`/users/${currentUser.uid}/splits/${id}`, {
+              method: 'PATCH',
+              body: JSON.stringify({ fields: toFirestoreFields({ name: formatted, order }) })
+            });
+            setSyncStatus('Synced ☁️', false);
           } catch (e) {
-            updateSyncBadgeVisual();
+            setSyncStatus('Sync Failed ⚠️', true);
           }
         }
       };
       splitsBar.appendChild(addBtn);
     }
 
-    // Long-Press Drag-to-Reorder (Splits & Exercises)
-    function stopAutoScroll() {
-      if (dragAutoScrollRaf) {
-        cancelAnimationFrame(dragAutoScrollRaf);
-        dragAutoScrollRaf = null;
-      }
-    }
-
-    function runAutoScrollLoop() {
-      if (!dragState || !dragState.active) {
-        stopAutoScroll();
-        return;
-      }
-      if (dragState.type === 'split') {
-        const barRect = splitsBar.getBoundingClientRect();
-        if (dragState.lastX < barRect.left + 40) splitsBar.scrollLeft -= 8;
-        else if (dragState.lastX > barRect.right - 40) splitsBar.scrollLeft += 8;
-      } else if (dragState.type === 'exercise') {
-        if (dragState.lastY < 75) window.scrollBy(0, -10);
-        else if (dragState.lastY > window.innerHeight - 75) window.scrollBy(0, 10);
-      }
-      dragAutoScrollRaf = requestAnimationFrame(runAutoScrollLoop);
-    }
-
-    function startLongPressDrag(type, el, e) {
-      if (e.button !== undefined && e.button !== 0) return;
-      if (dragState && dragState.timer) clearTimeout(dragState.timer);
-
-      dragState = {
-        type,
-        el,
-        pointerId: e.pointerId,
-        startX: e.clientX,
-        startY: e.clientY,
-        lastX: e.clientX,
-        lastY: e.clientY,
-        active: false,
-        ghost: null,
-        lastSwapTime: 0,
-        timer: setTimeout(() => {
-          if (!dragState || dragState.el !== el) return;
-          dragState.active = true;
-          if (navigator.vibrate) {
-            try { navigator.vibrate(25); } catch (_) {}
-          }
-          const rect = el.getBoundingClientRect();
-          const ghost = el.cloneNode(true);
-          ghost.querySelectorAll('[id]').forEach(node => node.removeAttribute('id'));
-          ghost.querySelectorAll('[data-ex-media-id]').forEach(node => node.removeAttribute('data-ex-media-id'));
-          ghost.querySelectorAll('[data-ex-id]').forEach(node => node.removeAttribute('data-ex-id'));
-          ghost.querySelectorAll('[data-split-id]').forEach(node => node.removeAttribute('data-split-id'));
-          ghost.querySelectorAll('video').forEach(v => v.pause());
-          ghost.classList.add('drag-ghost');
-          ghost.style.width = `${rect.width}px`;
-          ghost.style.height = `${rect.height}px`;
-          ghost.style.left = `${rect.left}px`;
-          ghost.style.top = `${rect.top}px`;
-          ghost.style.transform = 'translate3d(0, 0, 0) scale(1.03)';
-          document.body.appendChild(ghost);
-          el.classList.add('drag-placeholder');
-          dragState.ghost = ghost;
-          dragState.lastX = dragState.startX;
-          dragState.lastY = dragState.startY;
-          runAutoScrollLoop();
-        }, LONG_PRESS_MS)
-      };
-    }
-
-    async function finishLongPressDrag() {
-      if (!dragState) return;
-      const state = dragState;
-      dragState = null;
-
-      if (state.timer) clearTimeout(state.timer);
-      stopAutoScroll();
-
-      if (!state.active) return;
-
-      suppressClickUntil = Date.now() + 300;
-      if (state.ghost && state.ghost.parentNode) {
-        state.ghost.parentNode.removeChild(state.ghost);
-      }
-      state.el.classList.remove('drag-placeholder');
-
-      if (!currentUser) return;
-
-      if (state.type === 'split') {
-        const oldOrder = splits.map(s => s.id);
-        const newIds = Array.from(splitsBar.querySelectorAll('.split-tab:not(.add-split)'))
-          .map(btn => btn.dataset.splitId)
-          .filter(Boolean);
-        const changed = newIds.length === oldOrder.length && newIds.some((id, i) => id !== oldOrder[i]);
-        if (changed) {
-          splits = newIds
-            .map((id, idx) => {
-              const sp = splits.find(item => item.id === id);
-              if (sp) {
-                sp.order = idx + 1;
-                markSplitPending(sp.id);
-              }
-              return sp;
-            })
-            .filter(Boolean);
-          saveLocalCache();
-          renderSplits();
-          if (navigator.onLine) {
-            setSyncStatus('Saving...', true);
-            try {
-              await Promise.all(splits.map(sp => persistSplit(sp, ['order'])));
-              updateSyncBadgeVisual();
-            } catch (_) {
-              updateSyncBadgeVisual();
-            }
-          } else {
-            updateSyncBadgeVisual();
-          }
-        }
-      } else if (state.type === 'exercise') {
-        const currentSorted = getSplitExercisesSorted(activeSplitId);
-        const oldOrder = currentSorted.map(item => item.id);
-        const newIds = Array.from(exercisesGrid.querySelectorAll('.exercise-card'))
-          .map(card => card.dataset.exId)
-          .filter(Boolean);
-        const changed = newIds.length === oldOrder.length && newIds.some((id, i) => id !== oldOrder[i]);
-        if (changed) {
-          const orderedList = newIds
-            .map(id => exercises.find(item => item.id === id))
-            .filter(Boolean);
-          reassignSplitExerciseOrders(activeSplitId, orderedList);
-          saveLocalCache();
-          renderExercises();
-          if (navigator.onLine) {
-            setSyncStatus('Saving...', true);
-            try {
-              await Promise.all(orderedList.map(item => persistExercise(item, ['order'])));
-              updateSyncBadgeVisual();
-            } catch (_) {
-              updateSyncBadgeVisual();
-            }
-          } else {
-            updateSyncBadgeVisual();
-          }
-        }
-      }
-    }
-
-    splitsBar.addEventListener('pointerdown', (e) => {
-      const tab = e.target.closest('.split-tab:not(.add-split)');
-      if (!tab || !splitsBar.contains(tab)) return;
-      startLongPressDrag('split', tab, e);
-    });
-
-    exercisesGrid.addEventListener('pointerdown', (e) => {
-      if (e.target.closest('input, button, select, textarea, label, a, .quick-btns, .stat-input-wrap, .drop-item')) {
-        return;
-      }
-      const card = e.target.closest('.exercise-card');
-      if (!card || !exercisesGrid.contains(card)) return;
-      startLongPressDrag('exercise', card, e);
-    });
-
-    window.addEventListener('pointermove', (e) => {
-      if (!dragState) return;
-      if (dragState.pointerId !== undefined && e.pointerId !== dragState.pointerId) return;
-
-      dragState.lastX = e.clientX;
-      dragState.lastY = e.clientY;
-
-      if (!dragState.active) {
-        if (Math.hypot(e.clientX - dragState.startX, e.clientY - dragState.startY) > MOVE_CANCEL_PX) {
-          clearTimeout(dragState.timer);
-          dragState = null;
-        }
-        return;
-      }
-
-      if (dragState.ghost) {
-        const dx = e.clientX - dragState.startX;
-        const dy = e.clientY - dragState.startY;
-        dragState.ghost.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(1.03)`;
-      }
-
-      if (dragState.type === 'split') {
-        const tabs = Array.from(splitsBar.querySelectorAll('.split-tab:not(.add-split)')).filter(t => t !== dragState.el);
-        const addBtn = splitsBar.querySelector('.add-split');
-        let inserted = false;
-        for (const other of tabs) {
-          const r = other.getBoundingClientRect();
-          if (e.clientX < r.left + r.width / 2) {
-            if (dragState.el.nextSibling !== other) {
-              splitsBar.insertBefore(dragState.el, other);
-            }
-            inserted = true;
-            break;
-          }
-        }
-        if (!inserted && addBtn && dragState.el.nextSibling !== addBtn) {
-          splitsBar.insertBefore(dragState.el, addBtn);
-        }
-      } else if (dragState.type === 'exercise') {
-        if (Date.now() - dragState.lastSwapTime >= 120) {
-          const allCards = Array.from(exercisesGrid.querySelectorAll('.exercise-card'));
-          const hovered = allCards.find(c => {
-            if (c === dragState.el) return false;
-            const r = c.getBoundingClientRect();
-            return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
-          });
-          if (hovered) {
-            const dragIdx = allCards.indexOf(dragState.el);
-            const hoverIdx = allCards.indexOf(hovered);
-            if (dragIdx < hoverIdx) {
-              exercisesGrid.insertBefore(dragState.el, hovered.nextSibling);
-            } else {
-              exercisesGrid.insertBefore(dragState.el, hovered);
-            }
-            dragState.lastSwapTime = Date.now();
-          }
-        }
-      }
-    });
-
-    window.addEventListener('touchmove', (e) => {
-      if (dragState && dragState.active) {
-        e.preventDefault();
-      }
-    }, { passive: false });
-
-    window.addEventListener('pointerup', finishLongPressDrag);
-    window.addEventListener('pointercancel', finishLongPressDrag);
-    window.addEventListener('blur', finishLongPressDrag);
-
-    document.addEventListener('contextmenu', (e) => {
-      if (dragState && dragState.active) {
-        e.preventDefault();
-      }
-    });
-
-    document.addEventListener('click', (e) => {
-      if (Date.now() < suppressClickUntil) {
-        e.preventDefault();
-        e.stopPropagation();
-      }
-    }, true);
-
-    // Reorder Splits Modal Logic
-    function renderSplitsOrderModalList() {
-      splitsOrderList.innerHTML = draftSplitsOrder.map((sp, idx) => `
-        <div class="split-order-item">
-          <span class="split-order-name">${idx + 1}. ${escapeHTML(sp.name)}</span>
-          <div class="split-order-btns">
-            <button type="button" class="btn btn-secondary btn-sm" onclick="moveDraftSplit(${idx}, -1)" ${idx === 0 ? 'disabled' : ''}>⬆️</button>
-            <button type="button" class="btn btn-secondary btn-sm" onclick="moveDraftSplit(${idx}, 1)" ${idx === draftSplitsOrder.length - 1 ? 'disabled' : ''}>⬇️</button>
-          </div>
-        </div>
-      `).join('');
-    }
-
-    window.moveDraftSplit = function(index, delta) {
-      const target = index + delta;
-      if (target < 0 || target >= draftSplitsOrder.length) return;
-      const temp = draftSplitsOrder[index];
-      draftSplitsOrder[index] = draftSplitsOrder[target];
-      draftSplitsOrder[target] = temp;
-      renderSplitsOrderModalList();
-    };
-
-    orderSplitsBtn.onclick = () => {
-      draftSplitsOrder = splits.map(s => ({ ...s }));
-      renderSplitsOrderModalList();
-      splitsOrderModal.classList.add('open');
-    };
-
-    document.getElementById('closeSplitsOrderBtn').onclick = () => splitsOrderModal.classList.remove('open');
-    splitsOrderModal.onclick = (e) => { if (e.target === splitsOrderModal) splitsOrderModal.classList.remove('open'); };
-
-    document.getElementById('saveSplitsOrderBtn').onclick = async () => {
-      if (!currentUser) return;
-      const saveBtn = document.getElementById('saveSplitsOrderBtn');
-      saveBtn.disabled = true;
-
-      try {
-        draftSplitsOrder.forEach((sp, idx) => {
-          sp.order = idx + 1;
-          markSplitPending(sp.id);
-        });
-        splits = draftSplitsOrder.map(s => ({ ...s }));
-        saveLocalCache();
-        renderSplits();
-        splitsOrderModal.classList.remove('open');
-
-        if (navigator.onLine) {
-          setSyncStatus('Saving...', true);
-          await Promise.all(splits.map(sp => persistSplit(sp, ['order'])));
-        }
-        updateSyncBadgeVisual();
-      } catch (e) {
-        updateSyncBadgeVisual();
-      } finally {
-        saveBtn.disabled = false;
-      }
-    };
-
-    // Exercise Reordering & Swapping
-    window.moveExerciseStep = async function(id, delta) {
-      if (!currentUser) return;
-      const ex = exercises.find(item => item.id === id);
-      if (!ex) return;
-
-      const list = getSplitExercisesSorted(ex.splitId);
-      const idx = list.findIndex(item => item.id === id);
-      const targetIdx = idx + delta;
-      if (idx === -1 || targetIdx < 0 || targetIdx >= list.length) return;
-
-      const temp = list[idx];
-      list[idx] = list[targetIdx];
-      list[targetIdx] = temp;
-      reassignSplitExerciseOrders(ex.splitId, list);
-
-      saveLocalCache();
-      renderExercises();
-
-      if (navigator.onLine) {
-        setSyncStatus('Saving...', true);
-        try {
-          await Promise.all(list.map(item => persistExercise(item, ['order'])));
-          updateSyncBadgeVisual();
-        } catch (e) {
-          updateSyncBadgeVisual();
-        }
-      } else {
-        updateSyncBadgeVisual();
-      }
-    };
-
-    window.openSwapExerciseModal = function(id) {
-      const ex = exercises.find(item => item.id === id);
-      if (!ex) return;
-
-      const peers = getSplitExercisesSorted(ex.splitId).filter(item => item.id !== id);
-      if (peers.length === 0) return;
-
-      swappingSourceId = id;
-      swapSourceLabel.textContent = `Moving "${ex.name}" inside ${currentSplitTitle.textContent}`;
-      swapTargetSelect.innerHTML = peers.map((p, idx) =>
-        `<option value="${p.id}">${idx + 1}. ${escapeHTML(p.name)}</option>`
-      ).join('');
-      swapExerciseModal.classList.add('open');
-    };
-
-    document.getElementById('closeSwapModalBtn').onclick = () => swapExerciseModal.classList.remove('open');
-    swapExerciseModal.onclick = (e) => { if (e.target === swapExerciseModal) swapExerciseModal.classList.remove('open'); };
-
-    document.getElementById('confirmSwapBtn').onclick = async () => {
-      if (!currentUser || !swappingSourceId) return;
-      const targetId = swapTargetSelect.value;
-      if (!targetId || targetId === swappingSourceId) return;
-
-      const sourceEx = exercises.find(item => item.id === swappingSourceId);
-      const targetEx = exercises.find(item => item.id === targetId);
-      if (!sourceEx || !targetEx) return;
-
-      const list = getSplitExercisesSorted(sourceEx.splitId);
-      const idxA = list.findIndex(item => item.id === sourceEx.id);
-      const idxB = list.findIndex(item => item.id === targetEx.id);
-      if (idxA === -1 || idxB === -1) return;
-
-      list[idxA] = targetEx;
-      list[idxB] = sourceEx;
-      reassignSplitExerciseOrders(sourceEx.splitId, list);
-
-      saveLocalCache();
-      renderExercises();
-      swapExerciseModal.classList.remove('open');
-      swappingSourceId = null;
-
-      if (navigator.onLine) {
-        setSyncStatus('Saving...', true);
-        try {
-          await Promise.all(list.map(item => persistExercise(item, ['order'])));
-          updateSyncBadgeVisual();
-        } catch (e) {
-          updateSyncBadgeVisual();
-        }
-      } else {
-        updateSyncBadgeVisual();
-      }
-    };
-
-    // Main Weight & Reps Controls (Works 100% offline & queues sync)
     window.adjustValue = async function(id, field, delta) {
       if (!currentUser) return;
       const ex = exercises.find(item => item.id === id);
@@ -2452,17 +1180,18 @@
 
       ex[field] = next;
       ex.updatedAt = now;
-      markExercisePending(id);
+      saveLocalCache();
       renderExercises();
 
-      if (navigator.onLine) {
-        setSyncStatus('Saving...', true);
-        try {
-          await persistExercise(ex, [field, 'updatedAt']);
-          updateSyncBadgeVisual();
-        } catch (e) {
-          updateSyncBadgeVisual();
-        }
+      setSyncStatus('Saving...', true);
+      try {
+        await firestoreFetch(`/users/${currentUser.uid}/exercises/${id}?updateMask.fieldPaths=${field}&updateMask.fieldPaths=updatedAt`, {
+          method: 'PATCH',
+          body: JSON.stringify({ fields: toFirestoreFields({ [field]: next, updatedAt: now }) })
+        });
+        setSyncStatus('Synced ☁️', false);
+      } catch (e) {
+        setSyncStatus('Sync Failed ⚠️', true);
       }
     };
 
@@ -2477,181 +1206,21 @@
 
       ex[field] = safeVal;
       ex.updatedAt = now;
-      markExercisePending(id);
+      saveLocalCache();
+      setSyncStatus('Saving...', true);
 
       clearTimeout(typingTimers[`${id}_${field}`]);
       typingTimers[`${id}_${field}`] = setTimeout(async () => {
-        if (!navigator.onLine) {
-          updateSyncBadgeVisual();
-          return;
-        }
-        setSyncStatus('Saving...', true);
         try {
-          await persistExercise(ex, [field, 'updatedAt']);
-          updateSyncBadgeVisual();
+          await firestoreFetch(`/users/${currentUser.uid}/exercises/${id}?updateMask.fieldPaths=${field}&updateMask.fieldPaths=updatedAt`, {
+            method: 'PATCH',
+            body: JSON.stringify({ fields: toFirestoreFields({ [field]: safeVal, updatedAt: now }) })
+          });
+          setSyncStatus('Synced ☁️', false);
         } catch (e) {
-          updateSyncBadgeVisual();
+          setSyncStatus('Sync Failed ⚠️', true);
         }
       }, 450);
-    };
-
-    // Drop Set Card Controls
-    window.addCardDropStep = async function(exId) {
-      if (!currentUser) return;
-      const ex = exercises.find(item => item.id === exId);
-      if (!ex) return;
-      const prev = ex.dropSets[ex.dropSets.length - 1];
-      const nextWeight = prev ? prev.weight : Math.max(0, (Number(ex.weight) || 0) - 2.5);
-      const nextReps = prev ? prev.reps : (Number(ex.reps) || 10);
-
-      ex.hasDrops = true;
-      ex.dropSets.push({ weight: nextWeight, reps: nextReps });
-      ex.updatedAt = new Date().toISOString();
-      markExercisePending(exId);
-      renderExercises();
-
-      if (navigator.onLine) {
-        setSyncStatus('Saving...', true);
-        try {
-          await persistExercise(ex, ['hasDrops', 'dropSets', 'updatedAt']);
-          updateSyncBadgeVisual();
-        } catch (e) {
-          updateSyncBadgeVisual();
-        }
-      }
-    };
-
-    window.removeCardDropStep = async function(exId, dropIndex) {
-      if (!currentUser) return;
-      const ex = exercises.find(item => item.id === exId);
-      if (!ex) return;
-      ex.dropSets.splice(dropIndex, 1);
-      if (ex.dropSets.length === 0) ex.hasDrops = false;
-      ex.updatedAt = new Date().toISOString();
-      markExercisePending(exId);
-      renderExercises();
-
-      if (navigator.onLine) {
-        setSyncStatus('Saving...', true);
-        try {
-          await persistExercise(ex, ['hasDrops', 'dropSets', 'updatedAt']);
-          updateSyncBadgeVisual();
-        } catch (e) {
-          updateSyncBadgeVisual();
-        }
-      }
-    };
-
-    window.adjustDropValue = async function(exId, dropIndex, field, delta) {
-      if (!currentUser) return;
-      const ex = exercises.find(item => item.id === exId);
-      if (!ex || !ex.dropSets[dropIndex]) return;
-
-      const current = Number(ex.dropSets[dropIndex][field]) || 0;
-      const next = Math.max(0, Math.round((current + delta) * 100) / 100);
-      ex.dropSets[dropIndex][field] = next;
-      ex.updatedAt = new Date().toISOString();
-
-      markExercisePending(exId);
-      renderExercises();
-
-      if (navigator.onLine) {
-        setSyncStatus('Saving...', true);
-        try {
-          await persistExercise(ex, ['dropSets', 'updatedAt']);
-          updateSyncBadgeVisual();
-        } catch (e) {
-          updateSyncBadgeVisual();
-        }
-      }
-    };
-
-    window.setDirectDropValue = function(exId, dropIndex, field, rawValue) {
-      if (!currentUser) return;
-      const ex = exercises.find(item => item.id === exId);
-      if (!ex || !ex.dropSets[dropIndex]) return;
-
-      const val = parseFloat(rawValue);
-      const safeVal = isNaN(val) ? 0 : Math.max(0, val);
-      ex.dropSets[dropIndex][field] = safeVal;
-      ex.updatedAt = new Date().toISOString();
-      markExercisePending(exId);
-
-      const timerKey = `${exId}_drop_${dropIndex}_${field}`;
-      clearTimeout(typingTimers[timerKey]);
-      typingTimers[timerKey] = setTimeout(async () => {
-        if (!navigator.onLine) {
-          updateSyncBadgeVisual();
-          return;
-        }
-        setSyncStatus('Saving...', true);
-        try {
-          await persistExercise(ex, ['dropSets', 'updatedAt']);
-          updateSyncBadgeVisual();
-        } catch (e) {
-          updateSyncBadgeVisual();
-        }
-      }, 450);
-    };
-
-    // Modal Drop Set Draft Renderer
-    function renderModalDrops() {
-      modalDropsList.innerHTML = draftModalDrops.map((d, idx) => `
-        <div class="modal-drop-row">
-          <span style="font-size: 0.78rem; font-weight: 800; color: #fcd34d;">D${idx + 1}</span>
-          <input
-            type="number"
-            step="any"
-            min="0"
-            class="form-control"
-            placeholder="kg"
-            value="${d.weight}"
-            oninput="updateModalDropDraft(${idx}, 'weight', this.value)"
-          />
-          <input
-            type="number"
-            min="0"
-            class="form-control"
-            placeholder="reps"
-            value="${d.reps}"
-            oninput="updateModalDropDraft(${idx}, 'reps', this.value)"
-          />
-          <button type="button" class="btn btn-danger-ghost btn-sm" onclick="removeModalDropDraft(${idx})" title="Remove drop">✕</button>
-        </div>
-      `).join('');
-    }
-
-    window.updateModalDropDraft = function(idx, field, val) {
-      if (!draftModalDrops[idx]) return;
-      const num = parseFloat(val);
-      draftModalDrops[idx][field] = isNaN(num) ? 0 : Math.max(0, num);
-    };
-
-    window.removeModalDropDraft = function(idx) {
-      draftModalDrops.splice(idx, 1);
-      renderModalDrops();
-    };
-
-    exHasDrops.addEventListener('change', () => {
-      if (exHasDrops.checked) {
-        modalDropsContainer.classList.remove('hidden');
-        if (draftModalDrops.length === 0) {
-          const baseW = Math.max(0, (parseFloat(document.getElementById('exWeight').value) || 10) - 2.5);
-          const baseR = parseInt(document.getElementById('exReps').value, 10) || 10;
-          draftModalDrops.push({ weight: baseW, reps: baseR });
-        }
-        renderModalDrops();
-      } else {
-        modalDropsContainer.classList.add('hidden');
-      }
-    });
-
-    addModalDropBtn.onclick = () => {
-      const last = draftModalDrops[draftModalDrops.length - 1];
-      const w = last ? last.weight : 10;
-      const r = last ? last.reps : 10;
-      draftModalDrops.push({ weight: w, reps: r });
-      renderModalDrops();
     };
 
     window.openEditExerciseModal = function(id) {
@@ -2667,17 +1236,6 @@
       document.getElementById('exName').value = ex.name;
       document.getElementById('exWeight').value = ex.weight;
       document.getElementById('exReps').value = ex.reps;
-
-      draftModalDrops = (ex.dropSets || []).map(d => ({ weight: d.weight, reps: d.reps }));
-      const showDrops = Boolean(ex.hasDrops) || draftModalDrops.length > 0;
-      exHasDrops.checked = showDrops;
-      if (showDrops) {
-        modalDropsContainer.classList.remove('hidden');
-        renderModalDrops();
-      } else {
-        modalDropsContainer.classList.add('hidden');
-        modalDropsList.innerHTML = '';
-      }
 
       if (ex.image && (ex.image.startsWith('http://') || ex.image.startsWith('https://'))) {
         document.getElementById('exMediaUrl').value = ex.image;
@@ -2695,115 +1253,33 @@
 
     window.deleteExercise = async function(id) {
       if (!currentUser || !confirm('Are you sure you want to delete this exercise?')) return;
-      const ex = exercises.find(item => item.id === id);
-      const splitId = ex ? ex.splitId : activeSplitId;
-
       exercises = exercises.filter(item => item.id !== id);
-      pendingSyncIds.delete(id);
-      if (ex && ex.image && ex.image.startsWith('data:')) {
-        objectUrlCache.delete(id);
-      }
-      deleteMediaBlobFromDb(id);
-
-      const remaining = getSplitExercisesSorted(splitId);
-      reassignSplitExerciseOrders(splitId, remaining);
-
       saveLocalCache();
       renderExercises();
 
-      if (navigator.onLine) {
-        setSyncStatus('Deleting...', true);
-        try {
-          await firestoreFetch(`/users/${currentUser.uid}/exercises/${id}`, { method: 'DELETE' });
-          await Promise.all(remaining.map(item => persistExercise(item, ['order'])));
-          updateSyncBadgeVisual();
-        } catch (e) {
-          updateSyncBadgeVisual();
-        }
-      } else {
-        updateSyncBadgeVisual();
+      setSyncStatus('Deleting...', true);
+      try {
+        await firestoreFetch(`/users/${currentUser.uid}/exercises/${id}`, { method: 'DELETE' });
+        setSyncStatus('Synced ☁️', false);
+      } catch (e) {
+        setSyncStatus('Sync Failed ⚠️', true);
       }
     };
 
-    window.openLightboxById = async function(id) {
+    window.openLightboxById = function(id) {
       const ex = exercises.find(item => item.id === id);
       if (!ex || !isSafeMediaSrc(ex.image)) return;
       const mType = getMediaType(ex.image, ex.mediaType);
+      const safeSrc = escapeHTML(ex.image);
       const safeName = escapeHTML(ex.name);
-      const result = await getOfflineReadyMediaSrc(ex.id, ex.image, mType, true);
-      const playableSrc = result.url;
-      const finalType = result.mediaType || mType;
 
-      if (finalType === 'video') {
-        lightboxBox.innerHTML = `<video class="lightbox-media" src="${escapeHTML(playableSrc)}" controls autoplay loop playsinline></video>`;
-        const vid = lightboxBox.querySelector('video');
-        if (vid) {
-          vid.load();
-          vid.play().catch(() => {});
-        }
+      if (mType === 'video') {
+        lightboxBox.innerHTML = `<video class="lightbox-media" src="${safeSrc}" controls autoplay loop playsinline></video>`;
       } else {
-        lightboxBox.innerHTML = `<img class="lightbox-media" src="${escapeHTML(playableSrc)}" alt="${safeName}" />`;
+        lightboxBox.innerHTML = `<img class="lightbox-media" src="${safeSrc}" alt="${safeName}" />`;
       }
       lightboxModal.classList.add('open');
     };
-
-    function renderDropSectionHtml(ex) {
-      if (!ex.hasDrops && (!ex.dropSets || ex.dropSets.length === 0)) return '';
-
-      const dropsRowsHtml = (ex.dropSets || []).map((drop, idx) => `
-        <div class="drop-item">
-          <div class="drop-item-header">
-            <span class="drop-badge">Drop ${idx + 1}</span>
-            <button type="button" class="btn btn-danger-ghost btn-sm" onclick="removeCardDropStep('${ex.id}', ${idx})" title="Remove Drop">✕</button>
-          </div>
-          <div class="drop-fields-row">
-            <div class="drop-mini-group">
-              <span class="drop-mini-label">Wt:</span>
-              <input
-                type="number"
-                step="any"
-                min="0"
-                autocomplete="one-time-code"
-                class="stat-input sm-input"
-                value="${drop.weight}"
-                oninput="setDirectDropValue('${ex.id}', ${idx}, 'weight', this.value)"
-              />
-              <span class="stat-unit">kg</span>
-            </div>
-            <div class="drop-mini-group">
-              <span class="drop-mini-label">Reps:</span>
-              <input
-                type="number"
-                min="0"
-                autocomplete="one-time-code"
-                class="stat-input sm-input"
-                value="${drop.reps}"
-                oninput="setDirectDropValue('${ex.id}', ${idx}, 'reps', this.value)"
-              />
-            </div>
-          </div>
-          <div class="quick-btns">
-            <button type="button" class="q-btn minus" onclick="adjustDropValue('${ex.id}', ${idx}, 'weight', -5)">-5kg</button>
-            <button type="button" class="q-btn minus" onclick="adjustDropValue('${ex.id}', ${idx}, 'weight', -2.5)">-2.5kg</button>
-            <button type="button" class="q-btn plus" onclick="adjustDropValue('${ex.id}', ${idx}, 'weight', 2.5)">+2.5kg</button>
-            <button type="button" class="q-btn plus" onclick="adjustDropValue('${ex.id}', ${idx}, 'weight', 5)">+5kg</button>
-            <button type="button" class="q-btn minus" onclick="adjustDropValue('${ex.id}', ${idx}, 'reps', -1)">-1r</button>
-            <button type="button" class="q-btn plus" onclick="adjustDropValue('${ex.id}', ${idx}, 'reps', 1)">+1r</button>
-            <button type="button" class="q-btn plus" onclick="adjustDropValue('${ex.id}', ${idx}, 'reps', 2)">+2r</button>
-          </div>
-        </div>
-      `).join('');
-
-      return `
-        <div class="drops-section">
-          <div class="drops-top">
-            <span class="drops-title">🔥 Drop Sets (${(ex.dropSets || []).length})</span>
-            <button type="button" class="btn btn-secondary btn-sm" onclick="addCardDropStep('${ex.id}')">+ Drop</button>
-          </div>
-          ${dropsRowsHtml || `<p style="font-size: 0.78rem; color: var(--text-muted);">No drop steps yet. Click "+ Drop" to add one.</p>`}
-        </div>
-      `;
-    }
 
     function renderExercises() {
       const activeSplit = splits.find(s => s.id === activeSplitId) || splits[0];
@@ -2817,7 +1293,7 @@
       const focusedField = activeEl && activeEl.dataset ? activeEl.dataset.field : null;
       const focusedVal = activeEl ? activeEl.value : null;
 
-      const filtered = getSplitExercisesSorted(activeSplit.id);
+      const filtered = exercises.filter(ex => ex.splitId === activeSplit.id);
 
       if (filtered.length === 0) {
         exercisesGrid.innerHTML = `
@@ -2829,77 +1305,46 @@
         return;
       }
 
-      exercisesGrid.innerHTML = filtered.map((ex, idx) => {
+      exercisesGrid.innerHTML = filtered.map(ex => {
         const hasValidMedia = isSafeMediaSrc(ex.image);
         const mType = hasValidMedia ? getMediaType(ex.image, ex.mediaType) : 'none';
         const safeSrc = escapeHTML(ex.image);
         const safeName = escapeHTML(ex.name);
-        const dropCount = (ex.dropSets || []).length;
-        const cacheKey = getMediaCacheKey(ex.id, ex.image);
-        const initialSrc = objectUrlCache.get(cacheKey) || ex.image;
 
         let mediaHtml = `<div class="exercise-media-wrap">💪</div>`;
         if (mType === 'video') {
           mediaHtml = `
             <div class="exercise-media-wrap" onclick="openLightboxById('${ex.id}')" title="Tap to play fullscreen">
-              <video
-                class="exercise-media"
-                data-ex-media-id="${ex.id}"
-                data-raw-src="${safeSrc}"
-                data-media-type="video"
-                src="${escapeHTML(initialSrc)}"
-                muted
-                loop
-                playsinline
-                autoplay
-              ></video>
+              <video class="exercise-media" src="${safeSrc}" muted loop playsinline autoplay></video>
               <span class="media-badge">▶ VID</span>
             </div>
           `;
         } else if (mType === 'image') {
           mediaHtml = `
             <div class="exercise-media-wrap" onclick="openLightboxById('${ex.id}')" title="Tap to preview">
-              <img
-                class="exercise-media"
-                data-ex-media-id="${ex.id}"
-                data-raw-src="${safeSrc}"
-                data-media-type="image"
-                src="${escapeHTML(initialSrc)}"
-                alt="${safeName}"
-                onerror="fallbackImgToVideo(this)"
-              />
+              <img class="exercise-media" src="${safeSrc}" alt="${safeName}" />
             </div>
           `;
         }
 
         return `
-        <div class="exercise-card" data-ex-id="${ex.id}">
+        <div class="exercise-card">
           <div class="card-top">
             ${mediaHtml}
             <div class="exercise-info">
-              <div class="exercise-title-row">
-                <span class="exercise-title">${idx + 1}. ${safeName}</span>
-                ${(ex.hasDrops || dropCount > 0) ? `<span class="drop-pill">🔥 ${dropCount} Drop${dropCount === 1 ? '' : 's'}</span>` : ''}
-              </div>
+              <div class="exercise-title">${safeName}</div>
               <div class="exercise-date">Last updated: ${formatDate(ex.updatedAt)}</div>
             </div>
             <div class="card-actions">
-              <div class="reorder-row">
-                <button type="button" class="btn btn-ghost btn-sm" onclick="moveExerciseStep('${ex.id}', -1)" ${idx === 0 ? 'disabled' : ''} title="Move Up">⬆️</button>
-                <button type="button" class="btn btn-ghost btn-sm" onclick="moveExerciseStep('${ex.id}', 1)" ${idx === filtered.length - 1 ? 'disabled' : ''} title="Move Down">⬇️</button>
-                <button type="button" class="btn btn-ghost btn-sm" onclick="openSwapExerciseModal('${ex.id}')" ${filtered.length < 2 ? 'disabled' : ''} title="Swap With Another Exercise">🔀</button>
-              </div>
-              <div class="reorder-row" style="justify-content: flex-end;">
-                <button type="button" class="btn btn-ghost btn-sm" onclick="openEditExerciseModal('${ex.id}')" title="Edit Exercise">✏️</button>
-                <button type="button" class="btn btn-danger-ghost btn-sm" onclick="deleteExercise('${ex.id}')" title="Delete Exercise">🗑️</button>
-              </div>
+              <button class="btn btn-ghost" onclick="openEditExerciseModal('${ex.id}')" title="Edit Exercise">✏️</button>
+              <button class="btn btn-danger-ghost" onclick="deleteExercise('${ex.id}')" title="Delete Exercise">🗑️</button>
             </div>
           </div>
 
           <div class="controls-body">
             <div class="stat-box">
               <div class="stat-header">
-                <span class="stat-label">Main Weight</span>
+                <span class="stat-label">Weight</span>
                 <div class="stat-input-wrap">
                   <input
                     type="number"
@@ -2916,19 +1361,19 @@
                 </div>
               </div>
               <div class="quick-btns">
-                <button type="button" class="q-btn minus" onclick="adjustValue('${ex.id}', 'weight', -5)">-5</button>
-                <button type="button" class="q-btn minus" onclick="adjustValue('${ex.id}', 'weight', -2.5)">-2.5</button>
-                <button type="button" class="q-btn minus" onclick="adjustValue('${ex.id}', 'weight', -1)">-1</button>
-                <button type="button" class="q-btn plus" onclick="adjustValue('${ex.id}', 'weight', 1)">+1</button>
-                <button type="button" class="q-btn plus" onclick="adjustValue('${ex.id}', 'weight', 2.5)">+2.5</button>
-                <button type="button" class="q-btn plus" onclick="adjustValue('${ex.id}', 'weight', 5)">+5</button>
-                <button type="button" class="q-btn plus" onclick="adjustValue('${ex.id}', 'weight', 10)">+10</button>
+                <button class="q-btn minus" onclick="adjustValue('${ex.id}', 'weight', -5)">-5</button>
+                <button class="q-btn minus" onclick="adjustValue('${ex.id}', 'weight', -2.5)">-2.5</button>
+                <button class="q-btn minus" onclick="adjustValue('${ex.id}', 'weight', -1)">-1</button>
+                <button class="q-btn plus" onclick="adjustValue('${ex.id}', 'weight', 1)">+1</button>
+                <button class="q-btn plus" onclick="adjustValue('${ex.id}', 'weight', 2.5)">+2.5</button>
+                <button class="q-btn plus" onclick="adjustValue('${ex.id}', 'weight', 5)">+5</button>
+                <button class="q-btn plus" onclick="adjustValue('${ex.id}', 'weight', 10)">+10</button>
               </div>
             </div>
 
             <div class="stat-box">
               <div class="stat-header">
-                <span class="stat-label">Main Reps</span>
+                <span class="stat-label">Reps</span>
                 <div class="stat-input-wrap">
                   <input
                     type="number"
@@ -2944,20 +1389,16 @@
                 </div>
               </div>
               <div class="quick-btns">
-                <button type="button" class="q-btn minus" onclick="adjustValue('${ex.id}', 'reps', -2)">-2</button>
-                <button type="button" class="q-btn minus" onclick="adjustValue('${ex.id}', 'reps', -1)">-1</button>
-                <button type="button" class="q-btn plus" onclick="adjustValue('${ex.id}', 'reps', 1)">+1</button>
-                <button type="button" class="q-btn plus" onclick="adjustValue('${ex.id}', 'reps', 2)">+2</button>
-                <button type="button" class="q-btn plus" onclick="adjustValue('${ex.id}', 'reps', 5)">+5</button>
+                <button class="q-btn minus" onclick="adjustValue('${ex.id}', 'reps', -2)">-2</button>
+                <button class="q-btn minus" onclick="adjustValue('${ex.id}', 'reps', -1)">-1</button>
+                <button class="q-btn plus" onclick="adjustValue('${ex.id}', 'reps', 1)">+1</button>
+                <button class="q-btn plus" onclick="adjustValue('${ex.id}', 'reps', 2)">+2</button>
+                <button class="q-btn plus" onclick="adjustValue('${ex.id}', 'reps', 5)">+5</button>
               </div>
             </div>
-
-            ${renderDropSectionHtml(ex)}
           </div>
         </div>
       `}).join('');
-
-      hydrateOfflineMediaInGrid();
 
       if (focusedId && focusedField) {
         const targetInput = exercisesGrid.querySelector(`input[data-ex-id="${focusedId}"][data-field="${focusedField}"]`);
@@ -2975,10 +1416,6 @@
       exFileLabel.textContent = 'Image or Video (Optional - from device)';
       removeMediaWrap.classList.add('hidden');
       exerciseForm.reset();
-      draftModalDrops = [];
-      exHasDrops.checked = false;
-      modalDropsContainer.classList.add('hidden');
-      modalDropsList.innerHTML = '';
       exerciseModal.classList.add('open');
     };
 
@@ -2999,18 +1436,19 @@
       if (newName && newName.trim() && newName.trim() !== activeSplit.name) {
         const formatted = formatSplitNameWithEmoji(newName);
         activeSplit.name = formatted;
-        markSplitPending(activeSplitId);
+        saveLocalCache();
         renderSplits();
         renderExercises();
 
-        if (navigator.onLine) {
-          setSyncStatus('Saving...', true);
-          try {
-            await persistSplit(activeSplit, ['name']);
-            updateSyncBadgeVisual();
-          } catch (e) {
-            updateSyncBadgeVisual();
-          }
+        setSyncStatus('Saving...', true);
+        try {
+          await firestoreFetch(`/users/${currentUser.uid}/splits/${activeSplitId}?updateMask.fieldPaths=name`, {
+            method: 'PATCH',
+            body: JSON.stringify({ fields: toFirestoreFields({ name: formatted }) })
+          });
+          setSyncStatus('Synced ☁️', false);
+        } catch (e) {
+          setSyncStatus('Sync Failed ⚠️', true);
         }
       }
     };
@@ -3023,34 +1461,22 @@
       const deletedId = splitToDelete.id;
       const toDelete = exercises.filter(ex => ex.splitId === deletedId);
       exercises = exercises.filter(ex => ex.splitId !== deletedId);
-      toDelete.forEach(ex => {
-        pendingSyncIds.delete(ex.id);
-        if (ex.image && ex.image.startsWith('data:')) {
-          objectUrlCache.delete(ex.id);
-        }
-        deleteMediaBlobFromDb(ex.id);
-      });
       splits = splits.filter(s => s.id !== deletedId);
-      pendingSplitSyncIds.delete(deletedId);
       activeSplitId = splits[0].id;
       localStorage.setItem('active_split_id', activeSplitId);
       saveLocalCache();
       renderSplits();
       renderExercises();
 
-      if (navigator.onLine) {
-        setSyncStatus('Deleting...', true);
-        try {
-          await Promise.all([
-            ...toDelete.map(ex => firestoreFetch(`/users/${currentUser.uid}/exercises/${ex.id}`, { method: 'DELETE' })),
-            firestoreFetch(`/users/${currentUser.uid}/splits/${deletedId}`, { method: 'DELETE' })
-          ]);
-          updateSyncBadgeVisual();
-        } catch (e) {
-          updateSyncBadgeVisual();
-        }
-      } else {
-        updateSyncBadgeVisual();
+      setSyncStatus('Deleting...', true);
+      try {
+        await Promise.all([
+          ...toDelete.map(ex => firestoreFetch(`/users/${currentUser.uid}/exercises/${ex.id}`, { method: 'DELETE' })),
+          firestoreFetch(`/users/${currentUser.uid}/splits/${deletedId}`, { method: 'DELETE' })
+        ]);
+        setSyncStatus('Synced ☁️', false);
+      } catch (e) {
+        setSyncStatus('Sync Failed ⚠️', true);
       }
     };
 
@@ -3061,6 +1487,7 @@
       const isEditing = Boolean(editingExerciseId);
       saveExBtn.disabled = true;
       saveExBtn.textContent = 'Processing...';
+      setSyncStatus('Saving...', true);
 
       try {
         const name = document.getElementById('exName').value.trim();
@@ -3068,13 +1495,6 @@
         const reps = parseInt(document.getElementById('exReps').value, 10) || 0;
         const fileInput = document.getElementById('exMediaFile');
         const urlInput = document.getElementById('exMediaUrl').value.trim();
-        const hasDrops = exHasDrops.checked;
-        const dropSets = hasDrops
-          ? draftModalDrops.map(d => ({
-              weight: Math.max(0, parseFloat(d.weight) || 0),
-              reps: Math.max(0, parseInt(d.reps, 10) || 0)
-            }))
-          : [];
         const now = new Date().toISOString();
 
         if (isEditing) {
@@ -3086,51 +1506,50 @@
             const processed = await processUploadedMedia(fileInput.files[0]);
             image = processed.src;
             mediaType = processed.type;
-            objectUrlCache.delete(editingExerciseId);
-            mediaType = await cacheMediaInApp(editingExerciseId, image, mediaType, true);
           } else if (removeMediaCheck.checked) {
             image = '';
             mediaType = 'none';
-            objectUrlCache.delete(editingExerciseId);
-            await deleteMediaBlobFromDb(editingExerciseId);
           } else if (urlInput) {
             image = urlInput;
-            if (existingEx && urlInput === existingEx.image) {
-              // Keep existing cached media intact when editing non-media fields
-              mediaType = getMediaType(urlInput, existingEx.mediaType);
-            } else {
-              mediaType = getMediaType(urlInput);
-              mediaType = await cacheMediaInApp(editingExerciseId, image, mediaType, true);
-            }
+            mediaType = getMediaType(urlInput);
           }
 
           if (existingEx) {
-            Object.assign(existingEx, { name, image, mediaType, weight, reps, hasDrops, dropSets, updatedAt: now });
-            markExercisePending(existingEx.id);
-            renderExercises();
-            if (navigator.onLine) {
-              setSyncStatus('Saving...', true);
-              await persistExercise(existingEx);
-            }
+            Object.assign(existingEx, { name, image, mediaType, weight, reps, updatedAt: now });
           }
+          saveLocalCache();
+          renderExercises();
+
+          await firestoreFetch(`/users/${currentUser.uid}/exercises/${editingExerciseId}`, {
+            method: 'PATCH',
+            body: JSON.stringify({
+              fields: toFirestoreFields({
+                splitId: existingEx ? existingEx.splitId : activeSplitId,
+                name,
+                image,
+                mediaType,
+                weight,
+                reps,
+                createdAt: existingEx ? existingEx.createdAt : now,
+                updatedAt: now
+              })
+            })
+          });
         } else {
           let image = '';
           let mediaType = 'none';
-          const id = 'ex_' + Date.now();
 
           if (fileInput.files && fileInput.files[0]) {
             const processed = await processUploadedMedia(fileInput.files[0]);
             image = processed.src;
             mediaType = processed.type;
-            mediaType = await cacheMediaInApp(id, image, mediaType, true);
           } else if (urlInput) {
             image = urlInput;
             mediaType = getMediaType(urlInput);
-            mediaType = await cacheMediaInApp(id, image, mediaType);
           }
 
-          const currentSplitList = getSplitExercisesSorted(activeSplitId);
-          const newEx = normalizeExercise({
+          const id = 'ex_' + Date.now();
+          const newEx = {
             id,
             splitId: activeSplitId,
             name,
@@ -3138,32 +1557,36 @@
             mediaType,
             weight,
             reps,
-            order: currentSplitList.length + 1,
-            hasDrops,
-            dropSets,
             createdAt: now,
             updatedAt: now
-          });
-          exercises.push(newEx);
-          markExercisePending(id);
+          };
+          exercises.unshift(newEx);
+          saveLocalCache();
           renderExercises();
 
-          if (navigator.onLine) {
-            setSyncStatus('Saving...', true);
-            await persistExercise(newEx);
-          }
+          await firestoreFetch(`/users/${currentUser.uid}/exercises/${id}`, {
+            method: 'PATCH',
+            body: JSON.stringify({
+              fields: toFirestoreFields({
+                splitId: activeSplitId,
+                name,
+                image,
+                mediaType,
+                weight,
+                reps,
+                createdAt: now,
+                updatedAt: now
+              })
+            })
+          });
         }
 
         editingExerciseId = null;
         exerciseModal.classList.remove('open');
-        updateSyncBadgeVisual();
+        setSyncStatus('Synced ☁️', false);
       } catch (err) {
-        if (err && err.message === 'OFFLINE') {
-          updateSyncBadgeVisual();
-        } else {
-          alert('Save error: ' + err.message);
-          updateSyncBadgeVisual();
-        }
+        alert('Save error: ' + err.message);
+        setSyncStatus('Sync Failed ⚠️', true);
       } finally {
         saveExBtn.disabled = false;
         saveExBtn.textContent = isEditing ? 'Save Changes' : 'Save Exercise';
