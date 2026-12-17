@@ -682,23 +682,29 @@
   <!-- Add / Edit Exercise Modal -->
   <div id="exerciseModal" class="modal-backdrop">
     <div class="modal">
-      <h3 id="modalTitle">Add New Exercise</h3>
+      <h3 id="modalTitle">Add Exercise</h3>
       <form id="exerciseForm" autocomplete="off">
-        <div id="presetGroup" class="form-group">
-          <label id="presetSelectLabel">Select Exercise</label>
+        <!-- Optional preset dropdown (picker) -->
+        <div id="presetGroup" class="form-group hidden">
+          <label id="presetSelectLabel">Quick Pick (Optional Preset Exercise)</label>
           <select id="presetSelect" class="form-control"></select>
           <div id="presetPreview" class="preset-preview hidden"></div>
         </div>
 
-        <div id="customNameGroup" class="form-group hidden">
+        <div class="form-group">
           <label>Exercise Name</label>
-          <input type="text" id="exName" class="form-control" placeholder="e.g., Dumbbell Incline Bench Press" autocomplete="one-time-code" />
+          <input type="text" id="exName" class="form-control" placeholder="e.g., Dumbbell Incline Bench Press" autocomplete="one-time-code" required />
         </div>
 
         <div class="form-group">
-          <label id="exFileLabel">Image Only (Optional - from device)</label>
+          <label id="exFileLabel">Image from device (Optional)</label>
           <input type="file" id="exMediaFile" class="form-control" accept="image/*" />
-          <p class="form-hint">Images only to save storage space. Preset exercises include ready videos.</p>
+          <p class="form-hint">Images only from device to keep storage light.</p>
+        </div>
+
+        <div class="form-group">
+          <label>Or Image / Video URL (Optional)</label>
+          <input type="url" id="exMediaUrl" class="form-control" placeholder="https://... (image or .mp4 / .webm)" autocomplete="one-time-code" />
           <label id="removeMediaWrap" class="checkbox-row hidden">
             <input type="checkbox" id="removeMediaCheck" />
             <span>Remove current image / video</span>
@@ -762,20 +768,65 @@
 
     const FIXED_SPLIT_IDS = new Set(DEFAULT_SPLITS.map(s => s.id));
 
-    // Fixed exercises library per muscle split (update video URLs as new exercise videos are added)
+    // Fixed exercises library per muscle split matching exercises/videos/... in repository
     const PRESET_EXERCISES_BY_SPLIT = {
       chest: [
         {
+          id: 'chest_barbell_incline_bench_press',
+          name: 'Barbell Incline Bench Press',
+          image: 'exercises/videos/chest_videos/Barbell Incline Bench Press.mp4',
+          mediaType: 'video'
+        },
+        {
           id: 'chest_dumbbell_incline_bench_press',
           name: 'Dumbbell Incline Bench Press',
-          image: 'videos/chest/dumbbell-incline-bench-press.mp4',
+          image: 'exercises/videos/chest_videos/Dumbbell Incline Bench Press.mp4',
+          mediaType: 'video'
+        },
+        {
+          id: 'chest_flat_barbell_bench_press',
+          name: 'Flat Barbell Bench Press',
+          image: 'exercises/videos/chest_videos/Flat Barbell Bench Press.mp4',
+          mediaType: 'video'
+        },
+        {
+          id: 'chest_low_cable_chest_fly',
+          name: 'Low Cable Chest Fly',
+          image: 'exercises/videos/chest_videos/Low Cable Chest Fly.mp4',
           mediaType: 'video'
         }
       ],
-      back: [],
+      back: [
+        {
+          id: 'back_lat_pulldown',
+          name: 'Lat Pulldown',
+          image: 'exercises/videos/back_videos/Lat pulldown.mp4',
+          mediaType: 'video'
+        }
+      ],
       legs: [],
-      shoulders: [],
-      biceps: [],
+      shoulders: [
+        {
+          id: 'shoulders_barbell_shrug',
+          name: 'Barbell Shrug (ترابيس بار)',
+          image: 'exercises/videos/shoulder_videos/ترابيس بار.mp4',
+          mediaType: 'video'
+        }
+      ],
+      biceps: [
+        {
+          id: 'biceps_bar_bicep_curl',
+          name: 'Bar Bicep Curl',
+          image: 'exercises/videos/biceps_videos/Bar Bicep Curl.mp4',
+          mediaType: 'video'
+        },
+        {
+          id: 'biceps_bencher_bar_bicep_curl',
+          name: 'Bencher Bar Bicep Curl',
+          image: 'exercises/videos/biceps_videos/Bencher Bar Bicep Curl.mp4',
+          mediaType: 'video'
+        }
+      ],
       triceps: [],
       forearms: []
     };
@@ -854,7 +905,8 @@
     const presetSelectLabel = document.getElementById('presetSelectLabel');
     const presetSelect = document.getElementById('presetSelect');
     const presetPreview = document.getElementById('presetPreview');
-    const customNameGroup = document.getElementById('customNameGroup');
+    const exNameInput = document.getElementById('exName');
+    const exMediaUrlInput = document.getElementById('exMediaUrl');
     const exFileLabel = document.getElementById('exFileLabel');
     const removeMediaWrap = document.getElementById('removeMediaWrap');
     const removeMediaCheck = document.getElementById('removeMediaCheck');
@@ -908,21 +960,28 @@
       return div.innerHTML;
     }
 
+    function getEncodedMediaSrc(src) {
+      if (!src) return '';
+      if (src.startsWith('data:')) return src;
+      return encodeURI(src);
+    }
+
     function isSafeMediaSrc(src) {
-      return typeof src === 'string' && (
-        src.startsWith('data:image/') ||
-        src.startsWith('https://') ||
-        src.startsWith('http://') ||
-        src.startsWith('videos/') ||
-        src.startsWith('./videos/')
-      );
+      if (typeof src !== 'string') return false;
+      const trimmed = src.trim();
+      if (!trimmed || /^javascript:/i.test(trimmed)) return false;
+      if (trimmed.startsWith('data:')) {
+        return trimmed.startsWith('data:image/') || trimmed.startsWith('data:video/');
+      }
+      return true;
     }
 
     function getMediaType(src, explicitType = '') {
       if (!isSafeMediaSrc(src)) return 'none';
       if (explicitType === 'video' || explicitType === 'image') return explicitType;
+      if (src.startsWith('data:video/')) return 'video';
       if (src.startsWith('data:image/')) return 'image';
-      const cleanUrl = src.split('?')[0].toLowerCase();
+      const cleanUrl = encodeURI(src).split('?')[0].toLowerCase();
       if (/\.(mp4|webm|ogg|mov|m4v)(\b|$)/.test(cleanUrl)) return 'video';
       return 'image';
     }
@@ -1323,24 +1382,41 @@
     }
 
     function updatePresetPreview() {
-      const splitPresets = getPresetsForSplit(activeSplitId);
-      const selected = splitPresets.find(item => item.id === presetSelect.value) || splitPresets[0];
-      if (!selected || !isSafeMediaSrc(selected.image)) {
+      const selectedId = presetSelect.value;
+      if (!selectedId) {
         presetPreview.classList.add('hidden');
         presetPreview.innerHTML = '';
         return;
       }
+
+      const splitPresets = getPresetsForSplit(activeSplitId);
+      const selected = splitPresets.find(item => item.id === selectedId);
+      if (!selected) {
+        presetPreview.classList.add('hidden');
+        presetPreview.innerHTML = '';
+        return;
+      }
+
+      exNameInput.value = selected.name;
+      exMediaUrlInput.value = selected.image || '';
+
+      if (!isSafeMediaSrc(selected.image)) {
+        presetPreview.classList.add('hidden');
+        presetPreview.innerHTML = '';
+        return;
+      }
+
       const mType = getMediaType(selected.image, selected.mediaType);
-      const safeSrc = escapeHTML(selected.image);
+      const safeSrc = escapeHTML(getEncodedMediaSrc(selected.image));
       const safeName = escapeHTML(selected.name);
 
       presetPreview.classList.remove('hidden');
       if (mType === 'video') {
         presetPreview.innerHTML = `
-          <video src="${safeSrc}" muted loop playsinline autoplay></video>
+          <video src="${safeSrc}" muted loop playsinline autoplay onerror="this.style.display='none';this.nextElementSibling.querySelector('.form-hint').textContent='Check video path in repo or paste a direct .mp4 URL.';"></video>
           <div>
             <div style="font-weight:700;font-size:0.9rem;">${safeName}</div>
-            <div class="form-hint" style="margin-top:2px;">Preset exercise video included</div>
+            <div class="form-hint" style="margin-top:2px;">Preset video auto-filled. Adjust weight & reps then save.</div>
           </div>
         `;
       } else {
@@ -1348,13 +1424,22 @@
           <img src="${safeSrc}" alt="${safeName}" />
           <div>
             <div style="font-weight:700;font-size:0.9rem;">${safeName}</div>
-            <div class="form-hint" style="margin-top:2px;">Preset exercise media included</div>
+            <div class="form-hint" style="margin-top:2px;">Preset media auto-filled.</div>
           </div>
         `;
       }
     }
 
-    presetSelect.addEventListener('change', updatePresetPreview);
+    presetSelect.addEventListener('change', () => {
+      if (!presetSelect.value) {
+        exNameInput.value = '';
+        exMediaUrlInput.value = '';
+        presetPreview.classList.add('hidden');
+        presetPreview.innerHTML = '';
+        return;
+      }
+      updatePresetPreview();
+    });
 
     window.adjustValue = async function(id, field, delta) {
       if (!currentUser) return;
@@ -1417,14 +1502,16 @@
       modalTitle.textContent = 'Edit Exercise';
       saveExBtn.textContent = 'Save Changes';
       presetGroup.classList.add('hidden');
-      customNameGroup.classList.remove('hidden');
-      document.getElementById('exName').required = true;
-      exFileLabel.textContent = 'Replace Image (Optional - image only)';
+      exFileLabel.textContent = 'Replace Image from device (Optional)';
 
       exerciseForm.reset();
-      document.getElementById('exName').value = ex.name;
+      exNameInput.value = ex.name;
       document.getElementById('exWeight').value = ex.weight;
       document.getElementById('exReps').value = ex.reps;
+
+      if (ex.image && !ex.image.startsWith('data:')) {
+        exMediaUrlInput.value = ex.image;
+      }
 
       if (ex.image) {
         removeMediaWrap.classList.remove('hidden');
@@ -1455,7 +1542,7 @@
       const ex = exercises.find(item => item.id === id);
       if (!ex || !isSafeMediaSrc(ex.image)) return;
       const mType = getMediaType(ex.image, ex.mediaType);
-      const safeSrc = escapeHTML(ex.image);
+      const safeSrc = escapeHTML(getEncodedMediaSrc(ex.image));
       const safeName = escapeHTML(ex.name);
 
       if (mType === 'video') {
@@ -1494,7 +1581,7 @@
       exercisesGrid.innerHTML = filtered.map(ex => {
         const hasValidMedia = isSafeMediaSrc(ex.image);
         const mType = hasValidMedia ? getMediaType(ex.image, ex.mediaType) : 'none';
-        const safeSrc = escapeHTML(ex.image);
+        const safeSrc = escapeHTML(getEncodedMediaSrc(ex.image));
         const safeName = escapeHTML(ex.name);
 
         let mediaHtml = `<div class="exercise-media-wrap">💪</div>`;
@@ -1620,31 +1707,30 @@
 
     document.getElementById('openAddModalBtn').onclick = () => {
       editingExerciseId = null;
-      modalTitle.textContent = 'Add Exercise';
+      modalTitle.textContent = 'Add New Exercise';
       saveExBtn.textContent = 'Save Exercise';
       removeMediaWrap.classList.add('hidden');
       exerciseForm.reset();
+      exFileLabel.textContent = 'Image from device (Optional)';
 
       const activeSplit = splits.find(s => s.id === activeSplitId) || splits[0];
       const splitPresets = getPresetsForSplit(activeSplit ? activeSplit.id : activeSplitId);
 
       if (splitPresets.length > 0) {
         presetGroup.classList.remove('hidden');
-        customNameGroup.classList.add('hidden');
-        document.getElementById('exName').required = false;
-        presetSelectLabel.textContent = `${activeSplit ? activeSplit.name : 'Muscle'} Exercises`;
-        presetSelect.innerHTML = splitPresets.map(p =>
-          `<option value="${escapeHTML(p.id)}">${escapeHTML(p.name)}</option>`
-        ).join('');
-        presetSelect.value = splitPresets[0].id;
-        exFileLabel.textContent = 'Custom Image Override (Optional - image only)';
-        updatePresetPreview();
+        presetSelectLabel.textContent = `Quick Pick — ${activeSplit ? activeSplit.name : 'Muscle'} (Optional)`;
+        presetSelect.innerHTML =
+          `<option value="">— Custom Exercise (Add your own) —</option>` +
+          splitPresets.map(p =>
+            `<option value="${escapeHTML(p.id)}">${escapeHTML(p.name)}</option>`
+          ).join('');
+        presetSelect.value = '';
+        presetPreview.classList.add('hidden');
+        presetPreview.innerHTML = '';
       } else {
         presetGroup.classList.add('hidden');
         presetPreview.classList.add('hidden');
-        customNameGroup.classList.remove('hidden');
-        document.getElementById('exName').required = true;
-        exFileLabel.textContent = 'Image (Optional - image only)';
+        presetPreview.innerHTML = '';
       }
 
       exerciseModal.classList.add('open');
@@ -1723,13 +1809,18 @@
       setSyncStatus('Saving...', true);
 
       try {
+        const name = exNameInput.value.trim();
         const weight = parseFloat(document.getElementById('exWeight').value) || 0;
         const reps = parseInt(document.getElementById('exReps').value, 10) || 0;
         const fileInput = document.getElementById('exMediaFile');
+        const urlInput = exMediaUrlInput.value.trim();
         const now = new Date().toISOString();
 
+        if (!name) {
+          throw new Error('Exercise name is required.');
+        }
+
         if (isEditing) {
-          const name = document.getElementById('exName').value.trim();
           const existingEx = exercises.find(item => item.id === editingExerciseId);
           let image = existingEx ? existingEx.image : '';
           let mediaType = existingEx ? getMediaType(existingEx.image, existingEx.mediaType) : 'none';
@@ -1741,6 +1832,9 @@
           } else if (removeMediaCheck.checked) {
             image = '';
             mediaType = 'none';
+          } else if (urlInput) {
+            image = urlInput;
+            mediaType = getMediaType(urlInput);
           }
 
           if (existingEx) {
@@ -1766,26 +1860,16 @@
             body: JSON.stringify({ fields: toFirestoreFields(payload) })
           });
         } else {
-          const splitPresets = getPresetsForSplit(activeSplitId);
-          let name = document.getElementById('exName').value.trim();
           let image = '';
           let mediaType = 'none';
-
-          if (splitPresets.length > 0) {
-            const chosenPreset = splitPresets.find(p => p.id === presetSelect.value) || splitPresets[0];
-            name = chosenPreset.name;
-            image = chosenPreset.image || '';
-            mediaType = chosenPreset.mediaType || getMediaType(image);
-          }
 
           if (fileInput.files && fileInput.files[0]) {
             const processed = await processUploadedMedia(fileInput.files[0]);
             image = processed.src;
             mediaType = processed.type;
-          }
-
-          if (!name) {
-            throw new Error('Exercise name is required.');
+          } else if (urlInput) {
+            image = urlInput;
+            mediaType = getMediaType(urlInput);
           }
 
           const inSplit = exercises.filter(ex => ex.splitId === activeSplitId);
