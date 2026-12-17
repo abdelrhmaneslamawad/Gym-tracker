@@ -543,6 +543,27 @@
 
     .form-control:focus { border-color: var(--primary); }
 
+    .preset-preview {
+      margin-top: 8px;
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .preset-preview video,
+    .preset-preview img {
+      width: 64px;
+      height: 64px;
+      object-fit: cover;
+      border-radius: 8px;
+      background: #000;
+      flex-shrink: 0;
+    }
+
     .form-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -663,20 +684,21 @@
     <div class="modal">
       <h3 id="modalTitle">Add New Exercise</h3>
       <form id="exerciseForm" autocomplete="off">
-        <div class="form-group">
+        <div id="presetGroup" class="form-group">
+          <label id="presetSelectLabel">Select Exercise</label>
+          <select id="presetSelect" class="form-control"></select>
+          <div id="presetPreview" class="preset-preview hidden"></div>
+        </div>
+
+        <div id="customNameGroup" class="form-group hidden">
           <label>Exercise Name</label>
-          <input type="text" id="exName" class="form-control" placeholder="e.g., Incline Dumbbell Bench Press" autocomplete="one-time-code" required />
+          <input type="text" id="exName" class="form-control" placeholder="e.g., Dumbbell Incline Bench Press" autocomplete="one-time-code" />
         </div>
 
         <div class="form-group">
-          <label id="exFileLabel">Image or Video (Optional - from device)</label>
-          <input type="file" id="exMediaFile" class="form-control" accept="image/*,video/*" />
-          <p class="form-hint">Uploaded videos are compressed to keep syncing fast.</p>
-        </div>
-
-        <div class="form-group">
-          <label>Or Image / Video URL (Optional)</label>
-          <input type="url" id="exMediaUrl" class="form-control" placeholder="https://... (image or .mp4 / .webm)" autocomplete="one-time-code" />
+          <label id="exFileLabel">Image Only (Optional - from device)</label>
+          <input type="file" id="exMediaFile" class="form-control" accept="image/*" />
+          <p class="form-hint">Images only to save storage space. Preset exercises include ready videos.</p>
           <label id="removeMediaWrap" class="checkbox-row hidden">
             <input type="checkbox" id="removeMediaCheck" />
             <span>Remove current image / video</span>
@@ -739,6 +761,24 @@
     ];
 
     const FIXED_SPLIT_IDS = new Set(DEFAULT_SPLITS.map(s => s.id));
+
+    // Fixed exercises library per muscle split (update video URLs as new exercise videos are added)
+    const PRESET_EXERCISES_BY_SPLIT = {
+      chest: [
+        {
+          id: 'chest_dumbbell_incline_bench_press',
+          name: 'Dumbbell Incline Bench Press',
+          image: 'videos/chest/dumbbell-incline-bench-press.mp4',
+          mediaType: 'video'
+        }
+      ],
+      back: [],
+      legs: [],
+      shoulders: [],
+      biceps: [],
+      triceps: [],
+      forearms: []
+    };
 
     const SPLIT_EMOJI_MAP = {
       chest: '🏋️', back: '🔙', legs: '🦵', leg: '🦵',
@@ -810,6 +850,11 @@
     const exerciseModal = document.getElementById('exerciseModal');
     const modalTitle = document.getElementById('modalTitle');
     const exerciseForm = document.getElementById('exerciseForm');
+    const presetGroup = document.getElementById('presetGroup');
+    const presetSelectLabel = document.getElementById('presetSelectLabel');
+    const presetSelect = document.getElementById('presetSelect');
+    const presetPreview = document.getElementById('presetPreview');
+    const customNameGroup = document.getElementById('customNameGroup');
     const exFileLabel = document.getElementById('exFileLabel');
     const removeMediaWrap = document.getElementById('removeMediaWrap');
     const removeMediaCheck = document.getElementById('removeMediaCheck');
@@ -866,16 +911,16 @@
     function isSafeMediaSrc(src) {
       return typeof src === 'string' && (
         src.startsWith('data:image/') ||
-        src.startsWith('data:video/') ||
         src.startsWith('https://') ||
-        src.startsWith('http://')
+        src.startsWith('http://') ||
+        src.startsWith('videos/') ||
+        src.startsWith('./videos/')
       );
     }
 
     function getMediaType(src, explicitType = '') {
       if (!isSafeMediaSrc(src)) return 'none';
       if (explicitType === 'video' || explicitType === 'image') return explicitType;
-      if (src.startsWith('data:video/')) return 'video';
       if (src.startsWith('data:image/')) return 'image';
       const cleanUrl = src.split('?')[0].toLowerCase();
       if (/\.(mp4|webm|ogg|mov|m4v)(\b|$)/.test(cleanUrl)) return 'video';
@@ -917,116 +962,8 @@
       });
     }
 
-    function readFileAsDataURL(file) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result);
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
-    }
-
-    function compressVideo(file) {
-      return new Promise(async (resolve) => {
-        if (typeof MediaRecorder === 'undefined' || !document.createElement('canvas').captureStream) {
-          const raw = await readFileAsDataURL(file);
-          resolve({ src: raw, type: 'video' });
-          return;
-        }
-
-        const video = document.createElement('video');
-        video.muted = true;
-        video.playsInline = true;
-        const objectUrl = URL.createObjectURL(file);
-        video.src = objectUrl;
-
-        video.onloadedmetadata = () => {
-          const maxDim = 320;
-          let w = video.videoWidth || 320;
-          let h = video.videoHeight || 240;
-          if (w > h && w > maxDim) {
-            h = Math.max(120, Math.round((h * maxDim) / w));
-            w = maxDim;
-          } else if (h > maxDim) {
-            w = Math.max(120, Math.round((w * maxDim) / h));
-            h = maxDim;
-          }
-
-          const canvas = document.createElement('canvas');
-          canvas.width = w;
-          canvas.height = h;
-          const ctx = canvas.getContext('2d');
-
-          const mimeTypes = ['video/webm;codecs=vp8', 'video/webm', 'video/mp4'];
-          const chosenMime = mimeTypes.find(m => MediaRecorder.isTypeSupported(m)) || '';
-          const stream = canvas.captureStream(18);
-          const recorder = chosenMime
-            ? new MediaRecorder(stream, { mimeType: chosenMime, videoBitsPerSecond: 320000 })
-            : new MediaRecorder(stream, { videoBitsPerSecond: 320000 });
-
-          const chunks = [];
-          recorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) chunks.push(e.data); };
-
-          let finished = false;
-          const finish = async (fallbackToOriginal = false) => {
-            if (finished) return;
-            finished = true;
-            URL.revokeObjectURL(objectUrl);
-
-            if (fallbackToOriginal || chunks.length === 0) {
-              const raw = await readFileAsDataURL(file);
-              resolve({ src: raw, type: 'video' });
-              return;
-            }
-
-            const blob = new Blob(chunks, { type: recorder.mimeType || 'video/webm' });
-            if (blob.size > file.size && file.size < 900000) {
-              const raw = await readFileAsDataURL(file);
-              resolve({ src: raw, type: 'video' });
-              return;
-            }
-
-            const compressedDataUrl = await readFileAsDataURL(blob);
-            resolve({ src: compressedDataUrl, type: 'video' });
-          };
-
-          recorder.onstop = () => finish(false);
-          video.onerror = () => {
-            try { recorder.stop(); } catch (_) {}
-            finish(true);
-          };
-
-          const drawFrame = () => {
-            if (video.paused || video.ended || finished) return;
-            ctx.drawImage(video, 0, 0, w, h);
-            requestAnimationFrame(drawFrame);
-          };
-
-          recorder.start();
-          video.play().then(() => {
-            drawFrame();
-            video.onended = () => {
-              ctx.drawImage(video, 0, 0, w, h);
-              setTimeout(() => {
-                if (recorder.state !== 'inactive') recorder.stop();
-              }, 120);
-            };
-          }).catch(() => finish(true));
-        };
-
-        video.onerror = async () => {
-          URL.revokeObjectURL(objectUrl);
-          const raw = await readFileAsDataURL(file);
-          resolve({ src: raw, type: 'video' });
-        };
-      });
-    }
-
     async function processUploadedMedia(file) {
       if (!file) return { src: '', type: 'none' };
-      if (file.type.startsWith('video/')) {
-        return await compressVideo(file);
-      }
       return await compressImage(file);
     }
 
@@ -1381,6 +1318,44 @@
       splitsBar.appendChild(addBtn);
     }
 
+    function getPresetsForSplit(splitId) {
+      return PRESET_EXERCISES_BY_SPLIT[splitId] || [];
+    }
+
+    function updatePresetPreview() {
+      const splitPresets = getPresetsForSplit(activeSplitId);
+      const selected = splitPresets.find(item => item.id === presetSelect.value) || splitPresets[0];
+      if (!selected || !isSafeMediaSrc(selected.image)) {
+        presetPreview.classList.add('hidden');
+        presetPreview.innerHTML = '';
+        return;
+      }
+      const mType = getMediaType(selected.image, selected.mediaType);
+      const safeSrc = escapeHTML(selected.image);
+      const safeName = escapeHTML(selected.name);
+
+      presetPreview.classList.remove('hidden');
+      if (mType === 'video') {
+        presetPreview.innerHTML = `
+          <video src="${safeSrc}" muted loop playsinline autoplay></video>
+          <div>
+            <div style="font-weight:700;font-size:0.9rem;">${safeName}</div>
+            <div class="form-hint" style="margin-top:2px;">Preset exercise video included</div>
+          </div>
+        `;
+      } else {
+        presetPreview.innerHTML = `
+          <img src="${safeSrc}" alt="${safeName}" />
+          <div>
+            <div style="font-weight:700;font-size:0.9rem;">${safeName}</div>
+            <div class="form-hint" style="margin-top:2px;">Preset exercise media included</div>
+          </div>
+        `;
+      }
+    }
+
+    presetSelect.addEventListener('change', updatePresetPreview);
+
     window.adjustValue = async function(id, field, delta) {
       if (!currentUser) return;
       const ex = exercises.find(item => item.id === id);
@@ -1441,16 +1416,15 @@
       editingExerciseId = id;
       modalTitle.textContent = 'Edit Exercise';
       saveExBtn.textContent = 'Save Changes';
-      exFileLabel.textContent = 'Replace Image or Video (Optional)';
+      presetGroup.classList.add('hidden');
+      customNameGroup.classList.remove('hidden');
+      document.getElementById('exName').required = true;
+      exFileLabel.textContent = 'Replace Image (Optional - image only)';
 
       exerciseForm.reset();
       document.getElementById('exName').value = ex.name;
       document.getElementById('exWeight').value = ex.weight;
       document.getElementById('exReps').value = ex.reps;
-
-      if (ex.image && (ex.image.startsWith('http://') || ex.image.startsWith('https://'))) {
-        document.getElementById('exMediaUrl').value = ex.image;
-      }
 
       if (ex.image) {
         removeMediaWrap.classList.remove('hidden');
@@ -1646,11 +1620,33 @@
 
     document.getElementById('openAddModalBtn').onclick = () => {
       editingExerciseId = null;
-      modalTitle.textContent = 'Add New Exercise';
+      modalTitle.textContent = 'Add Exercise';
       saveExBtn.textContent = 'Save Exercise';
-      exFileLabel.textContent = 'Image or Video (Optional - from device)';
       removeMediaWrap.classList.add('hidden');
       exerciseForm.reset();
+
+      const activeSplit = splits.find(s => s.id === activeSplitId) || splits[0];
+      const splitPresets = getPresetsForSplit(activeSplit ? activeSplit.id : activeSplitId);
+
+      if (splitPresets.length > 0) {
+        presetGroup.classList.remove('hidden');
+        customNameGroup.classList.add('hidden');
+        document.getElementById('exName').required = false;
+        presetSelectLabel.textContent = `${activeSplit ? activeSplit.name : 'Muscle'} Exercises`;
+        presetSelect.innerHTML = splitPresets.map(p =>
+          `<option value="${escapeHTML(p.id)}">${escapeHTML(p.name)}</option>`
+        ).join('');
+        presetSelect.value = splitPresets[0].id;
+        exFileLabel.textContent = 'Custom Image Override (Optional - image only)';
+        updatePresetPreview();
+      } else {
+        presetGroup.classList.add('hidden');
+        presetPreview.classList.add('hidden');
+        customNameGroup.classList.remove('hidden');
+        document.getElementById('exName').required = true;
+        exFileLabel.textContent = 'Image (Optional - image only)';
+      }
+
       exerciseModal.classList.add('open');
     };
 
@@ -1727,14 +1723,13 @@
       setSyncStatus('Saving...', true);
 
       try {
-        const name = document.getElementById('exName').value.trim();
         const weight = parseFloat(document.getElementById('exWeight').value) || 0;
         const reps = parseInt(document.getElementById('exReps').value, 10) || 0;
         const fileInput = document.getElementById('exMediaFile');
-        const urlInput = document.getElementById('exMediaUrl').value.trim();
         const now = new Date().toISOString();
 
         if (isEditing) {
+          const name = document.getElementById('exName').value.trim();
           const existingEx = exercises.find(item => item.id === editingExerciseId);
           let image = existingEx ? existingEx.image : '';
           let mediaType = existingEx ? getMediaType(existingEx.image, existingEx.mediaType) : 'none';
@@ -1746,9 +1741,6 @@
           } else if (removeMediaCheck.checked) {
             image = '';
             mediaType = 'none';
-          } else if (urlInput) {
-            image = urlInput;
-            mediaType = getMediaType(urlInput);
           }
 
           if (existingEx) {
@@ -1774,16 +1766,26 @@
             body: JSON.stringify({ fields: toFirestoreFields(payload) })
           });
         } else {
+          const splitPresets = getPresetsForSplit(activeSplitId);
+          let name = document.getElementById('exName').value.trim();
           let image = '';
           let mediaType = 'none';
+
+          if (splitPresets.length > 0) {
+            const chosenPreset = splitPresets.find(p => p.id === presetSelect.value) || splitPresets[0];
+            name = chosenPreset.name;
+            image = chosenPreset.image || '';
+            mediaType = chosenPreset.mediaType || getMediaType(image);
+          }
 
           if (fileInput.files && fileInput.files[0]) {
             const processed = await processUploadedMedia(fileInput.files[0]);
             image = processed.src;
             mediaType = processed.type;
-          } else if (urlInput) {
-            image = urlInput;
-            mediaType = getMediaType(urlInput);
+          }
+
+          if (!name) {
+            throw new Error('Exercise name is required.');
           }
 
           const inSplit = exercises.filter(ex => ex.splitId === activeSplitId);
