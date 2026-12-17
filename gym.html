@@ -685,6 +685,7 @@
     const API_KEY = "AIzaSyAb67vRRih2l04kUnDU06FP3llySC-orpE";
     const PROJECT_ID = "my-gym-e0c59";
     const FIRESTORE_BASE = `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/(default)/documents`;
+    const VIDEO_CACHE_NAME = 'gym-video-cache-v1';
 
     const app = initializeApp({
       apiKey: API_KEY,
@@ -728,6 +729,7 @@
     let pollInterval = null;
     let isSyncing = false;
     let lastDataHash = '';
+    const objectUrlCache = new Map();
 
     const loadingScreen = document.getElementById('loadingScreen');
     const authScreen = document.getElementById('authScreen');
@@ -814,6 +816,63 @@
       const cleanUrl = src.split('?')[0].toLowerCase();
       if (/\.(mp4|webm|ogg|mov|m4v)(\b|$)/.test(cleanUrl)) return 'video';
       return 'image';
+    }
+
+    async function cacheVideoUrl(url) {
+      if (!url || !url.startsWith('http') || !('caches' in window)) return;
+      try {
+        const cache = await caches.open(VIDEO_CACHE_NAME);
+        const existing = await cache.match(url);
+        if (!existing) {
+          const res = await fetch(url, { mode: 'cors' });
+          if (res.ok) {
+            await cache.put(url, res);
+          }
+        }
+      } catch (err) {
+        console.warn('Video cache skipped (CORS or offline):', err);
+      }
+    }
+
+    async function getOfflineReadyVideoSrc(url) {
+      if (!url) return '';
+      if (url.startsWith('data:video/') || !('caches' in window)) return url;
+      if (objectUrlCache.has(url)) return objectUrlCache.get(url);
+
+      try {
+        const cache = await caches.open(VIDEO_CACHE_NAME);
+        const cachedRes = await cache.match(url);
+        if (cachedRes) {
+          const blob = await cachedRes.blob();
+          const objUrl = URL.createObjectURL(blob);
+          objectUrlCache.set(url, objUrl);
+          return objUrl;
+        }
+        if (navigator.onLine) {
+          const res = await fetch(url, { mode: 'cors' });
+          if (res.ok) {
+            await cache.put(url, res.clone());
+            const blob = await res.blob();
+            const objUrl = URL.createObjectURL(blob);
+            objectUrlCache.set(url, objUrl);
+            return objUrl;
+          }
+        }
+      } catch (_) {}
+      return url;
+    }
+
+    function hydrateCachedVideosInGrid() {
+      const videos = exercisesGrid.querySelectorAll('video[data-video-url]');
+      videos.forEach(async (videoEl) => {
+        const rawUrl = videoEl.getAttribute('data-video-url');
+        if (!rawUrl || !rawUrl.startsWith('http')) return;
+        const offlineSrc = await getOfflineReadyVideoSrc(rawUrl);
+        if (offlineSrc && offlineSrc !== rawUrl && videoEl.src !== offlineSrc) {
+          videoEl.src = offlineSrc;
+          videoEl.play().catch(() => {});
+        }
+      });
     }
 
     function formatDate(isoString) {
@@ -1266,17 +1325,17 @@
       }
     };
 
-    window.openLightboxById = function(id) {
+    window.openLightboxById = async function(id) {
       const ex = exercises.find(item => item.id === id);
       if (!ex || !isSafeMediaSrc(ex.image)) return;
       const mType = getMediaType(ex.image, ex.mediaType);
-      const safeSrc = escapeHTML(ex.image);
       const safeName = escapeHTML(ex.name);
 
       if (mType === 'video') {
-        lightboxBox.innerHTML = `<video class="lightbox-media" src="${safeSrc}" controls autoplay loop playsinline></video>`;
+        const playableSrc = await getOfflineReadyVideoSrc(ex.image);
+        lightboxBox.innerHTML = `<video class="lightbox-media" src="${escapeHTML(playableSrc)}" controls autoplay loop playsinline></video>`;
       } else {
-        lightboxBox.innerHTML = `<img class="lightbox-media" src="${safeSrc}" alt="${safeName}" />`;
+        lightboxBox.innerHTML = `<img class="lightbox-media" src="${escapeHTML(ex.image)}" alt="${safeName}" />`;
       }
       lightboxModal.classList.add('open');
     };
@@ -1313,9 +1372,10 @@
 
         let mediaHtml = `<div class="exercise-media-wrap">💪</div>`;
         if (mType === 'video') {
+          const initialSrc = objectUrlCache.get(ex.image) || ex.image;
           mediaHtml = `
             <div class="exercise-media-wrap" onclick="openLightboxById('${ex.id}')" title="Tap to play fullscreen">
-              <video class="exercise-media" src="${safeSrc}" muted loop playsinline autoplay></video>
+              <video class="exercise-media" data-video-url="${safeSrc}" src="${escapeHTML(initialSrc)}" muted loop playsinline autoplay></video>
               <span class="media-badge">▶ VID</span>
             </div>
           `;
@@ -1399,6 +1459,8 @@
           </div>
         </div>
       `}).join('');
+
+      hydrateCachedVideosInGrid();
 
       if (focusedId && focusedField) {
         const targetInput = exercisesGrid.querySelector(`input[data-ex-id="${focusedId}"][data-field="${focusedField}"]`);
@@ -1535,6 +1597,10 @@
               })
             })
           });
+
+          if (mediaType === 'video' && image.startsWith('http')) {
+            cacheVideoUrl(image);
+          }
         } else {
           let image = '';
           let mediaType = 'none';
@@ -1579,6 +1645,10 @@
               })
             })
           });
+
+          if (mediaType === 'video' && image.startsWith('http')) {
+            cacheVideoUrl(image);
+          }
         }
 
         editingExerciseId = null;
