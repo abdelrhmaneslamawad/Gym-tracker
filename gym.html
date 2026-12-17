@@ -359,19 +359,6 @@
       display: block;
     }
 
-    .media-badge {
-      position: absolute;
-      bottom: 4px;
-      right: 4px;
-      background: rgba(15, 23, 42, 0.85);
-      color: #fff;
-      font-size: 0.65rem;
-      font-weight: 700;
-      padding: 2px 5px;
-      border-radius: 5px;
-      pointer-events: none;
-    }
-
     .exercise-info { flex: 1; min-width: 0; }
 
     .exercise-title {
@@ -703,8 +690,8 @@
         </div>
 
         <div class="form-group">
-          <label>Or Image / Video URL (Optional)</label>
-          <input type="text" id="exMediaUrl" class="form-control" placeholder="https://... (image or .mp4 / .webm)" autocomplete="one-time-code" />
+          <label>Or Image / Video URL or Path (Optional)</label>
+          <input type="text" id="exMediaUrl" class="form-control" placeholder="https://... or exercises/videos/..." autocomplete="one-time-code" />
           <label id="removeMediaWrap" class="checkbox-row hidden">
             <input type="checkbox" id="removeMediaCheck" />
             <span>Remove current image / video</span>
@@ -881,6 +868,7 @@
     let exercises = [];
     let activeSplitId = localStorage.getItem('active_split_id') || 'chest';
     let editingExerciseId = null;
+    let selectedPresetMedia = null;
     let pollInterval = null;
     let isSyncing = false;
     let isDraggingAny = false;
@@ -1384,6 +1372,7 @@
     function updatePresetPreview() {
       const selectedId = presetSelect.value;
       if (!selectedId) {
+        selectedPresetMedia = null;
         presetPreview.classList.add('hidden');
         presetPreview.innerHTML = '';
         return;
@@ -1392,13 +1381,18 @@
       const splitPresets = getPresetsForSplit(activeSplitId);
       const selected = splitPresets.find(item => item.id === selectedId);
       if (!selected) {
+        selectedPresetMedia = null;
         presetPreview.classList.add('hidden');
         presetPreview.innerHTML = '';
         return;
       }
 
       exNameInput.value = selected.name;
-      exMediaUrlInput.value = selected.image || '';
+      exMediaUrlInput.value = '';
+      selectedPresetMedia = {
+        src: selected.image || '',
+        type: selected.mediaType || getMediaType(selected.image)
+      };
 
       if (!isSafeMediaSrc(selected.image)) {
         presetPreview.classList.add('hidden');
@@ -1413,10 +1407,10 @@
       presetPreview.classList.remove('hidden');
       if (mType === 'video') {
         presetPreview.innerHTML = `
-          <video src="${safeSrc}" muted loop playsinline autoplay onerror="this.style.display='none';this.nextElementSibling.querySelector('.form-hint').textContent='Check video path in repo or paste a direct .mp4 URL.';"></video>
+          <video src="${safeSrc}" muted loop playsinline autoplay onerror="this.style.display='none';this.nextElementSibling.querySelector('.form-hint').textContent='Check video path in repo or paste a direct .mp4 URL below.';"></video>
           <div>
             <div style="font-weight:700;font-size:0.9rem;">${safeName}</div>
-            <div class="form-hint" style="margin-top:2px;">Preset video auto-filled. Adjust weight & reps then save.</div>
+            <div class="form-hint" style="margin-top:2px;">Preset video attached. Adjust weight & reps then save.</div>
           </div>
         `;
       } else {
@@ -1424,7 +1418,7 @@
           <img src="${safeSrc}" alt="${safeName}" />
           <div>
             <div style="font-weight:700;font-size:0.9rem;">${safeName}</div>
-            <div class="form-hint" style="margin-top:2px;">Preset media auto-filled.</div>
+            <div class="form-hint" style="margin-top:2px;">Preset media attached.</div>
           </div>
         `;
       }
@@ -1432,6 +1426,7 @@
 
     presetSelect.addEventListener('change', () => {
       if (!presetSelect.value) {
+        selectedPresetMedia = null;
         exNameInput.value = '';
         exMediaUrlInput.value = '';
         presetPreview.classList.add('hidden');
@@ -1439,6 +1434,12 @@
         return;
       }
       updatePresetPreview();
+    });
+
+    exMediaUrlInput.addEventListener('input', () => {
+      if (exMediaUrlInput.value.trim()) {
+        selectedPresetMedia = null;
+      }
     });
 
     window.adjustValue = async function(id, field, delta) {
@@ -1499,6 +1500,7 @@
       if (!ex) return;
 
       editingExerciseId = id;
+      selectedPresetMedia = null;
       modalTitle.textContent = 'Edit Exercise';
       saveExBtn.textContent = 'Save Changes';
       presetGroup.classList.add('hidden');
@@ -1589,7 +1591,6 @@
           mediaHtml = `
             <div class="exercise-media-wrap" onclick="openLightboxById('${ex.id}')" title="Tap to play fullscreen">
               <video class="exercise-media" src="${safeSrc}" muted loop playsinline autoplay></video>
-              <span class="media-badge">▶ VID</span>
             </div>
           `;
         } else if (mType === 'image') {
@@ -1707,6 +1708,7 @@
 
     document.getElementById('openAddModalBtn').onclick = () => {
       editingExerciseId = null;
+      selectedPresetMedia = null;
       modalTitle.textContent = 'Add New Exercise';
       saveExBtn.textContent = 'Save Exercise';
       removeMediaWrap.classList.add('hidden');
@@ -1870,6 +1872,9 @@
           } else if (urlInput) {
             image = urlInput;
             mediaType = getMediaType(urlInput);
+          } else if (selectedPresetMedia && selectedPresetMedia.src) {
+            image = selectedPresetMedia.src;
+            mediaType = selectedPresetMedia.type || getMediaType(selectedPresetMedia.src);
           }
 
           const inSplit = exercises.filter(ex => ex.splitId === activeSplitId);
@@ -1912,6 +1917,7 @@
         }
 
         editingExerciseId = null;
+        selectedPresetMedia = null;
         exerciseModal.classList.remove('open');
         setSyncStatus('Synced ☁️', false);
       } catch (err) {
