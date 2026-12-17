@@ -814,12 +814,12 @@
         <div class="form-group">
           <label id="exFileLabel">Image or Video (Optional - from device)</label>
           <input type="file" id="exMediaFile" class="form-control" accept="image/*,video/*" />
-          <p class="form-hint">Uploaded videos are compressed to keep syncing fast.</p>
+          <p class="form-hint">Media is saved locally on your device so it works offline anytime.</p>
         </div>
 
         <div class="form-group">
           <label>Or Image / Video URL (Optional)</label>
-          <input type="url" id="exMediaUrl" class="form-control" placeholder="https://... (image or .mp4 / .webm)" autocomplete="one-time-code" />
+          <input type="url" id="exMediaUrl" class="form-control" placeholder="https://... (any image or video link)" autocomplete="one-time-code" />
           <label id="removeMediaWrap" class="checkbox-row hidden">
             <input type="checkbox" id="removeMediaCheck" />
             <span>Remove current image / video</span>
@@ -904,6 +904,8 @@
     const PROJECT_ID = "my-gym-e0c59";
     const FIRESTORE_BASE = `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/(default)/documents`;
     const VIDEO_CACHE_NAME = 'gym-video-cache-v1';
+    const MEDIA_DB_NAME = 'GymTrackerOfflineMediaDB';
+    const MEDIA_STORE_NAME = 'mediaBlobs';
 
     const app = initializeApp({
       apiKey: API_KEY,
@@ -942,6 +944,8 @@
     let currentUser = null;
     let splits = [];
     let exercises = [];
+    let pendingSyncIds = new Set();
+    let pendingSplitSyncIds = new Set();
     let activeSplitId = localStorage.getItem('active_split_id') || 'chest';
     let editingExerciseId = null;
     let swappingSourceId = null;
@@ -987,6 +991,16 @@
     const lightboxModal = document.getElementById('lightboxModal');
     const lightboxBox = document.getElementById('lightboxBox');
 
+    function updateSyncBadgeVisual() {
+      if (!navigator.onLine) {
+        setSyncStatus(pendingSyncIds.size > 0 || pendingSplitSyncIds.size > 0 ? 'Offline (Saved) 📴' : 'Offline 📴', true);
+      } else if (pendingSyncIds.size > 0 || pendingSplitSyncIds.size > 0) {
+        setSyncStatus('Pending Sync ⏳', true);
+      } else {
+        setSyncStatus('Synced ☁️', false);
+      }
+    }
+
     function setSyncStatus(text, isWarning = false) {
       syncBadge.textContent = text;
       syncBadge.style.color = isWarning ? '#fbbf24' : '#10b981';
@@ -995,13 +1009,33 @@
 
     function saveLocalCache() {
       if (!currentUser) return;
-      const payload = JSON.stringify({ splits, exercises });
-      lastDataHash = payload;
+      const payloadObj = {
+        splits,
+        exercises,
+        pendingSyncIds: Array.from(pendingSyncIds),
+        pendingSplitSyncIds: Array.from(pendingSplitSyncIds)
+      };
+      const payload = JSON.stringify(payloadObj);
+      lastDataHash = JSON.stringify({ splits, exercises });
       try {
         localStorage.setItem(`gym_cache_${currentUser.uid}`, payload);
       } catch (e) {
         console.warn('Local cache full (large media):', e);
       }
+    }
+
+    function markExercisePending(id) {
+      if (!id) return;
+      pendingSyncIds.add(id);
+      saveLocalCache();
+      updateSyncBadgeVisual();
+    }
+
+    function markSplitPending(id) {
+      if (!id) return;
+      pendingSplitSyncIds.add(id);
+      saveLocalCache();
+      updateSyncBadgeVisual();
     }
 
     function showAuthError(err) {
@@ -1036,6 +1070,7 @@
       return typeof src === 'string' && (
         src.startsWith('data:image/') ||
         src.startsWith('data:video/') ||
+        src.startsWith('blob:') ||
         src.startsWith('https://') ||
         src.startsWith('http://')
       );
@@ -1047,8 +1082,207 @@
       if (src.startsWith('data:video/')) return 'video';
       if (src.startsWith('data:image/')) return 'image';
       const cleanUrl = src.split('?')[0].toLowerCase();
-      if (/\.(mp4|webm|ogg|mov|m4v)(\b|$)/.test(cleanUrl)) return 'video';
+      if (/\.(mp4|webm|ogg|mov|m4v|3gp|avi|mkv)(\b|$)/.test(cleanUrl)) return 'video';
       return 'image';
+    }
+
+    // IndexedDB for permanent offline media blobs
+    let mediaDbPromise = null;
+    function openMediaDb() {
+      if (!('indexedDB' in window)) return Promise.resolve(null);
+      if (mediaDbPromise) return mediaDbPromise;
+
+      mediaDbPromise = new Promise((resolve) => {
+        try {
+          const req = indexedDB.open(MEDIA_DB_NAME, 1);
+          req.onupgradeneeded = (e) => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains(MEDIA_STORE_NAME)) {
+              db.createObjectStore(MEDIA_STORE_NAME, { keyPath: 'key' });
+            }
+          };
+          req.onsuccess = (e) => resolve(e.target.result);
+          req.onerror = () => resolve(null);
+        } catch (_) {
+          resolve(null);
+        }
+      });
+      return mediaDbPromise;
+    }
+
+    async function saveMediaBlobToDb(key, blob) {
+      if (!key || !blob) return;
+      const db = await openMediaDb();
+      if (!db) return;
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction(MEDIA_STORE_NAME, 'readwrite');
+          tx.objectStore(MEDIA_STORE_NAME).put({ key, blob, updatedAt: Date.now() });
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => resolve(false);
+        } catch (_) {
+          resolve(false);
+        }
+      });
+    }
+
+    async function getMediaBlobFromDb(key) {
+      if (!key) return null;
+      const db = await openMediaDb();
+      if (!db) return null;
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction(MEDIA_STORE_NAME, 'readonly');
+          const req = tx.objectStore(MEDIA_STORE_NAME).get(key);
+          req.onsuccess = () => resolve(req.result ? req.result.blob : null);
+          req.onerror = () => resolve(null);
+        } catch (_) {
+          resolve(null);
+        }
+      });
+    }
+
+    function dataUrlToBlob(dataUrl) {
+      const parts = dataUrl.split(',');
+      if (parts.length < 2) return null;
+      const mimeMatch = parts[0].match(/:(.*?);/);
+      const mime = mimeMatch ? mimeMatch[1] : 'application/octet-stream';
+      const byteString = atob(parts[1]);
+      const ab = new ArrayBuffer(byteString.length);
+      const ia = new Uint8Array(ab);
+      for (let i = 0; i < byteString.length; i++) {
+        ia[i] = byteString.charCodeAt(i);
+      }
+      return new Blob([ab], { type: mime });
+    }
+
+    async function cacheMediaInApp(exerciseId, src, mediaType) {
+      if (!src || !isSafeMediaSrc(src)) return;
+
+      // 1) Save uploaded/data-URL media into IndexedDB keyed by exerciseId
+      if (src.startsWith('data:') && exerciseId) {
+        const blob = dataUrlToBlob(src);
+        if (blob) {
+          await saveMediaBlobToDb(exerciseId, blob);
+          if (!objectUrlCache.has(exerciseId)) {
+            objectUrlCache.set(exerciseId, URL.createObjectURL(blob));
+          }
+        }
+        return;
+      }
+
+      // 2) For HTTP/HTTPS URLs, download & save into IndexedDB + Cache Storage when online
+      if (src.startsWith('http') && navigator.onLine) {
+        try {
+          const res = await fetch(src);
+          if (res.ok) {
+            if ('caches' in window && mediaType === 'video') {
+              try {
+                const cache = await caches.open(VIDEO_CACHE_NAME);
+                await cache.put(src, res.clone());
+              } catch (_) {}
+            }
+            const blob = await res.blob();
+            if (blob && blob.size > 0) {
+              if (exerciseId) await saveMediaBlobToDb(exerciseId, blob);
+              await saveMediaBlobToDb(src, blob);
+              if (exerciseId) {
+                objectUrlCache.set(exerciseId, URL.createObjectURL(blob));
+              }
+            }
+          }
+        } catch (_) {
+          // Fallback preloader for HTTP cache if CORS blocks fetch
+          if (mediaType === 'video') {
+            const preloader = document.createElement('video');
+            preloader.preload = 'auto';
+            preloader.muted = true;
+            preloader.playsInline = true;
+            preloader.src = src;
+            preloader.load();
+          } else if (mediaType === 'image') {
+            const imgPre = new Image();
+            imgPre.src = src;
+          }
+        }
+      }
+    }
+
+    async function getOfflineReadyMediaSrc(exerciseId, src, mediaType) {
+      if (!src) return '';
+      if (objectUrlCache.has(exerciseId)) {
+        return objectUrlCache.get(exerciseId);
+      }
+      if (objectUrlCache.has(src)) {
+        return objectUrlCache.get(src);
+      }
+
+      // Check IndexedDB first (works 100% offline for both images & videos)
+      let blob = await getMediaBlobFromDb(exerciseId);
+      if (!blob && src.startsWith('http')) {
+        blob = await getMediaBlobFromDb(src);
+      }
+      if (!blob && src.startsWith('data:')) {
+        blob = dataUrlToBlob(src);
+        if (blob && exerciseId) await saveMediaBlobToDb(exerciseId, blob);
+      }
+
+      if (blob) {
+        const objUrl = URL.createObjectURL(blob);
+        if (exerciseId) objectUrlCache.set(exerciseId, objUrl);
+        objectUrlCache.set(src, objUrl);
+        return objUrl;
+      }
+
+      // Check Cache Storage for videos
+      if (src.startsWith('http') && mediaType === 'video' && ('caches' in window)) {
+        try {
+          const cache = await caches.open(VIDEO_CACHE_NAME);
+          const cachedRes = await cache.match(src);
+          if (cachedRes && cachedRes.type !== 'opaque') {
+            const cachedBlob = await cachedRes.blob();
+            const objUrl = URL.createObjectURL(cachedBlob);
+            if (exerciseId) objectUrlCache.set(exerciseId, objUrl);
+            objectUrlCache.set(src, objUrl);
+            return objUrl;
+          }
+        } catch (_) {}
+      }
+
+      // If online, download & cache in background for future offline use
+      if (src.startsWith('http') && navigator.onLine) {
+        cacheMediaInApp(exerciseId, src, mediaType);
+      }
+
+      return src;
+    }
+
+    async function hydrateOfflineMediaInGrid() {
+      const mediaEls = exercisesGrid.querySelectorAll('[data-ex-media-id]');
+      for (const el of mediaEls) {
+        const exId = el.getAttribute('data-ex-media-id');
+        const rawSrc = el.getAttribute('data-raw-src');
+        const mType = el.getAttribute('data-media-type');
+        if (!rawSrc) continue;
+
+        const localSrc = await getOfflineReadyMediaSrc(exId, rawSrc, mType);
+        if (localSrc && localSrc !== rawSrc && el.src !== localSrc) {
+          el.src = localSrc;
+          if (el.tagName === 'VIDEO') {
+            el.play().catch(() => {});
+          }
+        }
+      }
+    }
+
+    async function warmUpAllMediaOffline() {
+      if (!navigator.onLine || !exercises.length) return;
+      for (const ex of exercises) {
+        if (ex.image && isSafeMediaSrc(ex.image)) {
+          const mType = getMediaType(ex.image, ex.mediaType);
+          await cacheMediaInApp(ex.id, ex.image, mType);
+        }
+      }
     }
 
     function parseDropSets(rawDrops) {
@@ -1097,62 +1331,7 @@
     function reassignSplitExerciseOrders(splitId, orderedList) {
       orderedList.forEach((item, idx) => {
         item.order = idx + 1;
-      });
-    }
-
-    async function cacheVideoUrl(url) {
-      if (!url || !url.startsWith('http')) return;
-      try {
-        if ('caches' in window) {
-          const cache = await caches.open(VIDEO_CACHE_NAME);
-          const existing = await cache.match(url);
-          if (!existing) {
-            const res = await fetch(url);
-            if (res.ok || res.type === 'opaque') {
-              await cache.put(url, res);
-              return;
-            }
-          }
-        }
-      } catch (_) {}
-
-      const preloader = document.createElement('video');
-      preloader.preload = 'auto';
-      preloader.muted = true;
-      preloader.playsInline = true;
-      preloader.src = url;
-      preloader.load();
-    }
-
-    async function getOfflineReadyVideoSrc(url) {
-      if (!url) return '';
-      if (url.startsWith('data:video/') || !('caches' in window)) return url;
-      if (objectUrlCache.has(url)) return objectUrlCache.get(url);
-
-      try {
-        const cache = await caches.open(VIDEO_CACHE_NAME);
-        const cachedRes = await cache.match(url);
-        if (cachedRes && cachedRes.type !== 'opaque') {
-          const blob = await cachedRes.blob();
-          const objUrl = URL.createObjectURL(blob);
-          objectUrlCache.set(url, objUrl);
-          return objUrl;
-        }
-      } catch (_) {}
-
-      return url;
-    }
-
-    function hydrateCachedVideosInGrid() {
-      const videos = exercisesGrid.querySelectorAll('video[data-video-url]');
-      videos.forEach(async (videoEl) => {
-        const rawUrl = videoEl.getAttribute('data-video-url');
-        if (!rawUrl || !rawUrl.startsWith('http')) return;
-        const offlineSrc = await getOfflineReadyVideoSrc(rawUrl);
-        if (offlineSrc && offlineSrc !== rawUrl && videoEl.src !== offlineSrc) {
-          videoEl.src = offlineSrc;
-          videoEl.play().catch(() => {});
-        }
+        markExercisePending(item.id);
       });
     }
 
@@ -1169,7 +1348,7 @@
           const img = new Image();
           img.onload = () => {
             const canvas = document.createElement('canvas');
-            const maxDim = 360;
+            const maxDim = 480;
             let w = img.width;
             let h = img.height;
             if (w > h && w > maxDim) {
@@ -1183,7 +1362,7 @@
             canvas.height = h;
             const ctx = canvas.getContext('2d');
             ctx.drawImage(img, 0, 0, w, h);
-            resolve({ src: canvas.toDataURL('image/jpeg', 0.7), type: 'image' });
+            resolve({ src: canvas.toDataURL('image/jpeg', 0.72), type: 'image' });
           };
           img.src = e.target.result;
         };
@@ -1329,6 +1508,7 @@
 
     async function firestoreFetch(path, options = {}) {
       if (!currentUser) throw new Error('NO_USER');
+      if (!navigator.onLine) throw new Error('OFFLINE');
       const token = await currentUser.getIdToken();
       const res = await fetch(`${FIRESTORE_BASE}${path}`, {
         ...options,
@@ -1348,7 +1528,10 @@
     }
 
     async function persistExercise(ex, maskFields = null) {
-      if (!currentUser) return;
+      if (!currentUser || !ex) return;
+      markExercisePending(ex.id);
+      if (!navigator.onLine) return;
+
       const payloadObj = {
         splitId: ex.splitId,
         name: ex.name,
@@ -1371,14 +1554,74 @@
         method: 'PATCH',
         body: JSON.stringify({ fields: toFirestoreFields(payloadObj) })
       });
+
+      pendingSyncIds.delete(ex.id);
+      saveLocalCache();
+      updateSyncBadgeVisual();
+    }
+
+    async function persistSplit(sp, maskFields = null) {
+      if (!currentUser || !sp) return;
+      markSplitPending(sp.id);
+      if (!navigator.onLine) return;
+
+      const payloadObj = { name: sp.name, order: Number(sp.order) || 0 };
+      const query = maskFields && maskFields.length
+        ? `?${maskFields.map(f => `updateMask.fieldPaths=${encodeURIComponent(f)}`).join('&')}`
+        : '';
+
+      await firestoreFetch(`/users/${currentUser.uid}/splits/${sp.id}${query}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ fields: toFirestoreFields(payloadObj) })
+      });
+
+      pendingSplitSyncIds.delete(sp.id);
+      saveLocalCache();
+      updateSyncBadgeVisual();
+    }
+
+    async function flushPendingChanges() {
+      if (!currentUser || !navigator.onLine) return;
+
+      for (const spId of Array.from(pendingSplitSyncIds)) {
+        const sp = splits.find(item => item.id === spId);
+        if (sp) {
+          try {
+            await persistSplit(sp);
+          } catch (_) {}
+        } else {
+          pendingSplitSyncIds.delete(spId);
+        }
+      }
+
+      for (const exId of Array.from(pendingSyncIds)) {
+        const ex = exercises.find(item => item.id === exId);
+        if (ex) {
+          try {
+            await persistExercise(ex);
+          } catch (_) {}
+        } else {
+          pendingSyncIds.delete(exId);
+        }
+      }
+
+      saveLocalCache();
     }
 
     async function syncFromCloud(showLoadingBadge = false) {
       if (!currentUser || isSyncing) return;
+
+      if (!navigator.onLine) {
+        updateSyncBadgeVisual();
+        return;
+      }
+
       isSyncing = true;
       if (showLoadingBadge) setSyncStatus('Syncing...', true);
 
       try {
+        await flushPendingChanges();
+
         const [splitsRes, exRes] = await Promise.all([
           firestoreFetch(`/users/${currentUser.uid}/splits?pageSize=100`),
           firestoreFetch(`/users/${currentUser.uid}/exercises?pageSize=300`)
@@ -1395,6 +1638,15 @@
           loadedSplits = [...DEFAULT_SPLITS];
         }
 
+        // Preserve any unsynced local split edits
+        for (const localSp of splits) {
+          if (pendingSplitSyncIds.has(localSp.id)) {
+            const idx = loadedSplits.findIndex(s => s.id === localSp.id);
+            if (idx >= 0) loadedSplits[idx] = { ...localSp };
+            else loadedSplits.push({ ...localSp });
+          }
+        }
+
         loadedSplits.sort((a, b) => (a.order || 0) - (b.order || 0));
 
         if (loadedSplits.length > 0 && !loadedSplits.some(s => s.id === activeSplitId)) {
@@ -1403,6 +1655,15 @@
         }
 
         const loadedExercises = (exRes.documents || []).map(fromFirestoreDoc).map(normalizeExercise);
+
+        // Preserve any unsynced local exercise edits (weights, reps, drops, order)
+        for (const localEx of exercises) {
+          if (pendingSyncIds.has(localEx.id)) {
+            const idx = loadedExercises.findIndex(e => e.id === localEx.id);
+            if (idx >= 0) loadedExercises[idx] = normalizeExercise(localEx);
+            else loadedExercises.push(normalizeExercise(localEx));
+          }
+        }
 
         const newHash = JSON.stringify({ splits: loadedSplits, exercises: loadedExercises });
         if (newHash !== lastDataHash) {
@@ -1413,16 +1674,28 @@
           renderExercises();
         }
 
-        setSyncStatus('Synced ☁️', false);
+        updateSyncBadgeVisual();
+        warmUpAllMediaOffline();
       } catch (err) {
         console.error('Sync error:', err);
-        setSyncStatus('Check Rules ⚠️', true);
+        setSyncStatus(!navigator.onLine ? 'Offline (Saved) 📴' : 'Check Rules ⚠️', true);
       } finally {
         isSyncing = false;
       }
     }
 
     syncBadge.addEventListener('click', () => syncFromCloud(true));
+
+    window.addEventListener('online', () => {
+      updateSyncBadgeVisual();
+      if (currentUser) {
+        syncFromCloud(true);
+      }
+    });
+
+    window.addEventListener('offline', () => {
+      updateSyncBadgeVisual();
+    });
 
     function enterApp() {
       let cached = null;
@@ -1435,15 +1708,20 @@
       if (cached && cached.splits && cached.splits.length > 0) {
         splits = cached.splits;
         exercises = (cached.exercises || []).map(normalizeExercise);
+        pendingSyncIds = new Set(cached.pendingSyncIds || []);
+        pendingSplitSyncIds = new Set(cached.pendingSplitSyncIds || []);
         lastDataHash = JSON.stringify({ splits, exercises });
       } else {
         splits = [...DEFAULT_SPLITS];
         exercises = [];
+        pendingSyncIds = new Set();
+        pendingSplitSyncIds = new Set();
       }
 
       loadingScreen.classList.add('hidden');
       authScreen.classList.add('hidden');
       appScreen.classList.remove('hidden');
+      updateSyncBadgeVisual();
       renderSplits();
       renderExercises();
 
@@ -1456,7 +1734,7 @@
           exerciseModal.classList.contains('open') ||
           splitsOrderModal.classList.contains('open') ||
           swapExerciseModal.classList.contains('open');
-        if (document.visibilityState === 'visible' && !isTyping && !isModalOpen) {
+        if (navigator.onLine && document.visibilityState === 'visible' && !isTyping && !isModalOpen) {
           syncFromCloud(false);
         }
       }, 12000);
@@ -1516,22 +1794,19 @@
           const id = 'split_' + Date.now();
           const formatted = formatSplitNameWithEmoji(name);
           const order = splits.length + 1;
-          splits.push({ id, name: formatted, order });
+          const newSplit = { id, name: formatted, order };
+          splits.push(newSplit);
           activeSplitId = id;
           localStorage.setItem('active_split_id', activeSplitId);
-          saveLocalCache();
+          markSplitPending(id);
           renderSplits();
           renderExercises();
 
-          setSyncStatus('Saving...', true);
+          if (navigator.onLine) setSyncStatus('Saving...', true);
           try {
-            await firestoreFetch(`/users/${currentUser.uid}/splits/${id}`, {
-              method: 'PATCH',
-              body: JSON.stringify({ fields: toFirestoreFields({ name: formatted, order }) })
-            });
-            setSyncStatus('Synced ☁️', false);
+            await persistSplit(newSplit);
           } catch (e) {
-            setSyncStatus('Sync Failed ⚠️', true);
+            updateSyncBadgeVisual();
           }
         }
       };
@@ -1573,26 +1848,24 @@
       if (!currentUser) return;
       const saveBtn = document.getElementById('saveSplitsOrderBtn');
       saveBtn.disabled = true;
-      setSyncStatus('Saving...', true);
 
       try {
         draftSplitsOrder.forEach((sp, idx) => {
           sp.order = idx + 1;
+          markSplitPending(sp.id);
         });
         splits = draftSplitsOrder.map(s => ({ ...s }));
         saveLocalCache();
         renderSplits();
         splitsOrderModal.classList.remove('open');
 
-        await Promise.all(splits.map(sp =>
-          firestoreFetch(`/users/${currentUser.uid}/splits/${sp.id}?updateMask.fieldPaths=order`, {
-            method: 'PATCH',
-            body: JSON.stringify({ fields: toFirestoreFields({ order: sp.order }) })
-          })
-        ));
-        setSyncStatus('Synced ☁️', false);
+        if (navigator.onLine) {
+          setSyncStatus('Saving...', true);
+          await Promise.all(splits.map(sp => persistSplit(sp, ['order'])));
+        }
+        updateSyncBadgeVisual();
       } catch (e) {
-        setSyncStatus('Sync Failed ⚠️', true);
+        updateSyncBadgeVisual();
       } finally {
         saveBtn.disabled = false;
       }
@@ -1616,13 +1889,17 @@
 
       saveLocalCache();
       renderExercises();
-      setSyncStatus('Saving...', true);
 
-      try {
-        await Promise.all(list.map(item => persistExercise(item, ['order'])));
-        setSyncStatus('Synced ☁️', false);
-      } catch (e) {
-        setSyncStatus('Sync Failed ⚠️', true);
+      if (navigator.onLine) {
+        setSyncStatus('Saving...', true);
+        try {
+          await Promise.all(list.map(item => persistExercise(item, ['order'])));
+          updateSyncBadgeVisual();
+        } catch (e) {
+          updateSyncBadgeVisual();
+        }
+      } else {
+        updateSyncBadgeVisual();
       }
     };
 
@@ -1667,16 +1944,20 @@
       swapExerciseModal.classList.remove('open');
       swappingSourceId = null;
 
-      setSyncStatus('Saving...', true);
-      try {
-        await Promise.all(list.map(item => persistExercise(item, ['order'])));
-        setSyncStatus('Synced ☁️', false);
-      } catch (e) {
-        setSyncStatus('Sync Failed ⚠️', true);
+      if (navigator.onLine) {
+        setSyncStatus('Saving...', true);
+        try {
+          await Promise.all(list.map(item => persistExercise(item, ['order'])));
+          updateSyncBadgeVisual();
+        } catch (e) {
+          updateSyncBadgeVisual();
+        }
+      } else {
+        updateSyncBadgeVisual();
       }
     };
 
-    // Main Weight & Reps Controls
+    // Main Weight & Reps Controls (Works 100% offline & queues sync)
     window.adjustValue = async function(id, field, delta) {
       if (!currentUser) return;
       const ex = exercises.find(item => item.id === id);
@@ -1687,15 +1968,17 @@
 
       ex[field] = next;
       ex.updatedAt = now;
-      saveLocalCache();
+      markExercisePending(id);
       renderExercises();
 
-      setSyncStatus('Saving...', true);
-      try {
-        await persistExercise(ex, [field, 'updatedAt']);
-        setSyncStatus('Synced ☁️', false);
-      } catch (e) {
-        setSyncStatus('Sync Failed ⚠️', true);
+      if (navigator.onLine) {
+        setSyncStatus('Saving...', true);
+        try {
+          await persistExercise(ex, [field, 'updatedAt']);
+          updateSyncBadgeVisual();
+        } catch (e) {
+          updateSyncBadgeVisual();
+        }
       }
     };
 
@@ -1710,16 +1993,20 @@
 
       ex[field] = safeVal;
       ex.updatedAt = now;
-      saveLocalCache();
-      setSyncStatus('Saving...', true);
+      markExercisePending(id);
 
       clearTimeout(typingTimers[`${id}_${field}`]);
       typingTimers[`${id}_${field}`] = setTimeout(async () => {
+        if (!navigator.onLine) {
+          updateSyncBadgeVisual();
+          return;
+        }
+        setSyncStatus('Saving...', true);
         try {
           await persistExercise(ex, [field, 'updatedAt']);
-          setSyncStatus('Synced ☁️', false);
+          updateSyncBadgeVisual();
         } catch (e) {
-          setSyncStatus('Sync Failed ⚠️', true);
+          updateSyncBadgeVisual();
         }
       }, 450);
     };
@@ -1736,15 +2023,17 @@
       ex.hasDrops = true;
       ex.dropSets.push({ weight: nextWeight, reps: nextReps });
       ex.updatedAt = new Date().toISOString();
-      saveLocalCache();
+      markExercisePending(exId);
       renderExercises();
 
-      setSyncStatus('Saving...', true);
-      try {
-        await persistExercise(ex, ['hasDrops', 'dropSets', 'updatedAt']);
-        setSyncStatus('Synced ☁️', false);
-      } catch (e) {
-        setSyncStatus('Sync Failed ⚠️', true);
+      if (navigator.onLine) {
+        setSyncStatus('Saving...', true);
+        try {
+          await persistExercise(ex, ['hasDrops', 'dropSets', 'updatedAt']);
+          updateSyncBadgeVisual();
+        } catch (e) {
+          updateSyncBadgeVisual();
+        }
       }
     };
 
@@ -1755,15 +2044,17 @@
       ex.dropSets.splice(dropIndex, 1);
       if (ex.dropSets.length === 0) ex.hasDrops = false;
       ex.updatedAt = new Date().toISOString();
-      saveLocalCache();
+      markExercisePending(exId);
       renderExercises();
 
-      setSyncStatus('Saving...', true);
-      try {
-        await persistExercise(ex, ['hasDrops', 'dropSets', 'updatedAt']);
-        setSyncStatus('Synced ☁️', false);
-      } catch (e) {
-        setSyncStatus('Sync Failed ⚠️', true);
+      if (navigator.onLine) {
+        setSyncStatus('Saving...', true);
+        try {
+          await persistExercise(ex, ['hasDrops', 'dropSets', 'updatedAt']);
+          updateSyncBadgeVisual();
+        } catch (e) {
+          updateSyncBadgeVisual();
+        }
       }
     };
 
@@ -1777,15 +2068,17 @@
       ex.dropSets[dropIndex][field] = next;
       ex.updatedAt = new Date().toISOString();
 
-      saveLocalCache();
+      markExercisePending(exId);
       renderExercises();
 
-      setSyncStatus('Saving...', true);
-      try {
-        await persistExercise(ex, ['dropSets', 'updatedAt']);
-        setSyncStatus('Synced ☁️', false);
-      } catch (e) {
-        setSyncStatus('Sync Failed ⚠️', true);
+      if (navigator.onLine) {
+        setSyncStatus('Saving...', true);
+        try {
+          await persistExercise(ex, ['dropSets', 'updatedAt']);
+          updateSyncBadgeVisual();
+        } catch (e) {
+          updateSyncBadgeVisual();
+        }
       }
     };
 
@@ -1798,17 +2091,21 @@
       const safeVal = isNaN(val) ? 0 : Math.max(0, val);
       ex.dropSets[dropIndex][field] = safeVal;
       ex.updatedAt = new Date().toISOString();
-      saveLocalCache();
-      setSyncStatus('Saving...', true);
+      markExercisePending(exId);
 
       const timerKey = `${exId}_drop_${dropIndex}_${field}`;
       clearTimeout(typingTimers[timerKey]);
       typingTimers[timerKey] = setTimeout(async () => {
+        if (!navigator.onLine) {
+          updateSyncBadgeVisual();
+          return;
+        }
+        setSyncStatus('Saving...', true);
         try {
           await persistExercise(ex, ['dropSets', 'updatedAt']);
-          setSyncStatus('Synced ☁️', false);
+          updateSyncBadgeVisual();
         } catch (e) {
-          setSyncStatus('Sync Failed ⚠️', true);
+          updateSyncBadgeVisual();
         }
       }, 450);
     };
@@ -1918,19 +2215,26 @@
       const splitId = ex ? ex.splitId : activeSplitId;
 
       exercises = exercises.filter(item => item.id !== id);
+      pendingSyncIds.delete(id);
+      objectUrlCache.delete(id);
+
       const remaining = getSplitExercisesSorted(splitId);
       reassignSplitExerciseOrders(splitId, remaining);
 
       saveLocalCache();
       renderExercises();
 
-      setSyncStatus('Deleting...', true);
-      try {
-        await firestoreFetch(`/users/${currentUser.uid}/exercises/${id}`, { method: 'DELETE' });
-        await Promise.all(remaining.map(item => persistExercise(item, ['order'])));
-        setSyncStatus('Synced ☁️', false);
-      } catch (e) {
-        setSyncStatus('Sync Failed ⚠️', true);
+      if (navigator.onLine) {
+        setSyncStatus('Deleting...', true);
+        try {
+          await firestoreFetch(`/users/${currentUser.uid}/exercises/${id}`, { method: 'DELETE' });
+          await Promise.all(remaining.map(item => persistExercise(item, ['order'])));
+          updateSyncBadgeVisual();
+        } catch (e) {
+          updateSyncBadgeVisual();
+        }
+      } else {
+        updateSyncBadgeVisual();
       }
     };
 
@@ -1939,12 +2243,12 @@
       if (!ex || !isSafeMediaSrc(ex.image)) return;
       const mType = getMediaType(ex.image, ex.mediaType);
       const safeName = escapeHTML(ex.name);
+      const playableSrc = await getOfflineReadyMediaSrc(ex.id, ex.image, mType);
 
       if (mType === 'video') {
-        const playableSrc = await getOfflineReadyVideoSrc(ex.image);
         lightboxBox.innerHTML = `<video class="lightbox-media" src="${escapeHTML(playableSrc)}" controls autoplay loop playsinline></video>`;
       } else {
-        lightboxBox.innerHTML = `<img class="lightbox-media" src="${escapeHTML(ex.image)}" alt="${safeName}" />`;
+        lightboxBox.innerHTML = `<img class="lightbox-media" src="${escapeHTML(playableSrc)}" alt="${safeName}" />`;
       }
       lightboxModal.classList.add('open');
     };
@@ -2037,20 +2341,37 @@
         const safeSrc = escapeHTML(ex.image);
         const safeName = escapeHTML(ex.name);
         const dropCount = (ex.dropSets || []).length;
+        const initialSrc = objectUrlCache.get(ex.id) || objectUrlCache.get(ex.image) || ex.image;
 
         let mediaHtml = `<div class="exercise-media-wrap">💪</div>`;
         if (mType === 'video') {
-          const initialSrc = objectUrlCache.get(ex.image) || ex.image;
           mediaHtml = `
             <div class="exercise-media-wrap" onclick="openLightboxById('${ex.id}')" title="Tap to play fullscreen">
-              <video class="exercise-media" data-video-url="${safeSrc}" src="${escapeHTML(initialSrc)}" muted loop playsinline autoplay></video>
+              <video
+                class="exercise-media"
+                data-ex-media-id="${ex.id}"
+                data-raw-src="${safeSrc}"
+                data-media-type="video"
+                src="${escapeHTML(initialSrc)}"
+                muted
+                loop
+                playsinline
+                autoplay
+              ></video>
               <span class="media-badge">▶ VID</span>
             </div>
           `;
         } else if (mType === 'image') {
           mediaHtml = `
             <div class="exercise-media-wrap" onclick="openLightboxById('${ex.id}')" title="Tap to preview">
-              <img class="exercise-media" src="${safeSrc}" alt="${safeName}" />
+              <img
+                class="exercise-media"
+                data-ex-media-id="${ex.id}"
+                data-raw-src="${safeSrc}"
+                data-media-type="image"
+                src="${escapeHTML(initialSrc)}"
+                alt="${safeName}"
+              />
             </div>
           `;
         }
@@ -2140,7 +2461,7 @@
         </div>
       `}).join('');
 
-      hydrateCachedVideosInGrid();
+      hydrateOfflineMediaInGrid();
 
       if (focusedId && focusedField) {
         const targetInput = exercisesGrid.querySelector(`input[data-ex-id="${focusedId}"][data-field="${focusedField}"]`);
@@ -2182,19 +2503,18 @@
       if (newName && newName.trim() && newName.trim() !== activeSplit.name) {
         const formatted = formatSplitNameWithEmoji(newName);
         activeSplit.name = formatted;
-        saveLocalCache();
+        markSplitPending(activeSplitId);
         renderSplits();
         renderExercises();
 
-        setSyncStatus('Saving...', true);
-        try {
-          await firestoreFetch(`/users/${currentUser.uid}/splits/${activeSplitId}?updateMask.fieldPaths=name`, {
-            method: 'PATCH',
-            body: JSON.stringify({ fields: toFirestoreFields({ name: formatted }) })
-          });
-          setSyncStatus('Synced ☁️', false);
-        } catch (e) {
-          setSyncStatus('Sync Failed ⚠️', true);
+        if (navigator.onLine) {
+          setSyncStatus('Saving...', true);
+          try {
+            await persistSplit(activeSplit, ['name']);
+            updateSyncBadgeVisual();
+          } catch (e) {
+            updateSyncBadgeVisual();
+          }
         }
       }
     };
@@ -2207,22 +2527,31 @@
       const deletedId = splitToDelete.id;
       const toDelete = exercises.filter(ex => ex.splitId === deletedId);
       exercises = exercises.filter(ex => ex.splitId !== deletedId);
+      toDelete.forEach(ex => {
+        pendingSyncIds.delete(ex.id);
+        objectUrlCache.delete(ex.id);
+      });
       splits = splits.filter(s => s.id !== deletedId);
+      pendingSplitSyncIds.delete(deletedId);
       activeSplitId = splits[0].id;
       localStorage.setItem('active_split_id', activeSplitId);
       saveLocalCache();
       renderSplits();
       renderExercises();
 
-      setSyncStatus('Deleting...', true);
-      try {
-        await Promise.all([
-          ...toDelete.map(ex => firestoreFetch(`/users/${currentUser.uid}/exercises/${ex.id}`, { method: 'DELETE' })),
-          firestoreFetch(`/users/${currentUser.uid}/splits/${deletedId}`, { method: 'DELETE' })
-        ]);
-        setSyncStatus('Synced ☁️', false);
-      } catch (e) {
-        setSyncStatus('Sync Failed ⚠️', true);
+      if (navigator.onLine) {
+        setSyncStatus('Deleting...', true);
+        try {
+          await Promise.all([
+            ...toDelete.map(ex => firestoreFetch(`/users/${currentUser.uid}/exercises/${ex.id}`, { method: 'DELETE' })),
+            firestoreFetch(`/users/${currentUser.uid}/splits/${deletedId}`, { method: 'DELETE' })
+          ]);
+          updateSyncBadgeVisual();
+        } catch (e) {
+          updateSyncBadgeVisual();
+        }
+      } else {
+        updateSyncBadgeVisual();
       }
     };
 
@@ -2233,7 +2562,6 @@
       const isEditing = Boolean(editingExerciseId);
       saveExBtn.disabled = true;
       saveExBtn.textContent = 'Processing...';
-      setSyncStatus('Saving...', true);
 
       try {
         const name = document.getElementById('exName').value.trim();
@@ -2259,39 +2587,45 @@
             const processed = await processUploadedMedia(fileInput.files[0]);
             image = processed.src;
             mediaType = processed.type;
+            objectUrlCache.delete(editingExerciseId);
+            await cacheMediaInApp(editingExerciseId, image, mediaType);
           } else if (removeMediaCheck.checked) {
             image = '';
             mediaType = 'none';
+            objectUrlCache.delete(editingExerciseId);
           } else if (urlInput) {
             image = urlInput;
             mediaType = getMediaType(urlInput);
+            objectUrlCache.delete(editingExerciseId);
+            await cacheMediaInApp(editingExerciseId, image, mediaType);
           }
 
           if (existingEx) {
             Object.assign(existingEx, { name, image, mediaType, weight, reps, hasDrops, dropSets, updatedAt: now });
-            saveLocalCache();
+            markExercisePending(existingEx.id);
             renderExercises();
-            await persistExercise(existingEx);
-          }
-
-          if (mediaType === 'video' && image.startsWith('http')) {
-            cacheVideoUrl(image);
+            if (navigator.onLine) {
+              setSyncStatus('Saving...', true);
+              await persistExercise(existingEx);
+            }
           }
         } else {
           let image = '';
           let mediaType = 'none';
+          const id = 'ex_' + Date.now();
 
           if (fileInput.files && fileInput.files[0]) {
             const processed = await processUploadedMedia(fileInput.files[0]);
             image = processed.src;
             mediaType = processed.type;
+            await cacheMediaInApp(id, image, mediaType);
           } else if (urlInput) {
             image = urlInput;
             mediaType = getMediaType(urlInput);
+            await cacheMediaInApp(id, image, mediaType);
           }
 
           const currentSplitList = getSplitExercisesSorted(activeSplitId);
-          const id = 'ex_' + Date.now();
           const newEx = normalizeExercise({
             id,
             splitId: activeSplitId,
@@ -2307,22 +2641,25 @@
             updatedAt: now
           });
           exercises.push(newEx);
-          saveLocalCache();
+          markExercisePending(id);
           renderExercises();
 
-          await persistExercise(newEx);
-
-          if (mediaType === 'video' && image.startsWith('http')) {
-            cacheVideoUrl(image);
+          if (navigator.onLine) {
+            setSyncStatus('Saving...', true);
+            await persistExercise(newEx);
           }
         }
 
         editingExerciseId = null;
         exerciseModal.classList.remove('open');
-        setSyncStatus('Synced ☁️', false);
+        updateSyncBadgeVisual();
       } catch (err) {
-        alert('Save error: ' + err.message);
-        setSyncStatus('Sync Failed ⚠️', true);
+        if (err && err.message === 'OFFLINE') {
+          updateSyncBadgeVisual();
+        } else {
+          alert('Save error: ' + err.message);
+          updateSyncBadgeVisual();
+        }
       } finally {
         saveExBtn.disabled = false;
         saveExBtn.textContent = isEditing ? 'Save Changes' : 'Save Exercise';
