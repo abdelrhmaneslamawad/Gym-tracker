@@ -830,7 +830,7 @@
     </header>
 
     <nav id="splitsBar" class="splits-bar"></nav>
-    <nav id="backSubsplitsBar" class="subsplits-bar hidden" aria-label="Back sections"></nav>
+    <nav id="subsplitsBar" class="subsplits-bar hidden" aria-label="Muscle sub-sections"></nav>
 
     <main class="container">
       <div class="section-header">
@@ -935,13 +935,27 @@
     });
     const auth = getAuth(app);
 
-    const BACK_SUBSPLITS = [
-      { id: 'upper_back', name: '1. Upper Back' },
-      { id: 'lats', name: '2. Lats' },
-      { id: 'lower_back', name: '3. Lower Back' }
-    ];
+    const SUBSPLITS_BY_SPLIT = {
+      back: [
+        { id: 'upper_back', name: 'Upper Back' },
+        { id: 'lats', name: 'Lats' },
+        { id: 'lower_back', name: 'Lower Back' },
+        { id: 'traps', name: 'Traps' }
+      ],
+      legs: [
+        { id: 'quadriceps', name: 'Quadriceps (الامامية)' },
+        { id: 'hamstrings', name: 'Hamstrings (الخلفية)' },
+        { id: 'calves', name: 'Calves (السمانة)' },
+        { id: 'glutes', name: 'Glutes' },
+        { id: 'abductors', name: 'Abductors' },
+        { id: 'adductors', name: 'Adductors' }
+      ]
+    };
 
-    const BACK_SUBSPLIT_IDS = new Set(BACK_SUBSPLITS.map(s => s.id));
+    const SUBSPLIT_ID_TO_PARENT = new Map();
+    Object.entries(SUBSPLITS_BY_SPLIT).forEach(([parentId, subs]) => {
+      subs.forEach(sub => SUBSPLIT_ID_TO_PARENT.set(sub.id, parentId));
+    });
 
     const DEFAULT_SPLITS = [
       { id: 'chest', name: '🏋️ Chest', order: 1, fixed: true },
@@ -1096,6 +1110,20 @@
         }
       ],
       lower_back: [],
+      traps: [
+        {
+          id: 'shoulders_barbell_shrug',
+          name: 'Barbell Shrug (ترابيس بار)',
+          image: 'exercises/videos/shoulder_videos/ترابيس بار.mp4',
+          mediaType: 'video'
+        }
+      ],
+      quadriceps: [],
+      hamstrings: [],
+      calves: [],
+      glutes: [],
+      abductors: [],
+      adductors: [],
       legs: [],
       shoulders: [
         {
@@ -1144,25 +1172,44 @@
     function ensureFixedSplits(list) {
       const byId = new Map();
       list.forEach(s => {
-        if (!s || !s.id || BACK_SUBSPLIT_IDS.has(s.id)) return;
+        if (!s || !s.id || SUBSPLIT_ID_TO_PARENT.has(s.id)) return;
         if (!byId.has(s.id)) {
           byId.set(s.id, { ...s, fixed: FIXED_SPLIT_IDS.has(s.id) || Boolean(s.fixed) });
         }
       });
 
       const result = Array.from(byId.values());
-      let maxOrder = result.reduce((m, s) => Math.max(m, Number(s.order) || 0), 0);
       const missing = [];
       DEFAULT_SPLITS.forEach(def => {
         if (!byId.has(def.id)) {
-          maxOrder += 1;
-          const added = { ...def, order: maxOrder };
+          const added = { ...def };
           result.push(added);
           missing.push(added);
+        } else {
+          const existing = byId.get(def.id);
+          existing.fixed = true;
+          existing.order = def.order;
         }
       });
-      result.sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0));
-      return { splits: result, missing };
+
+      const fixedList = result
+        .filter(s => FIXED_SPLIT_IDS.has(s.id))
+        .sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0));
+      const customList = result
+        .filter(s => !FIXED_SPLIT_IDS.has(s.id))
+        .sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0));
+
+      const legsIdx = fixedList.findIndex(s => s.id === 'legs');
+      const ordered = legsIdx >= 0
+        ? [
+            ...fixedList.slice(0, legsIdx),
+            ...customList,
+            fixedList[legsIdx]
+          ]
+        : [...fixedList, ...customList];
+
+      ordered.forEach((s, idx) => { s.order = idx + 1; });
+      return { splits: ordered, missing };
     }
 
     function parseDropSets(rawDrops) {
@@ -1215,8 +1262,17 @@
     let splits = [];
     let exercises = [];
     let activeSplitId = localStorage.getItem('active_split_id') || 'chest';
-    let activeBackSubsplitId = localStorage.getItem('active_back_subsplit_id') || 'upper_back';
-    if (!BACK_SUBSPLIT_IDS.has(activeBackSubsplitId)) activeBackSubsplitId = 'upper_back';
+
+    const activeSubsplitByParent = {
+      back: localStorage.getItem('active_back_subsplit_id') || 'upper_back',
+      legs: localStorage.getItem('active_legs_subsplit_id') || 'quadriceps'
+    };
+    if (!(SUBSPLITS_BY_SPLIT.back || []).some(s => s.id === activeSubsplitByParent.back)) {
+      activeSubsplitByParent.back = 'upper_back';
+    }
+    if (!(SUBSPLITS_BY_SPLIT.legs || []).some(s => s.id === activeSubsplitByParent.legs)) {
+      activeSubsplitByParent.legs = 'quadriceps';
+    }
 
     let editingExerciseId = null;
     let selectedPresetMedia = null;
@@ -1233,7 +1289,7 @@
     const syncBadge = document.getElementById('syncBadge');
 
     const splitsBar = document.getElementById('splitsBar');
-    const backSubsplitsBar = document.getElementById('backSubsplitsBar');
+    const subsplitsBar = document.getElementById('subsplitsBar');
     const currentSplitTitle = document.getElementById('currentSplitTitle');
     const renameSplitBtn = document.getElementById('renameSplitBtn');
     const deleteSplitBtn = document.getElementById('deleteSplitBtn');
@@ -1261,7 +1317,11 @@
     const lightboxBox = document.getElementById('lightboxBox');
 
     function getEffectiveTargetSplitId() {
-      return activeSplitId === 'back' ? activeBackSubsplitId : activeSplitId;
+      const subs = SUBSPLITS_BY_SPLIT[activeSplitId];
+      if (subs && subs.length > 0) {
+        return activeSubsplitByParent[activeSplitId] || subs[0].id;
+      }
+      return activeSplitId;
     }
 
     function setSyncStatus(text, isWarning = false) {
@@ -1601,7 +1661,7 @@
           exercises = loadedExercises;
           saveLocalCache();
           renderSplits();
-          renderBackSubsplits();
+          renderSubsplits();
           renderExercises();
         }
 
@@ -1637,7 +1697,7 @@
       authScreen.classList.add('hidden');
       appScreen.classList.remove('hidden');
       renderSplits();
-      renderBackSubsplits();
+      renderSubsplits();
       renderExercises();
 
       syncFromCloud(true).catch(err => console.error('Background sync error:', err));
@@ -1682,28 +1742,30 @@
 
     document.getElementById('logoutBtn').addEventListener('click', () => signOut(auth));
 
-    function renderBackSubsplits() {
-      if (activeSplitId !== 'back') {
-        backSubsplitsBar.classList.add('hidden');
-        backSubsplitsBar.innerHTML = '';
+    function renderSubsplits() {
+      const subs = SUBSPLITS_BY_SPLIT[activeSplitId];
+      if (!subs || subs.length === 0) {
+        subsplitsBar.classList.add('hidden');
+        subsplitsBar.innerHTML = '';
         return;
       }
 
-      backSubsplitsBar.classList.remove('hidden');
-      backSubsplitsBar.innerHTML = '';
+      const activeSubId = activeSubsplitByParent[activeSplitId] || subs[0].id;
+      subsplitsBar.classList.remove('hidden');
+      subsplitsBar.innerHTML = '';
 
-      BACK_SUBSPLITS.forEach(sub => {
+      subs.forEach(sub => {
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = `split-tab sub-tab ${sub.id === activeBackSubsplitId ? 'active' : ''}`;
+        btn.className = `split-tab sub-tab ${sub.id === activeSubId ? 'active' : ''}`;
         btn.textContent = sub.name;
         btn.onclick = () => {
-          activeBackSubsplitId = sub.id;
-          localStorage.setItem('active_back_subsplit_id', activeBackSubsplitId);
-          renderBackSubsplits();
+          activeSubsplitByParent[activeSplitId] = sub.id;
+          localStorage.setItem(`active_${activeSplitId}_subsplit_id`, sub.id);
+          renderSubsplits();
           renderExercises();
         };
-        backSubsplitsBar.appendChild(btn);
+        subsplitsBar.appendChild(btn);
       });
     }
 
@@ -1724,7 +1786,7 @@
             activeSplitId = split.id;
             localStorage.setItem('active_split_id', activeSplitId);
             renderSplits();
-            renderBackSubsplits();
+            renderSubsplits();
             renderExercises();
           },
           onReorder: (fromId, toId) => {
@@ -1755,7 +1817,7 @@
           localStorage.setItem('active_split_id', activeSplitId);
           saveLocalCache();
           renderSplits();
-          renderBackSubsplits();
+          renderSubsplits();
           renderExercises();
 
           setSyncStatus('Saving...', true);
@@ -2241,9 +2303,9 @@
       if (!activeSplit) return;
 
       const targetSplitId = getEffectiveTargetSplitId();
-      const activeSub = activeSplit.id === 'back'
-        ? BACK_SUBSPLITS.find(s => s.id === activeBackSubsplitId)
-        : null;
+      const subs = SUBSPLITS_BY_SPLIT[activeSplit.id];
+      const activeSubId = activeSubsplitByParent[activeSplit.id];
+      const activeSub = subs ? subs.find(s => s.id === activeSubId) : null;
 
       currentSplitTitle.textContent = activeSub
         ? `${activeSplit.name} — ${activeSub.name}`
@@ -2418,9 +2480,8 @@
 
       const activeSplit = splits.find(s => s.id === activeSplitId) || splits[0];
       const targetSplitId = getEffectiveTargetSplitId();
-      const activeSub = activeSplit && activeSplit.id === 'back'
-        ? BACK_SUBSPLITS.find(s => s.id === activeBackSubsplitId)
-        : null;
+      const subs = activeSplit ? SUBSPLITS_BY_SPLIT[activeSplit.id] : null;
+      const activeSub = subs ? subs.find(s => s.id === activeSubsplitByParent[activeSplit.id]) : null;
       const splitPresets = getPresetsForSplit(targetSplitId);
 
       if (splitPresets.length > 0) {
@@ -2495,7 +2556,7 @@
       localStorage.setItem('active_split_id', activeSplitId);
       saveLocalCache();
       renderSplits();
-      renderBackSubsplits();
+      renderSubsplits();
       renderExercises();
 
       setSyncStatus('Deleting...', true);
