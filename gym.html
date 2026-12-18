@@ -363,9 +363,10 @@
       position: relative;
       width: 78px;
       height: 78px;
-      border-radius: 10px;
+      border-radius: 50%;
       overflow: hidden;
-      background: var(--surface-light);
+      background: #f1f5f9;
+      border: 1px solid var(--border);
       flex-shrink: 0;
       display: flex;
       align-items: center;
@@ -379,6 +380,7 @@
       height: 100%;
       object-fit: cover;
       display: block;
+      pointer-events: none;
     }
 
     .exercise-info { flex: 1; min-width: 0; }
@@ -614,7 +616,7 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.8);
+      background: rgba(0, 0, 0, 0.82);
       display: none;
       align-items: center;
       justify-content: center;
@@ -627,7 +629,7 @@
     .modal {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 16px;
+      border-radius: 18px;
       width: 100%;
       max-width: 440px;
       padding: 22px;
@@ -635,7 +637,151 @@
       overflow-y: auto;
     }
 
-    .modal h3 { margin-bottom: 16px; font-size: 1.2rem; }
+    .modal.library-modal {
+      max-width: 580px;
+    }
+
+    .modal-top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .modal-top-bar h3 { margin: 0; font-size: 1.2rem; }
+
+    /* Library List (Screenshot 2026-12-18 174207 style) */
+    .library-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .library-item {
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .library-thumb {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      overflow: hidden;
+      background: #f8fafc;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      cursor: pointer;
+    }
+
+    .library-thumb video,
+    .library-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      pointer-events: none;
+    }
+
+    .library-meta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .library-name {
+      font-weight: 700;
+      font-size: 1rem;
+      line-height: 1.25;
+      word-break: break-word;
+    }
+
+    .library-muscle {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Create Custom Exercise Image Picker (Screenshot 232 / 233 style, dark theme, no extra fields) */
+    .image-picker-block {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .image-circle-trigger {
+      position: relative;
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      background: rgba(15, 23, 42, 0.8);
+      border: 1.5px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      overflow: hidden;
+      transition: border-color 0.2s, transform 0.15s;
+    }
+
+    .image-circle-trigger:hover {
+      border-color: var(--primary);
+      transform: scale(1.03);
+    }
+
+    .image-circle-trigger input[type="file"] {
+      display: none;
+    }
+
+    .image-circle-placeholder {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      font-size: 1.7rem;
+      line-height: 1;
+    }
+
+    .image-circle-trigger img,
+    .image-circle-trigger video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      pointer-events: none;
+    }
+
+    .image-picker-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-add-image-pill {
+      background: var(--surface-light);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 14px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-add-image-pill:hover {
+      border-color: var(--primary);
+    }
 
     .form-group { margin-bottom: 14px; }
 
@@ -644,13 +790,6 @@
       font-size: 0.9rem;
       margin-bottom: 6px;
       color: var(--text-muted);
-    }
-
-    .form-hint {
-      font-size: 0.76rem;
-      color: var(--text-muted);
-      margin-top: 5px;
-      line-height: 1.35;
     }
 
     .form-control {
@@ -666,41 +805,10 @@
 
     .form-control:focus { border-color: var(--primary); }
 
-    .preset-preview {
-      margin-top: 8px;
-      background: rgba(15, 23, 42, 0.65);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .preset-preview video,
-    .preset-preview img {
-      width: 64px;
-      height: 64px;
-      object-fit: cover;
-      border-radius: 8px;
-      background: #000;
-      flex-shrink: 0;
-    }
-
     .form-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
-    }
-
-    .checkbox-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.88rem;
-      color: #fca5a5;
-      margin-top: 8px;
-      cursor: pointer;
     }
 
     .drop-toggle-box {
@@ -754,19 +862,23 @@
 
     .modal-actions .btn { flex: 1; }
 
+    /* Clean Frameless Video Lightbox (no controls, no progress bar, no time, no mute/volume) */
     .lightbox-box {
       max-width: 94vw;
       max-height: 88vh;
       display: flex;
       align-items: center;
       justify-content: center;
+      cursor: pointer;
     }
 
     .lightbox-media {
       max-width: 92vw;
       max-height: 85vh;
-      border-radius: 12px;
-      background: #000;
+      border-radius: 16px;
+      background: #f8fafc;
+      display: block;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
     }
   </style>
 </head>
@@ -791,7 +903,6 @@
       <p class="subtitle">Sign in with Google to sync your workouts</p>
       <div id="authError" class="error-msg"></div>
 
-      <!-- Google Sign-In -->
       <button type="button" id="googleLoginBtn" class="btn-google">
         <svg width="18" height="18" viewBox="0 0 48 48">
           <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
@@ -838,7 +949,7 @@
         <div style="display: flex; gap: 6px; align-items: center;">
           <button id="renameSplitBtn" class="btn btn-ghost" title="Rename Split">✏️ Rename</button>
           <button id="deleteSplitBtn" class="btn btn-danger-ghost" title="Delete Split">🗑️ Delete</button>
-          <button id="openAddModalBtn" class="btn btn-primary">+ Add Exercise</button>
+          <button id="openLibraryBtn" class="btn btn-primary">📚 Library</button>
         </div>
       </div>
 
@@ -846,36 +957,46 @@
     </main>
   </div>
 
-  <!-- Add / Edit Exercise Modal -->
+  <!-- Exercise Library Modal -->
+  <div id="libraryModal" class="modal-backdrop">
+    <div class="modal library-modal">
+      <div class="modal-top-bar">
+        <h3 id="libraryTitle">📚 Library</h3>
+        <div style="display: flex; gap: 8px; align-items: center;">
+          <button type="button" id="createFromLibraryBtn" class="btn btn-primary btn-sm">+ Create</button>
+          <button type="button" id="closeLibraryBtn" class="btn btn-secondary btn-sm">✕</button>
+        </div>
+      </div>
+      <div id="libraryList" class="library-list"></div>
+    </div>
+  </div>
+
+  <!-- Create / Edit Exercise Modal -->
   <div id="exerciseModal" class="modal-backdrop">
     <div class="modal">
-      <h3 id="modalTitle">Add Exercise</h3>
+      <div class="modal-top-bar">
+        <h3 id="modalTitle">Create Custom Exercise</h3>
+        <button type="button" id="closeModalTopBtn" class="btn btn-ghost btn-sm" title="Close">✕</button>
+      </div>
+
       <form id="exerciseForm" autocomplete="off">
-        <!-- Optional preset dropdown (picker) -->
-        <div id="presetGroup" class="form-group hidden">
-          <label id="presetSelectLabel">Quick Pick (Optional Preset Exercise)</label>
-          <select id="presetSelect" class="form-control"></select>
-          <div id="presetPreview" class="preset-preview hidden"></div>
+        <!-- Circular Image Picker matching Screenshot 232 / 233 without extra dropdowns -->
+        <div class="image-picker-block">
+          <label class="image-circle-trigger" for="exMediaFile" title="Choose Image">
+            <input type="file" id="exMediaFile" accept="image/*" />
+            <div id="imageCirclePlaceholder" class="image-circle-placeholder">🖼️</div>
+            <img id="mediaPreviewImg" class="hidden" alt="Preview" />
+            <video id="mediaPreviewVideo" class="hidden" muted loop playsinline autoplay disablePictureInPicture controlsList="nodownload noplaybackrate"></video>
+          </label>
+          <div class="image-picker-actions">
+            <label for="exMediaFile" class="btn-add-image-pill">Add Image</label>
+            <button type="button" id="clearMediaBtn" class="btn btn-danger-ghost btn-sm hidden">Remove</button>
+          </div>
         </div>
 
         <div class="form-group">
           <label>Exercise Name</label>
-          <input type="text" id="exName" class="form-control" placeholder="e.g., Dumbbell Incline Bench Press" autocomplete="one-time-code" required />
-        </div>
-
-        <div class="form-group">
-          <label id="exFileLabel">Image from device (Optional)</label>
-          <input type="file" id="exMediaFile" class="form-control" accept="image/*" />
-          <p class="form-hint">Images only from device to keep storage light.</p>
-        </div>
-
-        <div class="form-group">
-          <label>Or Image / Video URL or Path (Optional)</label>
-          <input type="text" id="exMediaUrl" class="form-control" placeholder="https://... or exercises/videos/..." autocomplete="one-time-code" />
-          <label id="removeMediaWrap" class="checkbox-row hidden">
-            <input type="checkbox" id="removeMediaCheck" />
-            <span>Remove current image / video</span>
-          </label>
+          <input type="text" id="exName" class="form-control" placeholder="Enter exercise name..." autocomplete="one-time-code" required />
         </div>
 
         <div class="form-row">
@@ -903,15 +1024,15 @@
 
         <div class="modal-actions">
           <button type="button" id="closeModalBtn" class="btn btn-secondary">Cancel</button>
-          <button type="submit" id="saveExBtn" class="btn btn-primary">Save Exercise</button>
+          <button type="submit" id="saveExBtn" class="btn btn-primary">Create Exercise</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- Media Preview Lightbox -->
+  <!-- Frameless Media Preview Lightbox -->
   <div id="lightboxModal" class="modal-backdrop">
-    <div id="lightboxBox" class="lightbox-box" onclick="event.stopPropagation()"></div>
+    <div id="lightboxBox" class="lightbox-box"></div>
   </div>
 
   <script type="module">
@@ -969,154 +1090,38 @@
 
     const FIXED_SPLIT_IDS = new Set(DEFAULT_SPLITS.map(s => s.id));
 
-    // Fixed exercises library per muscle split matching exercises/videos/... in repository
     const PRESET_EXERCISES_BY_SPLIT = {
       chest: [
-        {
-          id: 'chest_barbell_incline_bench_press',
-          name: 'Incline Bench Press (Barbell)',
-          image: 'exercises/videos/chest_videos/Incline Bench Press (Barbell).mp4',
-          mediaType: 'video'
-        },
-        {
-          id: 'chest_dumbbell_incline_bench_press',
-          name: 'Incline Bench Press (Dumbbell)',
-          image: 'exercises/videos/chest_videos/Incline Bench Press (Dumbbell).mp4',
-          mediaType: 'video'
-        },
-        {
-          id: 'chest_smith_machine_incline_bench_press',
-          name: 'Incline Bench Press (Smith Machine)',
-          image: 'exercises/videos/chest_videos/Incline Bench Press (Smith Machine).mp4',
-          mediaType: 'video'
-        },
-        {
-          id: 'chest_machine_decline_bench_press',
-          name: 'Decline Bench Press (Machine)',
-          image: 'exercises/videos/chest_videos/Decline Bench Press (Machine).mp4',
-          mediaType: 'video'
-        },
-        {
-          id: 'chest_barbell_flat_bench_press',
-          name: 'Bench Press (Barbell)',
-          image: 'exercises/videos/chest_videos/Bench Press (Barbell).mp4',
-          mediaType: 'video'
-        },
-        {
-          id: 'chest_dumbbell_flat_bench_press',
-          name: 'Bench Press (Dumbbell)',
-          image: 'exercises/videos/chest_videos/Bench Press (Dumbbell).mp4',
-          mediaType: 'video'
-        },
-        {
-          id: 'chest_smith_machine_flat_bench_press',
-          name: 'Bench Press (Smith Machine)',
-          image: 'exercises/videos/chest_videos/Bench Press (Smith Machine).mp4',
-          mediaType: 'video'
-        },
-        {
-          id: 'chest_machine_flat_press',
-          name: 'Chest Press (Machine)',
-          image: 'exercises/videos/chest_videos/Chest Press (Machine).mp4',
-          mediaType: 'video'
-        },
-        {
-          id: 'chest_fly_machine',
-          name: 'Chest Fly (Machine)',
-          image: 'exercises/videos/chest_videos/Chest Fly (Machine).mp4',
-          mediaType: 'video'
-        },
-        {
-          id: 'chest_fly_dumbbell',
-          name: 'Chest Fly (Dumbbell)',
-          image: 'exercises/videos/chest_videos/Chest Fly (Dumbbell).mp4',
-          mediaType: 'video'
-        },
-        {
-          id: 'incline_chest_fly_dumbbell',
-          name: 'Incline Chest Fly (Dumbbell)',
-          image: 'exercises/videos/chest_videos/Incline Chest Fly (Dumbbell).mp4',
-          mediaType: 'video'
-        },
-        {
-          id: 'low_cable_chest_fly',
-          name: 'Low Cable Chest Fly',
-          image: 'exercises/videos/chest_videos/Low Cable Chest Fly.mp4',
-          mediaType: 'video'
-        },
-        {
-          id: 'chest_dip',
-          name: 'Chest Dip',
-          image: 'exercises/videos/chest_videos/Chest Dip.mp4',
-          mediaType: 'video'
-        },
-        {
-          id: 'chest_dip_assisted',
-          name: 'Chest Dip (Assisted)',
-          image: 'exercises/videos/chest_videos/Chest Dip (Assisted).mp4',
-          mediaType: 'video'
-        },
-        {
-          id: 'dumbbell_squeeze_press',
-          name: 'Dumbbell Squeeze Press',
-          image: 'exercises/videos/chest_videos/Dumbbell Squeeze Press.mp4',
-          mediaType: 'video'
-        }
+        { id: 'chest_barbell_incline_bench_press', name: 'Incline Bench Press (Barbell)', muscle: 'Chest', image: 'exercises/videos/chest_videos/Incline Bench Press (Barbell).mp4', mediaType: 'video' },
+        { id: 'chest_dumbbell_incline_bench_press', name: 'Incline Bench Press (Dumbbell)', muscle: 'Chest', image: 'exercises/videos/chest_videos/Incline Bench Press (Dumbbell).mp4', mediaType: 'video' },
+        { id: 'chest_smith_machine_incline_bench_press', name: 'Incline Bench Press (Smith Machine)', muscle: 'Chest', image: 'exercises/videos/chest_videos/Incline Bench Press (Smith Machine).mp4', mediaType: 'video' },
+        { id: 'chest_machine_decline_bench_press', name: 'Decline Bench Press (Machine)', muscle: 'Chest', image: 'exercises/videos/chest_videos/Decline Bench Press (Machine).mp4', mediaType: 'video' },
+        { id: 'chest_barbell_flat_bench_press', name: 'Bench Press (Barbell)', muscle: 'Chest', image: 'exercises/videos/chest_videos/Bench Press (Barbell).mp4', mediaType: 'video' },
+        { id: 'chest_dumbbell_flat_bench_press', name: 'Bench Press (Dumbbell)', muscle: 'Chest', image: 'exercises/videos/chest_videos/Bench Press (Dumbbell).mp4', mediaType: 'video' },
+        { id: 'chest_smith_machine_flat_bench_press', name: 'Bench Press (Smith Machine)', muscle: 'Chest', image: 'exercises/videos/chest_videos/Bench Press (Smith Machine).mp4', mediaType: 'video' },
+        { id: 'chest_machine_flat_press', name: 'Chest Press (Machine)', muscle: 'Chest', image: 'exercises/videos/chest_videos/Chest Press (Machine).mp4', mediaType: 'video' },
+        { id: 'chest_fly_machine', name: 'Chest Fly (Machine)', muscle: 'Chest', image: 'exercises/videos/chest_videos/Chest Fly (Machine).mp4', mediaType: 'video' },
+        { id: 'chest_fly_dumbbell', name: 'Chest Fly (Dumbbell)', muscle: 'Chest', image: 'exercises/videos/chest_videos/Chest Fly (Dumbbell).mp4', mediaType: 'video' },
+        { id: 'incline_chest_fly_dumbbell', name: 'Incline Chest Fly (Dumbbell)', muscle: 'Chest', image: 'exercises/videos/chest_videos/Incline Chest Fly (Dumbbell).mp4', mediaType: 'video' },
+        { id: 'low_cable_chest_fly', name: 'Low Cable Chest Fly', muscle: 'Chest', image: 'exercises/videos/chest_videos/Low Cable Chest Fly.mp4', mediaType: 'video' },
+        { id: 'chest_dip', name: 'Chest Dip', muscle: 'Chest', image: 'exercises/videos/chest_videos/Chest Dip.mp4', mediaType: 'video' },
+        { id: 'chest_dip_assisted', name: 'Chest Dip (Assisted)', muscle: 'Chest', image: 'exercises/videos/chest_videos/Chest Dip (Assisted).mp4', mediaType: 'video' },
+        { id: 'dumbbell_squeeze_press', name: 'Dumbbell Squeeze Press', muscle: 'Chest', image: 'exercises/videos/chest_videos/Dumbbell Squeeze Press.mp4', mediaType: 'video' }
       ],
       upper_back: [
-        {
-          id: 't_bar_row',
-          name: 'T Bar Row',
-          image: 'exercises/videos/back_videos/Chest Supported T Bar Row.mp4',
-          mediaType: 'video'
-        },
-        {
-          id: 'seated_cable_row_v_grip',
-          name: 'Seated Cable Row (V Grip)',
-          image: 'exercises/videos/back_videos/Seated Cable Row - V Grip (Cable).mp4',
-          mediaType: 'video'
-        },
-        {
-          id: 'seated_cable_row_bar_grip',
-          name: 'Seated Cable Row (Bar Grip)',
-          image: 'exercises/videos/back_videos/Seated Cable Row - Bar Grip.mp4',
-          mediaType: 'video'
-        },
-        {
-          id: 'pendlay_row_barbell',
-          name: 'Pendlay Row (Barbell)',
-          image: 'exercises/videos/back_videos/Pendlay Row (Barbell).mp4',
-          mediaType: 'video'
-        },
-        {
-          id: 'iso_lateral_low_row',
-          name: 'Iso-Lateral Low Row',
-          image: 'exercises/videos/back_videos/Iso-Lateral Low Row.mp4',
-          mediaType: 'video'
-        },
-        {
-          id: 'iso_lateral_low_row_machine',
-          name: 'Iso-Lateral Row (Machine)',
-          image: 'exercises/videos/back_videos/Iso-Lateral Row (Machine).mp4',
-          mediaType: 'video'
-        }
+        { id: 't_bar_row', name: 'T Bar Row', muscle: 'Upper Back', image: 'exercises/videos/back_videos/Chest Supported T Bar Row.mp4', mediaType: 'video' },
+        { id: 'seated_cable_row_v_grip', name: 'Seated Cable Row (V Grip)', muscle: 'Upper Back', image: 'exercises/videos/back_videos/Seated Cable Row - V Grip (Cable).mp4', mediaType: 'video' },
+        { id: 'seated_cable_row_bar_grip', name: 'Seated Cable Row (Bar Grip)', muscle: 'Upper Back', image: 'exercises/videos/back_videos/Seated Cable Row - Bar Grip.mp4', mediaType: 'video' },
+        { id: 'pendlay_row_barbell', name: 'Pendlay Row (Barbell)', muscle: 'Upper Back', image: 'exercises/videos/back_videos/Pendlay Row (Barbell).mp4', mediaType: 'video' },
+        { id: 'iso_lateral_low_row', name: 'Iso-Lateral Low Row', muscle: 'Upper Back', image: 'exercises/videos/back_videos/Iso-Lateral Low Row.mp4', mediaType: 'video' },
+        { id: 'iso_lateral_low_row_machine', name: 'Iso-Lateral Row (Machine)', muscle: 'Upper Back', image: 'exercises/videos/back_videos/Iso-Lateral Row (Machine).mp4', mediaType: 'video' }
       ],
       lats: [
-        {
-          id: 'back_lat_pulldown',
-          name: 'Lat Pulldown',
-          image: 'exercises/videos/back_videos/Lat pulldown.mp4',
-          mediaType: 'video'
-        }
+        { id: 'back_lat_pulldown', name: 'Lat Pulldown', muscle: 'Lats', image: 'exercises/videos/back_videos/Lat pulldown.mp4', mediaType: 'video' }
       ],
       lower_back: [],
       traps: [
-        {
-          id: 'shoulders_barbell_shrug',
-          name: 'Barbell Shrug (ترابيس بار)',
-          image: 'exercises/videos/shoulder_videos/ترابيس بار.mp4',
-          mediaType: 'video'
-        }
+        { id: 'shoulders_barbell_shrug', name: 'Barbell Shrug (ترابيس بار)', muscle: 'Traps', image: 'exercises/videos/shoulder_videos/ترابيس بار.mp4', mediaType: 'video' }
       ],
       quadriceps: [],
       hamstrings: [],
@@ -1126,26 +1131,11 @@
       adductors: [],
       legs: [],
       shoulders: [
-        {
-          id: 'shoulders_barbell_shrug',
-          name: 'Barbell Shrug (ترابيس بار)',
-          image: 'exercises/videos/shoulder_videos/ترابيس بار.mp4',
-          mediaType: 'video'
-        }
+        { id: 'shoulders_barbell_shrug', name: 'Barbell Shrug (ترابيس بار)', muscle: 'Shoulders', image: 'exercises/videos/shoulder_videos/ترابيس بار.mp4', mediaType: 'video' }
       ],
       biceps: [
-        {
-          id: 'biceps_bar_bicep_curl',
-          name: 'Bar Bicep Curl',
-          image: 'exercises/videos/biceps_videos/Bar Bicep Curl.mp4',
-          mediaType: 'video'
-        },
-        {
-          id: 'biceps_bencher_bar_bicep_curl',
-          name: 'Bencher Bar Bicep Curl',
-          image: 'exercises/videos/biceps_videos/Bencher Bar Bicep Curl.mp4',
-          mediaType: 'video'
-        }
+        { id: 'biceps_bar_bicep_curl', name: 'Bar Bicep Curl', muscle: 'Biceps', image: 'exercises/videos/biceps_videos/Bar Bicep Curl.mp4', mediaType: 'video' },
+        { id: 'biceps_bencher_bar_bicep_curl', name: 'Bencher Bar Bicep Curl', muscle: 'Biceps', image: 'exercises/videos/biceps_videos/Bencher Bar Bicep Curl.mp4', mediaType: 'video' }
       ],
       triceps: [],
       forearms: []
@@ -1201,11 +1191,7 @@
 
       const legsIdx = fixedList.findIndex(s => s.id === 'legs');
       const ordered = legsIdx >= 0
-        ? [
-            ...fixedList.slice(0, legsIdx),
-            ...customList,
-            fixedList[legsIdx]
-          ]
+        ? [...fixedList.slice(0, legsIdx), ...customList, fixedList[legsIdx]]
         : [...fixedList, ...customList];
 
       ordered.forEach((s, idx) => { s.order = idx + 1; });
@@ -1267,15 +1253,9 @@
       back: localStorage.getItem('active_back_subsplit_id') || 'upper_back',
       legs: localStorage.getItem('active_legs_subsplit_id') || 'quadriceps'
     };
-    if (!(SUBSPLITS_BY_SPLIT.back || []).some(s => s.id === activeSubsplitByParent.back)) {
-      activeSubsplitByParent.back = 'upper_back';
-    }
-    if (!(SUBSPLITS_BY_SPLIT.legs || []).some(s => s.id === activeSubsplitByParent.legs)) {
-      activeSubsplitByParent.legs = 'quadriceps';
-    }
 
     let editingExerciseId = null;
-    let selectedPresetMedia = null;
+    let draftMedia = { src: '', type: 'none' };
     let draftModalDrops = [];
     let pollInterval = null;
     let isSyncing = false;
@@ -1295,18 +1275,19 @@
     const deleteSplitBtn = document.getElementById('deleteSplitBtn');
     const exercisesGrid = document.getElementById('exercisesGrid');
 
+    const libraryModal = document.getElementById('libraryModal');
+    const libraryTitle = document.getElementById('libraryTitle');
+    const libraryList = document.getElementById('libraryList');
+
     const exerciseModal = document.getElementById('exerciseModal');
     const modalTitle = document.getElementById('modalTitle');
     const exerciseForm = document.getElementById('exerciseForm');
-    const presetGroup = document.getElementById('presetGroup');
-    const presetSelectLabel = document.getElementById('presetSelectLabel');
-    const presetSelect = document.getElementById('presetSelect');
-    const presetPreview = document.getElementById('presetPreview');
     const exNameInput = document.getElementById('exName');
-    const exMediaUrlInput = document.getElementById('exMediaUrl');
-    const exFileLabel = document.getElementById('exFileLabel');
-    const removeMediaWrap = document.getElementById('removeMediaWrap');
-    const removeMediaCheck = document.getElementById('removeMediaCheck');
+    const exMediaFile = document.getElementById('exMediaFile');
+    const imageCirclePlaceholder = document.getElementById('imageCirclePlaceholder');
+    const mediaPreviewImg = document.getElementById('mediaPreviewImg');
+    const mediaPreviewVideo = document.getElementById('mediaPreviewVideo');
+    const clearMediaBtn = document.getElementById('clearMediaBtn');
     const exHasDrops = document.getElementById('exHasDrops');
     const modalDropsContainer = document.getElementById('modalDropsContainer');
     const modalDropsList = document.getElementById('modalDropsList');
@@ -1337,7 +1318,7 @@
       try {
         localStorage.setItem(`gym_cache_${currentUser.uid}`, payload);
       } catch (e) {
-        console.warn('Local cache full (large media):', e);
+        console.warn('Local cache full:', e);
       }
     }
 
@@ -1348,17 +1329,7 @@
         'auth/unauthorized-domain': 'Add abdelrhmaneslamawad.github.io to Authorized Domains.',
         'auth/operation-not-allowed': 'Enable Google sign-in in Authentication -> Sign-in method.'
       };
-
-      let cleanMsg = map[code];
-      if (!cleanMsg) {
-        const raw = err && err.message ? err.message : 'Google sign-in failed.';
-        cleanMsg = raw
-          .replace(/^Firebase:\s*/i, '')
-          .replace(/\s*\(auth\/[^)]+\)\.?/i, '')
-          .trim() || 'Google sign-in failed.';
-      }
-
-      authError.textContent = cleanMsg;
+      authError.textContent = map[code] || (err && err.message ? err.message : 'Google sign-in failed.');
       authError.style.display = 'block';
     }
 
@@ -1430,10 +1401,45 @@
       });
     }
 
-    async function processUploadedMedia(file) {
-      if (!file) return { src: '', type: 'none' };
-      return await compressImage(file);
+    function renderModalMediaPreview() {
+      if (!draftMedia.src || !isSafeMediaSrc(draftMedia.src)) {
+        mediaPreviewImg.classList.add('hidden');
+        mediaPreviewVideo.classList.add('hidden');
+        clearMediaBtn.classList.add('hidden');
+        imageCirclePlaceholder.classList.remove('hidden');
+        return;
+      }
+
+      const type = getMediaType(draftMedia.src, draftMedia.type);
+      const safeSrc = getEncodedMediaSrc(draftMedia.src);
+      imageCirclePlaceholder.classList.add('hidden');
+      clearMediaBtn.classList.remove('hidden');
+
+      if (type === 'video') {
+        mediaPreviewImg.classList.add('hidden');
+        mediaPreviewVideo.src = safeSrc;
+        mediaPreviewVideo.classList.remove('hidden');
+      } else {
+        mediaPreviewVideo.classList.add('hidden');
+        mediaPreviewImg.src = safeSrc;
+        mediaPreviewImg.classList.remove('hidden');
+      }
     }
+
+    exMediaFile.addEventListener('change', async () => {
+      const file = exMediaFile.files && exMediaFile.files[0];
+      if (!file) return;
+      draftMedia = await compressImage(file);
+      renderModalMediaPreview();
+    });
+
+    clearMediaBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      exMediaFile.value = '';
+      draftMedia = { src: '', type: 'none' };
+      renderModalMediaPreview();
+    });
 
     function toFirestoreFields(obj) {
       const fields = {};
@@ -1472,8 +1478,7 @@
       const text = await res.text();
       const data = text ? JSON.parse(text) : {};
       if (!res.ok) {
-        const msg = data.error && data.error.message ? data.error.message : 'FIRESTORE_ERROR';
-        throw new Error(msg);
+        throw new Error((data.error && data.error.message) || 'FIRESTORE_ERROR');
       }
       return data;
     }
@@ -1654,7 +1659,6 @@
         }
 
         const loadedExercises = sortExercisesList((exRes.documents || []).map(fromFirestoreDoc));
-
         const newHash = JSON.stringify({ splits: loadedSplits, exercises: loadedExercises });
         if (newHash !== lastDataHash) {
           splits = loadedSplits;
@@ -1705,7 +1709,7 @@
       if (pollInterval) clearInterval(pollInterval);
       pollInterval = setInterval(() => {
         const isTyping = document.activeElement && document.activeElement.classList.contains('stat-input');
-        const isModalOpen = exerciseModal.classList.contains('open');
+        const isModalOpen = exerciseModal.classList.contains('open') || libraryModal.classList.contains('open');
         if (document.visibilityState === 'visible' && !isTyping && !isModalOpen && !isDraggingAny) {
           syncFromCloud(false);
         }
@@ -1725,7 +1729,6 @@
       }
     });
 
-    // Google Sign-In
     document.getElementById('googleLoginBtn').addEventListener('click', async () => {
       authError.style.display = 'none';
       const btn = document.getElementById('googleLoginBtn');
@@ -1835,91 +1838,138 @@
       splitsBar.appendChild(addBtn);
     }
 
-    function getPresetsForSplit(splitId) {
-      return PRESET_EXERCISES_BY_SPLIT[splitId] || [];
-    }
-
-    function updatePresetPreview() {
+    // Library Modal
+    document.getElementById('openLibraryBtn').onclick = () => {
+      const activeSplit = splits.find(s => s.id === activeSplitId) || splits[0];
       const targetSplitId = getEffectiveTargetSplitId();
-      const selectedId = presetSelect.value;
-      if (!selectedId) {
-        selectedPresetMedia = null;
-        presetPreview.classList.add('hidden');
-        presetPreview.innerHTML = '';
-        return;
-      }
+      const subs = activeSplit ? SUBSPLITS_BY_SPLIT[activeSplit.id] : null;
+      const activeSub = subs ? subs.find(s => s.id === activeSubsplitByParent[activeSplit.id]) : null;
+      const presets = PRESET_EXERCISES_BY_SPLIT[targetSplitId] || [];
 
-      const splitPresets = getPresetsForSplit(targetSplitId);
-      const selected = splitPresets.find(item => item.id === selectedId);
-      if (!selected) {
-        selectedPresetMedia = null;
-        presetPreview.classList.add('hidden');
-        presetPreview.innerHTML = '';
-        return;
-      }
+      libraryTitle.textContent = activeSub
+        ? `📚 ${activeSplit.name} — ${activeSub.name}`
+        : `📚 ${activeSplit ? activeSplit.name : 'Library'}`;
 
-      exNameInput.value = selected.name;
-      exMediaUrlInput.value = '';
-      selectedPresetMedia = {
-        src: selected.image || '',
-        type: selected.mediaType || getMediaType(selected.image)
-      };
-
-      if (!isSafeMediaSrc(selected.image)) {
-        presetPreview.classList.add('hidden');
-        presetPreview.innerHTML = '';
-        return;
-      }
-
-      const mType = getMediaType(selected.image, selected.mediaType);
-      const safeSrc = escapeHTML(getEncodedMediaSrc(selected.image));
-      const safeName = escapeHTML(selected.name);
-
-      presetPreview.classList.remove('hidden');
-      if (mType === 'video') {
-        presetPreview.innerHTML = `
-          <video src="${safeSrc}" muted loop playsinline autoplay onerror="this.style.display='none';this.nextElementSibling.querySelector('.form-hint').textContent='Check video path in repo or paste a direct .mp4 URL below.';"></video>
-          <div>
-            <div style="font-weight:700;font-size:0.9rem;">${safeName}</div>
-            <div class="form-hint" style="margin-top:2px;">Preset video attached. Adjust weight & reps then save.</div>
+      if (presets.length === 0) {
+        libraryList.innerHTML = `
+          <div class="empty-state">
+            <p style="margin-bottom: 10px;">No preset exercises in this section yet.</p>
+            <button type="button" class="btn btn-primary btn-sm" onclick="openCreateExerciseModal()">+ Create</button>
           </div>
         `;
       } else {
-        presetPreview.innerHTML = `
-          <img src="${safeSrc}" alt="${safeName}" />
-          <div>
-            <div style="font-weight:700;font-size:0.9rem;">${safeName}</div>
-            <div class="form-hint" style="margin-top:2px;">Preset media attached.</div>
-          </div>
-        `;
-      }
-    }
+        libraryList.innerHTML = presets.map(p => {
+          const safeSrc = escapeHTML(getEncodedMediaSrc(p.image));
+          const safeName = escapeHTML(p.name);
+          const safeMuscle = escapeHTML(p.muscle || (activeSub ? activeSub.name : (activeSplit ? activeSplit.name.replace(/^[^\s]+\s*/, '') : '')));
+          const isVid = getMediaType(p.image, p.mediaType) === 'video';
+          const thumbHtml = isVid
+            ? `<video src="${safeSrc}" muted loop playsinline autoplay disablePictureInPicture controlsList="nodownload noplaybackrate"></video>`
+            : `<img src="${safeSrc}" alt="${safeName}" />`;
 
-    presetSelect.addEventListener('change', () => {
-      if (!presetSelect.value) {
-        selectedPresetMedia = null;
-        exNameInput.value = '';
-        exMediaUrlInput.value = '';
-        presetPreview.classList.add('hidden');
-        presetPreview.innerHTML = '';
-        return;
+          return `
+            <div class="library-item">
+              <div class="library-thumb" onclick="openLightboxRaw('${safeSrc}', '${isVid ? 'video' : 'image'}', '${safeName}')">
+                ${thumbHtml}
+              </div>
+              <div class="library-meta">
+                <div class="library-name">${safeName}</div>
+                <div class="library-muscle">${safeMuscle}</div>
+              </div>
+              <button type="button" class="btn btn-primary btn-sm" onclick="addPresetToSplit('${escapeHTML(p.id)}')">+ Add</button>
+            </div>
+          `;
+        }).join('');
       }
-      updatePresetPreview();
-    });
 
-    exMediaUrlInput.addEventListener('input', () => {
-      if (exMediaUrlInput.value.trim()) {
-        selectedPresetMedia = null;
+      libraryModal.classList.add('open');
+    };
+
+    document.getElementById('closeLibraryBtn').onclick = () => libraryModal.classList.remove('open');
+    libraryModal.onclick = (e) => { if (e.target === libraryModal) libraryModal.classList.remove('open'); };
+
+    window.addPresetToSplit = async function(presetId) {
+      if (!currentUser) return;
+      const targetSplitId = getEffectiveTargetSplitId();
+      const presets = PRESET_EXERCISES_BY_SPLIT[targetSplitId] || [];
+      const preset = presets.find(item => item.id === presetId);
+      if (!preset) return;
+
+      const now = new Date().toISOString();
+      const inSplit = exercises.filter(ex => ex.splitId === targetSplitId);
+      const minOrder = inSplit.reduce((m, ex) => typeof ex.order === 'number' ? Math.min(m, ex.order) : m, 1);
+      const order = minOrder - 1;
+      const id = 'ex_' + Date.now();
+
+      const newEx = {
+        id,
+        splitId: targetSplitId,
+        name: preset.name,
+        image: preset.image || '',
+        mediaType: preset.mediaType || getMediaType(preset.image),
+        weight: 10,
+        reps: 10,
+        hasDrops: false,
+        dropSets: [],
+        order,
+        createdAt: now,
+        updatedAt: now
+      };
+
+      exercises.unshift(newEx);
+      saveLocalCache();
+      renderExercises();
+      libraryModal.classList.remove('open');
+
+      setSyncStatus('Saving...', true);
+      try {
+        await firestoreFetch(`/users/${currentUser.uid}/exercises/${id}`, {
+          method: 'PATCH',
+          body: JSON.stringify({
+            fields: toFirestoreFields({
+              splitId: targetSplitId,
+              name: newEx.name,
+              image: newEx.image,
+              mediaType: newEx.mediaType,
+              weight: newEx.weight,
+              reps: newEx.reps,
+              hasDrops: false,
+              dropSets: '[]',
+              order,
+              createdAt: now,
+              updatedAt: now
+            })
+          })
+        });
+        setSyncStatus('Synced ☁️', false);
+      } catch (e) {
+        setSyncStatus('Sync Failed ⚠️', true);
       }
-    });
+    };
+
+    window.openCreateExerciseModal = function() {
+      libraryModal.classList.remove('open');
+      editingExerciseId = null;
+      modalTitle.textContent = 'Create Custom Exercise';
+      saveExBtn.textContent = 'Create Exercise';
+      exerciseForm.reset();
+      draftMedia = { src: '', type: 'none' };
+      renderModalMediaPreview();
+      draftModalDrops = [];
+      exHasDrops.checked = false;
+      modalDropsContainer.classList.add('hidden');
+      modalDropsList.innerHTML = '';
+      exerciseModal.classList.add('open');
+    };
+
+    document.getElementById('createFromLibraryBtn').onclick = () => window.openCreateExerciseModal();
 
     // Main Weight & Reps Controls
     window.adjustValue = async function(id, field, delta) {
       if (!currentUser) return;
       const ex = exercises.find(item => item.id === id);
       if (!ex) return;
-      const current = Number(ex[field]) || 0;
-      const next = Math.max(0, Math.round((current + delta) * 100) / 100);
+      const next = Math.max(0, Math.round(((Number(ex[field]) || 0) + delta) * 100) / 100);
       const now = new Date().toISOString();
 
       ex[field] = next;
@@ -1972,21 +2022,14 @@
       if (!currentUser) return;
       const ex = exercises.find(item => item.id === exId);
       if (!ex) return;
-
       const normalized = normalizeExercise(ex);
-      const nextDrops = normalized.dropSets.length > 0
-        ? normalized.dropSets
-        : [{
-            weight: Math.max(0, Math.round(((Number(normalized.weight) || 10) - 2.5) * 100) / 100),
-            reps: Number(normalized.reps) || 10
-          }];
-
       ex.hasDrops = true;
-      ex.dropSets = nextDrops;
+      ex.dropSets = normalized.dropSets.length > 0
+        ? normalized.dropSets
+        : [{ weight: Math.max(0, Math.round(((Number(normalized.weight) || 10) - 2.5) * 100) / 100), reps: Number(normalized.reps) || 10 }];
       ex.updatedAt = new Date().toISOString();
       saveLocalCache();
       renderExercises();
-
       setSyncStatus('Saving...', true);
       try {
         await persistExerciseDrops(ex);
@@ -2000,18 +2043,16 @@
       if (!currentUser) return;
       const ex = exercises.find(item => item.id === exId);
       if (!ex) return;
-
       const normalized = normalizeExercise(ex);
       const prev = normalized.dropSets[normalized.dropSets.length - 1];
-      const nextWeight = prev ? prev.weight : Math.max(0, (Number(normalized.weight) || 0) - 2.5);
-      const nextReps = prev ? prev.reps : (Number(normalized.reps) || 10);
-
       ex.hasDrops = true;
-      ex.dropSets = [...normalized.dropSets, { weight: nextWeight, reps: nextReps }];
+      ex.dropSets = [...normalized.dropSets, {
+        weight: prev ? prev.weight : Math.max(0, (Number(normalized.weight) || 0) - 2.5),
+        reps: prev ? prev.reps : (Number(normalized.reps) || 10)
+      }];
       ex.updatedAt = new Date().toISOString();
       saveLocalCache();
       renderExercises();
-
       setSyncStatus('Saving...', true);
       try {
         await persistExerciseDrops(ex);
@@ -2025,7 +2066,6 @@
       if (!currentUser) return;
       const ex = exercises.find(item => item.id === exId);
       if (!ex) return;
-
       const normalized = normalizeExercise(ex);
       const nextDrops = normalized.dropSets.filter((_, idx) => idx !== dropIndex);
       ex.dropSets = nextDrops;
@@ -2033,7 +2073,6 @@
       ex.updatedAt = new Date().toISOString();
       saveLocalCache();
       renderExercises();
-
       setSyncStatus('Saving...', true);
       try {
         await persistExerciseDrops(ex);
@@ -2047,20 +2086,14 @@
       if (!currentUser) return;
       const ex = exercises.find(item => item.id === exId);
       if (!ex) return;
-
       const normalized = normalizeExercise(ex);
       if (!normalized.dropSets[dropIndex]) return;
-
-      const current = Number(normalized.dropSets[dropIndex][field]) || 0;
-      const next = Math.max(0, Math.round((current + delta) * 100) / 100);
-      normalized.dropSets[dropIndex][field] = next;
-
+      normalized.dropSets[dropIndex][field] = Math.max(0, Math.round(((Number(normalized.dropSets[dropIndex][field]) || 0) + delta) * 100) / 100);
       ex.hasDrops = true;
       ex.dropSets = normalized.dropSets;
       ex.updatedAt = new Date().toISOString();
       saveLocalCache();
       renderExercises();
-
       setSyncStatus('Saving...', true);
       try {
         await persistExerciseDrops(ex);
@@ -2074,20 +2107,15 @@
       if (!currentUser) return;
       const ex = exercises.find(item => item.id === exId);
       if (!ex) return;
-
       const normalized = normalizeExercise(ex);
       if (!normalized.dropSets[dropIndex]) return;
-
       const val = parseFloat(rawValue);
-      const safeVal = isNaN(val) ? 0 : Math.max(0, val);
-      normalized.dropSets[dropIndex][field] = safeVal;
-
+      normalized.dropSets[dropIndex][field] = isNaN(val) ? 0 : Math.max(0, val);
       ex.hasDrops = true;
       ex.dropSets = normalized.dropSets;
       ex.updatedAt = new Date().toISOString();
       saveLocalCache();
       setSyncStatus('Saving...', true);
-
       const timerKey = `${exId}_drop_${dropIndex}_${field}`;
       clearTimeout(typingTimers[timerKey]);
       typingTimers[timerKey] = setTimeout(async () => {
@@ -2100,28 +2128,12 @@
       }, 450);
     };
 
-    // Modal Drop Set Draft Renderer
     function renderModalDrops() {
       modalDropsList.innerHTML = draftModalDrops.map((d, idx) => `
         <div class="modal-drop-row">
           <span style="font-size: 0.78rem; font-weight: 800; color: #fcd34d;">D${idx + 1}</span>
-          <input
-            type="number"
-            step="any"
-            min="0"
-            class="form-control"
-            placeholder="kg"
-            value="${d.weight}"
-            oninput="updateModalDropDraft(${idx}, 'weight', this.value)"
-          />
-          <input
-            type="number"
-            min="0"
-            class="form-control"
-            placeholder="reps"
-            value="${d.reps}"
-            oninput="updateModalDropDraft(${idx}, 'reps', this.value)"
-          />
+          <input type="number" step="any" min="0" class="form-control" placeholder="kg" value="${d.weight}" oninput="updateModalDropDraft(${idx}, 'weight', this.value)" />
+          <input type="number" min="0" class="form-control" placeholder="reps" value="${d.reps}" oninput="updateModalDropDraft(${idx}, 'reps', this.value)" />
           <button type="button" class="btn btn-danger-ghost btn-sm" onclick="removeModalDropDraft(${idx})" title="Remove drop">✕</button>
         </div>
       `).join('');
@@ -2154,9 +2166,7 @@
 
     addModalDropBtn.onclick = () => {
       const last = draftModalDrops[draftModalDrops.length - 1];
-      const w = last ? last.weight : 10;
-      const r = last ? last.reps : 10;
-      draftModalDrops.push({ weight: w, reps: r });
+      draftModalDrops.push({ weight: last ? last.weight : 10, reps: last ? last.reps : 10 });
       renderModalDrops();
     };
 
@@ -2166,16 +2176,16 @@
       const ex = normalizeExercise(rawEx);
 
       editingExerciseId = id;
-      selectedPresetMedia = null;
       modalTitle.textContent = 'Edit Exercise';
       saveExBtn.textContent = 'Save Changes';
-      presetGroup.classList.add('hidden');
-      exFileLabel.textContent = 'Replace Image from device (Optional)';
 
       exerciseForm.reset();
       exNameInput.value = ex.name;
       document.getElementById('exWeight').value = ex.weight;
       document.getElementById('exReps').value = ex.reps;
+
+      draftMedia = { src: ex.image || '', type: getMediaType(ex.image, ex.mediaType) };
+      renderModalMediaPreview();
 
       draftModalDrops = ex.dropSets.map(d => ({ weight: d.weight, reps: d.reps }));
       const showDrops = ex.hasDrops || draftModalDrops.length > 0;
@@ -2186,17 +2196,6 @@
       } else {
         modalDropsContainer.classList.add('hidden');
         modalDropsList.innerHTML = '';
-      }
-
-      if (ex.image && !ex.image.startsWith('data:')) {
-        exMediaUrlInput.value = ex.image;
-      }
-
-      if (ex.image) {
-        removeMediaWrap.classList.remove('hidden');
-        removeMediaCheck.checked = false;
-      } else {
-        removeMediaWrap.classList.add('hidden');
       }
 
       exerciseModal.classList.add('open');
@@ -2217,19 +2216,38 @@
       }
     };
 
+    window.openLightboxRaw = function(src, type, name) {
+      if (!isSafeMediaSrc(src)) return;
+      if (type === 'video') {
+        lightboxBox.innerHTML = `
+          <video
+            class="lightbox-media"
+            src="${src}"
+            muted
+            loop
+            playsinline
+            autoplay
+            disablePictureInPicture
+            controlsList="nodownload noplaybackrate"
+            onclick="event.stopPropagation(); this.paused ? this.play() : this.pause();"
+          ></video>
+        `;
+      } else {
+        lightboxBox.innerHTML = `<img class="lightbox-media" src="${src}" alt="${escapeHTML(name)}" onclick="event.stopPropagation()" />`;
+      }
+      lightboxModal.classList.add('open');
+    };
+
     window.openLightboxById = function(id) {
       const ex = exercises.find(item => item.id === id);
       if (!ex || !isSafeMediaSrc(ex.image)) return;
       const mType = getMediaType(ex.image, ex.mediaType);
-      const safeSrc = escapeHTML(getEncodedMediaSrc(ex.image));
-      const safeName = escapeHTML(ex.name);
+      window.openLightboxRaw(getEncodedMediaSrc(ex.image), mType, ex.name);
+    };
 
-      if (mType === 'video') {
-        lightboxBox.innerHTML = `<video class="lightbox-media" src="${safeSrc}" controls autoplay loop playsinline></video>`;
-      } else {
-        lightboxBox.innerHTML = `<img class="lightbox-media" src="${safeSrc}" alt="${safeName}" />`;
-      }
-      lightboxModal.classList.add('open');
+    lightboxModal.onclick = () => {
+      lightboxModal.classList.remove('open');
+      lightboxBox.innerHTML = '';
     };
 
     function renderDropSectionHtml(ex) {
@@ -2251,27 +2269,12 @@
           <div class="drop-fields-row">
             <div class="drop-mini-group">
               <span class="drop-mini-label">Wt:</span>
-              <input
-                type="number"
-                step="any"
-                min="0"
-                autocomplete="one-time-code"
-                class="stat-input sm-input"
-                value="${drop.weight}"
-                oninput="setDirectDropValue('${ex.id}', ${idx}, 'weight', this.value)"
-              />
+              <input type="number" step="any" min="0" autocomplete="one-time-code" class="stat-input sm-input" value="${drop.weight}" oninput="setDirectDropValue('${ex.id}', ${idx}, 'weight', this.value)" />
               <span class="stat-unit">kg</span>
             </div>
             <div class="drop-mini-group">
               <span class="drop-mini-label">Reps:</span>
-              <input
-                type="number"
-                min="0"
-                autocomplete="one-time-code"
-                class="stat-input sm-input"
-                value="${drop.reps}"
-                oninput="setDirectDropValue('${ex.id}', ${idx}, 'reps', this.value)"
-              />
+              <input type="number" min="0" autocomplete="one-time-code" class="stat-input sm-input" value="${drop.reps}" oninput="setDirectDropValue('${ex.id}', ${idx}, 'reps', this.value)" />
               <span class="stat-unit">reps</span>
             </div>
           </div>
@@ -2326,7 +2329,7 @@
         exercisesGrid.innerHTML = `
           <div class="empty-state" style="grid-column: 1 / -1;">
             <p style="font-size: 1.1rem; margin-bottom: 8px;">No exercises added in <strong>${escapeHTML(displayLabel)}</strong> yet</p>
-            <p style="font-size: 0.9rem;">Click <strong>"+ Add Exercise"</strong> above to get started.</p>
+            <p style="font-size: 0.9rem;">Click <strong>"📚 Library"</strong> above to pick or create one.</p>
           </div>
         `;
         return;
@@ -2343,13 +2346,13 @@
         let mediaHtml = `<div class="exercise-media-wrap">💪</div>`;
         if (mType === 'video') {
           mediaHtml = `
-            <div class="exercise-media-wrap" onclick="openLightboxById('${ex.id}')" title="Tap to play fullscreen">
-              <video class="exercise-media" src="${safeSrc}" muted loop playsinline autoplay></video>
+            <div class="exercise-media-wrap" onclick="openLightboxById('${ex.id}')">
+              <video class="exercise-media" src="${safeSrc}" muted loop playsinline autoplay disablePictureInPicture controlsList="nodownload noplaybackrate"></video>
             </div>
           `;
         } else if (mType === 'image') {
           mediaHtml = `
-            <div class="exercise-media-wrap" onclick="openLightboxById('${ex.id}')" title="Tap to preview">
+            <div class="exercise-media-wrap" onclick="openLightboxById('${ex.id}')">
               <img class="exercise-media" src="${safeSrc}" alt="${safeName}" />
             </div>
           `;
@@ -2377,17 +2380,7 @@
               <div class="stat-header">
                 <span class="stat-label">Weight</span>
                 <div class="stat-input-wrap">
-                  <input
-                    type="number"
-                    step="any"
-                    min="0"
-                    autocomplete="one-time-code"
-                    class="stat-input"
-                    data-ex-id="${ex.id}"
-                    data-field="weight"
-                    value="${ex.weight}"
-                    oninput="setDirectValue('${ex.id}', 'weight', this.value)"
-                  />
+                  <input type="number" step="any" min="0" autocomplete="one-time-code" class="stat-input" data-ex-id="${ex.id}" data-field="weight" value="${ex.weight}" oninput="setDirectValue('${ex.id}', 'weight', this.value)" />
                   <span class="stat-unit">kg</span>
                 </div>
               </div>
@@ -2406,16 +2399,7 @@
               <div class="stat-header">
                 <span class="stat-label">Reps</span>
                 <div class="stat-input-wrap">
-                  <input
-                    type="number"
-                    min="0"
-                    autocomplete="one-time-code"
-                    class="stat-input"
-                    data-ex-id="${ex.id}"
-                    data-field="reps"
-                    value="${ex.reps}"
-                    oninput="setDirectValue('${ex.id}', 'reps', this.value)"
-                  />
+                  <input type="number" min="0" autocomplete="one-time-code" class="stat-input" data-ex-id="${ex.id}" data-field="reps" value="${ex.reps}" oninput="setDirectValue('${ex.id}', 'reps', this.value)" />
                   <span class="stat-unit">reps</span>
                 </div>
               </div>
@@ -2465,55 +2449,10 @@
       }
     }
 
-    document.getElementById('openAddModalBtn').onclick = () => {
-      editingExerciseId = null;
-      selectedPresetMedia = null;
-      modalTitle.textContent = 'Add New Exercise';
-      saveExBtn.textContent = 'Save Exercise';
-      removeMediaWrap.classList.add('hidden');
-      exerciseForm.reset();
-      draftModalDrops = [];
-      exHasDrops.checked = false;
-      modalDropsContainer.classList.add('hidden');
-      modalDropsList.innerHTML = '';
-      exFileLabel.textContent = 'Image from device (Optional)';
-
-      const activeSplit = splits.find(s => s.id === activeSplitId) || splits[0];
-      const targetSplitId = getEffectiveTargetSplitId();
-      const subs = activeSplit ? SUBSPLITS_BY_SPLIT[activeSplit.id] : null;
-      const activeSub = subs ? subs.find(s => s.id === activeSubsplitByParent[activeSplit.id]) : null;
-      const splitPresets = getPresetsForSplit(targetSplitId);
-
-      if (splitPresets.length > 0) {
-        presetGroup.classList.remove('hidden');
-        const labelText = activeSub
-          ? `${activeSplit.name} — ${activeSub.name}`
-          : (activeSplit ? activeSplit.name : 'Muscle');
-        presetSelectLabel.textContent = `Quick Pick — ${labelText} (Optional)`;
-        presetSelect.innerHTML =
-          `<option value="">— Custom Exercise (Add your own) —</option>` +
-          splitPresets.map(p =>
-            `<option value="${escapeHTML(p.id)}">${escapeHTML(p.name)}</option>`
-          ).join('');
-        presetSelect.value = '';
-        presetPreview.classList.add('hidden');
-        presetPreview.innerHTML = '';
-      } else {
-        presetGroup.classList.add('hidden');
-        presetPreview.classList.add('hidden');
-        presetPreview.innerHTML = '';
-      }
-
-      exerciseModal.classList.add('open');
-    };
-
-    document.getElementById('closeModalBtn').onclick = () => exerciseModal.classList.remove('open');
-    exerciseModal.onclick = (e) => { if (e.target === exerciseModal) exerciseModal.classList.remove('open'); };
-
-    lightboxModal.onclick = () => {
-      lightboxModal.classList.remove('open');
-      lightboxBox.innerHTML = '';
-    };
+    const closeExerciseModal = () => exerciseModal.classList.remove('open');
+    document.getElementById('closeModalBtn').onclick = closeExerciseModal;
+    document.getElementById('closeModalTopBtn').onclick = closeExerciseModal;
+    exerciseModal.onclick = (e) => { if (e.target === exerciseModal) closeExerciseModal(); };
 
     renameSplitBtn.onclick = async () => {
       if (!currentUser) return;
@@ -2544,8 +2483,7 @@
     deleteSplitBtn.onclick = async () => {
       if (!currentUser || splits.length <= 1) return;
       const splitToDelete = splits.find(s => s.id === activeSplitId);
-      if (!splitToDelete) return;
-      if (FIXED_SPLIT_IDS.has(splitToDelete.id) || splitToDelete.fixed) return;
+      if (!splitToDelete || FIXED_SPLIT_IDS.has(splitToDelete.id) || splitToDelete.fixed) return;
       if (!confirm(`Delete the "${splitToDelete.name}" split and all its exercises?`)) return;
 
       const deletedId = splitToDelete.id;
@@ -2593,36 +2531,17 @@
             }))
           : [];
         const serializedDrops = JSON.stringify(dropSets);
-        const fileInput = document.getElementById('exMediaFile');
-        const urlInput = exMediaUrlInput.value.trim();
         const now = new Date().toISOString();
 
-        if (!name) {
-          throw new Error('Exercise name is required.');
-        }
+        if (!name) throw new Error('Exercise name is required.');
 
         if (isEditing) {
           const existingEx = exercises.find(item => item.id === editingExerciseId);
-          let image = existingEx ? existingEx.image : '';
-          let mediaType = existingEx ? getMediaType(existingEx.image, existingEx.mediaType) : 'none';
-
-          if (fileInput.files && fileInput.files[0]) {
-            const processed = await processUploadedMedia(fileInput.files[0]);
-            image = processed.src;
-            mediaType = processed.type;
-          } else if (removeMediaCheck.checked) {
-            image = '';
-            mediaType = 'none';
-          } else if (urlInput) {
-            image = urlInput;
-            mediaType = getMediaType(urlInput);
-          }
-
           if (existingEx) {
             Object.assign(existingEx, {
               name,
-              image,
-              mediaType,
+              image: draftMedia.src || '',
+              mediaType: draftMedia.src ? getMediaType(draftMedia.src, draftMedia.type) : 'none',
               weight,
               reps,
               hasDrops,
@@ -2636,8 +2555,8 @@
           const payload = {
             splitId: existingEx ? existingEx.splitId : targetSplitId,
             name,
-            image,
-            mediaType,
+            image: draftMedia.src || '',
+            mediaType: draftMedia.src ? getMediaType(draftMedia.src, draftMedia.type) : 'none',
             weight,
             reps,
             hasDrops,
@@ -2652,32 +2571,17 @@
             body: JSON.stringify({ fields: toFirestoreFields(payload) })
           });
         } else {
-          let image = '';
-          let mediaType = 'none';
-
-          if (fileInput.files && fileInput.files[0]) {
-            const processed = await processUploadedMedia(fileInput.files[0]);
-            image = processed.src;
-            mediaType = processed.type;
-          } else if (urlInput) {
-            image = urlInput;
-            mediaType = getMediaType(urlInput);
-          } else if (selectedPresetMedia && selectedPresetMedia.src) {
-            image = selectedPresetMedia.src;
-            mediaType = selectedPresetMedia.type || getMediaType(selectedPresetMedia.src);
-          }
-
           const inSplit = exercises.filter(ex => ex.splitId === targetSplitId);
           const minOrder = inSplit.reduce((m, ex) => typeof ex.order === 'number' ? Math.min(m, ex.order) : m, 1);
           const order = minOrder - 1;
-
           const id = 'ex_' + Date.now();
+
           const newEx = {
             id,
             splitId: targetSplitId,
             name,
-            image,
-            mediaType,
+            image: draftMedia.src || '',
+            mediaType: draftMedia.src ? getMediaType(draftMedia.src, draftMedia.type) : 'none',
             weight,
             reps,
             hasDrops,
@@ -2696,8 +2600,8 @@
               fields: toFirestoreFields({
                 splitId: targetSplitId,
                 name,
-                image,
-                mediaType,
+                image: newEx.image,
+                mediaType: newEx.mediaType,
                 weight,
                 reps,
                 hasDrops,
@@ -2711,7 +2615,7 @@
         }
 
         editingExerciseId = null;
-        selectedPresetMedia = null;
+        draftMedia = { src: '', type: 'none' };
         draftModalDrops = [];
         exerciseModal.classList.remove('open');
         setSyncStatus('Synced ☁️', false);
@@ -2720,7 +2624,7 @@
         setSyncStatus('Sync Failed ⚠️', true);
       } finally {
         saveExBtn.disabled = false;
-        saveExBtn.textContent = isEditing ? 'Save Changes' : 'Save Exercise';
+        saveExBtn.textContent = isEditing ? 'Save Changes' : 'Create Exercise';
       }
     });
   </script>
