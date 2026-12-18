@@ -297,26 +297,29 @@
     .btn-lib-add {
       width: 40px;
       height: 40px;
+      padding: 0;
       border-radius: 50%;
-      border: 1px solid rgba(96, 165, 250, 0.45);
-      background: linear-gradient(145deg, #3b82f6, #2563eb);
+      border: none;
+      background: var(--primary);
       color: #fff;
-      font-size: 1.35rem;
-      font-weight: 700;
-      line-height: 1;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
       flex-shrink: 0;
-      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.35);
-      transition: transform 0.14s ease, box-shadow 0.14s ease, filter 0.14s ease;
+      box-shadow: none;
+      transition: background 0.15s ease, transform 0.14s ease;
+    }
+
+    .btn-lib-add svg {
+      width: 20px;
+      height: 20px;
+      display: block;
     }
 
     .btn-lib-add:hover {
-      transform: scale(1.07);
-      filter: brightness(1.08);
-      box-shadow: 0 8px 20px rgba(59, 130, 246, 0.48);
+      background: var(--primary-hover);
+      transform: scale(1.05);
     }
 
     .btn-lib-add:active {
@@ -974,7 +977,7 @@
 
     <main class="container">
       <div class="section-header">
-        <h2 id="currentSplitTitle">🏋️ Chest</h2>
+        <h2 id="currentSplitTitle">Chest</h2>
         <div style="display: flex; gap: 6px; align-items: center;">
           <button id="renameSplitBtn" class="btn btn-ghost" title="Rename Split">✏️ Rename</button>
           <button id="deleteSplitBtn" class="btn btn-danger-ghost" title="Delete Split">🗑️ Delete</button>
@@ -990,7 +993,7 @@
   <div id="libraryModal" class="modal-backdrop">
     <div class="modal library-modal">
       <div class="modal-top-bar">
-        <h3 id="libraryTitle">📚 Library</h3>
+        <h3 id="libraryTitle">Library</h3>
         <div style="display: flex; gap: 8px; align-items: center;">
           <button type="button" id="createFromLibraryBtn" class="btn btn-primary btn-sm">+ Create</button>
           <button type="button" id="closeLibraryBtn" class="btn btn-secondary btn-sm">✕</button>
@@ -1090,6 +1093,11 @@
         { id: 'lower_back', name: 'Lower Back' },
         { id: 'traps', name: 'Traps' }
       ],
+      shoulders: [
+        { id: 'anterior_delt', name: 'Anterior Delt (أمامي)' },
+        { id: 'side_delt', name: 'Side Delt (جانبي)' },
+        { id: 'posterior_delt', name: 'Posterior Delt (خلفي)' }
+      ],
       legs: [
         { id: 'quadriceps', name: 'Quadriceps (الامامية)' },
         { id: 'hamstrings', name: 'Hamstrings (الخلفية)' },
@@ -1117,14 +1125,28 @@
 
     const FIXED_SPLIT_IDS = new Set(DEFAULT_SPLITS.map(s => s.id));
 
-    const BODYWEIGHT_REPS_ONLY_IDS = new Set(['chest_dip', 'triceps_dip']);
+    const BODYWEIGHT_REPS_ONLY_IDS = new Set([
+      'chest_dip',
+      'triceps_dip',
+      'back_extension_hyperextension'
+    ]);
 
     function isBodyweightRepsOnlyExercise(exOrId, name = '') {
       const id = typeof exOrId === 'string' ? exOrId : (exOrId && exOrId.id) || '';
       const exName = typeof exOrId === 'string' ? name : (exOrId && exOrId.name) || name;
       if (BODYWEIGHT_REPS_ONLY_IDS.has(id)) return true;
       const normalized = String(exName || '').trim().toLowerCase();
-      return normalized === 'chest dip' || normalized === 'triceps dip';
+      return (
+        normalized === 'chest dip' ||
+        normalized === 'triceps dip' ||
+        normalized === 'back extension (hyperextension)' ||
+        normalized === 'back extension hyperextension'
+      );
+    }
+
+    function stripLeadingEmoji(name) {
+      if (!name) return '';
+      return String(name).replace(/^[\p{Extended_Pictographic}\uFE0F\u200D\s]+/u, '').trim();
     }
 
     const PRESET_EXERCISES_BY_SPLIT = {
@@ -1146,19 +1168,50 @@
         { id: 'dumbbell_squeeze_press', name: 'Dumbbell Squeeze Press', muscle: 'Chest', image: 'exercises/videos/chest_videos/Dumbbell Squeeze Press.mp4', mediaType: 'video' }
       ],
       upper_back: [
-        { id: 't_bar_row', name: 'T Bar Row', muscle: 'Upper Back', image: 'exercises/videos/upper_back_videos/Chest Supported T Bar Row.mp4', mediaType: 'video' },
-        { id: 'seated_cable_row_v_grip', name: 'Seated Cable Row (V Grip)', muscle: 'Upper Back', image: 'exercises/videos/upper_back_videos/Seated Cable Row - V Grip (Cable).mp4', mediaType: 'video' },
-        { id: 'seated_cable_row_bar_grip', name: 'Seated Cable Row (Bar Grip)', muscle: 'Upper Back', image: 'exercises/videos/upper_back_videos/Seated Cable Row - Bar Grip.mp4', mediaType: 'video' },
-        { id: 'pendlay_row_barbell', name: 'Pendlay Row (Barbell)', muscle: 'Upper Back', image: 'exercises/videos/upper_back_videos/Pendlay Row (Barbell).mp4', mediaType: 'video' },
-        { id: 'iso_lateral_low_row', name: 'Iso-Lateral Low Row', muscle: 'Upper Back', image: 'exercises/videos/upper_back_videos/Iso-Lateral Low Row.mp4', mediaType: 'video' },
-        { id: 'iso_lateral_low_row_machine', name: 'Iso-Lateral Row (Machine)', muscle: 'Upper Back', image: 'exercises/videos/upper_back_videos/Iso-Lateral Row (Machine).mp4', mediaType: 'video' }
+        { id: 't_bar_row', name: 'T Bar Row', muscle: 'Upper Back', image: 'exercises/videos/upper_back_videos/1 Chest Supported T Bar Row.mp4', mediaType: 'video' },
+        { id: 'seated_cable_row_v_grip', name: 'Seated Cable Row (V Grip)', muscle: 'Upper Back', image: 'exercises/videos/upper_back_videos/2 Seated Cable Row - V Grip (Cable).mp4', mediaType: 'video' },
+        { id: 'seated_cable_row_bar_grip', name: 'Seated Cable Row (Bar Grip)', muscle: 'Upper Back', image: 'exercises/videos/upper_back_videos/3 Seated Cable Row - Bar Grip.mp4', mediaType: 'video' },
+        { id: 'iso_lateral_low_row', name: 'Iso-Lateral Low Row', muscle: 'Upper Back', image: 'exercises/videos/upper_back_videos/4 Iso-Lateral Low Row.mp4', mediaType: 'video' },
+        { id: 'iso_lateral_low_row_machine', name: 'Iso-Lateral Row (Machine)', muscle: 'Upper Back', image: 'exercises/videos/upper_back_videos/5 Iso-Lateral Row (Machine).mp4', mediaType: 'video' },
+        { id: 'pendlay_row_barbell', name: 'Pendlay Row (Barbell)', muscle: 'Upper Back', image: 'exercises/videos/upper_back_videos/6 Pendlay Row (Barbell).mp4', mediaType: 'video' }
       ],
       lats: [
         { id: 'back_lat_pulldown', name: 'Lat Pulldown', muscle: 'Lats', image: 'exercises/videos/back_videos/Lat pulldown.mp4', mediaType: 'video' }
       ],
-      lower_back: [],
+      lower_back: [
+        { id: 'back_extension_hyperextension', name: 'Back Extension (Hyperextension)', muscle: 'Lower Back', image: 'exercises/videos/lower_back_videos/1 Back Extension (Hyperextension).mp4', mediaType: 'video', bodyweightRepsOnly: true },
+        { id: 'back_extension_weighted_hyperextension', name: 'Back Extension (Weighted Hyperextension)', muscle: 'Lower Back', image: 'exercises/videos/lower_back_videos/2 Back Extension (Weighted Hyperextension).mp4', mediaType: 'video' },
+        { id: 'back_extension_machine', name: 'Back Extension (Machine)', muscle: 'Lower Back', image: 'exercises/videos/lower_back_videos/3 Back Extension (Machine).mp4', mediaType: 'video' }
+      ],
       traps: [
         { id: 'shoulders_barbell_shrug', name: 'Barbell Shrug (ترابيس بار)', muscle: 'Traps', image: 'exercises/videos/shoulder_videos/ترابيس بار.mp4', mediaType: 'video' }
+      ],
+      anterior_delt: [
+        { id: 'anterior_delt_1_shoulder_press_dumbbell', name: 'Shoulder Press (Dumbbell)', muscle: 'Anterior Delt (أمامي)', image: 'exercises/videos/anterior_delt_videos/1 Shoulder Press (Dumbbell).mp4', mediaType: 'video' },
+        { id: 'anterior_delt_2_shoulder_press_machine', name: 'Shoulder Press (Machine)', muscle: 'Anterior Delt (أمامي)', image: 'exercises/videos/anterior_delt_videos/2 Shoulder Press (Machine).mp4', mediaType: 'video' },
+        { id: 'anterior_delt_3_shoulder_press_machine_plates', name: 'Shoulder Press (Machine Plates)', muscle: 'Anterior Delt (أمامي)', image: 'exercises/videos/anterior_delt_videos/3 Shoulder Press (Machine Plates).mp4', mediaType: 'video' },
+        { id: 'anterior_delt_4_seated_overhead_press_barbell', name: 'Seated Overhead Press (Barbell)', muscle: 'Anterior Delt (أمامي)', image: 'exercises/videos/anterior_delt_videos/4 Seated Overhead Press (Barbell).mp4', mediaType: 'video' },
+        { id: 'anterior_delt_5_overhead_press_barbell', name: 'Overhead Press (Barbell)', muscle: 'Anterior Delt (أمامي)', image: 'exercises/videos/anterior_delt_videos/5 Overhead Press (Barbell).mp4', mediaType: 'video' },
+        { id: 'anterior_delt_6_overhead_press_smith_machine', name: 'Overhead Press (Smith Machine)', muscle: 'Anterior Delt (أمامي)', image: 'exercises/videos/anterior_delt_videos/6 Overhead Press (Smith Machine).mp4', mediaType: 'video' },
+        { id: 'anterior_delt_7_front_raise_dumbbell', name: 'Front Raise (Dumbbell)', muscle: 'Anterior Delt (أمامي)', image: 'exercises/videos/anterior_delt_videos/7 Front Raise (Dumbbell).mp4', mediaType: 'video' },
+        { id: 'anterior_delt_8_front_raise_cable', name: 'Front Raise (Cable)', muscle: 'Anterior Delt (أمامي)', image: 'exercises/videos/anterior_delt_videos/8 Front Raise (Cable).mp4', mediaType: 'video' },
+        { id: 'anterior_delt_9_front_raise_barbell', name: 'Front Raise (Barbell)', muscle: 'Anterior Delt (أمامي)', image: 'exercises/videos/anterior_delt_videos/9 Front Raise (Barbell).mp4', mediaType: 'video' }
+      ],
+      side_delt: [
+        { id: 'side_delt_1_lateral_raise_dumbbell', name: 'Lateral Raise (Dumbbell)', muscle: 'Side Delt (جانبي)', image: 'exercises/videos/side_delt_videos/1 Lateral Raise (Dumbbell).mp4', mediaType: 'video' },
+        { id: 'side_delt_2_seated_lateral_raise_dumbbell', name: 'Seated Lateral Raise (Dumbbell)', muscle: 'Side Delt (جانبي)', image: 'exercises/videos/side_delt_videos/2 Seated Lateral Raise (Dumbbell).mp4', mediaType: 'video' },
+        { id: 'side_delt_3_lateral_raise_cable', name: 'Lateral Raise (Cable)', muscle: 'Side Delt (جانبي)', image: 'exercises/videos/side_delt_videos/3 Lateral Raise (Cable).mp4', mediaType: 'video' },
+        { id: 'side_delt_4_single_arm_lateral_raise_cable', name: 'Single Arm Lateral Raise (Cable)', muscle: 'Side Delt (جانبي)', image: 'exercises/videos/side_delt_videos/4 Single Arm Lateral Raise (Cable).mp4', mediaType: 'video' },
+        { id: 'side_delt_5_lateral_raise_machine', name: 'Lateral Raise (Machine)', muscle: 'Side Delt (جانبي)', image: 'exercises/videos/side_delt_videos/5 Lateral Raise (Machine).mp4', mediaType: 'video' },
+        { id: 'side_delt_6_upright_row_barbell', name: 'Upright Row (Barbell)', muscle: 'Side Delt (جانبي)', image: 'exercises/videos/side_delt_videos/6 Upright Row (Barbell).mp4', mediaType: 'video' },
+        { id: 'side_delt_7_upright_row_cable', name: 'Upright Row (Cable)', muscle: 'Side Delt (جانبي)', image: 'exercises/videos/side_delt_videos/7 Upright Row (Cable).mp4', mediaType: 'video' }
+      ],
+      posterior_delt: [
+        { id: 'posterior_delt_1_face_pull', name: 'Face Pull', muscle: 'Posterior Delt (خلفي)', image: 'exercises/videos/posterior_delt_videos/Face Pull.mp4', mediaType: 'video' },
+        { id: 'posterior_delt_2_rear_delt_reverse_fly_cable', name: 'Rear Delt Reverse Fly (Cable)', muscle: 'Posterior Delt (خلفي)', image: 'exercises/videos/posterior_delt_videos/Rear Delt Reverse Fly (Cable).mp4', mediaType: 'video' },
+        { id: 'posterior_delt_3_rear_delt_reverse_fly_dumbbell', name: 'Rear Delt Reverse Fly (Dumbbell)', muscle: 'Posterior Delt (خلفي)', image: 'exercises/videos/posterior_delt_videos/Rear Delt Reverse Fly (Dumbbell).mp4', mediaType: 'video' },
+        { id: 'posterior_delt_4_rear_delt_reverse_fly_machine', name: 'Rear Delt Reverse Fly (Machine)', muscle: 'Posterior Delt (خلفي)', image: 'exercises/videos/posterior_delt_videos/Rear Delt Reverse Fly (Machine).mp4', mediaType: 'video' },
+        { id: 'posterior_delt_5_reverse_fly_single_arm_cable', name: 'Reverse Fly Single Arm (Cable)', muscle: 'Posterior Delt (خلفي)', image: 'exercises/videos/posterior_delt_videos/Reverse Fly Single Arm (Cable).mp4', mediaType: 'video' }
       ],
       quadriceps: [],
       hamstrings: [],
@@ -1167,9 +1220,7 @@
       abductors: [],
       adductors: [],
       legs: [],
-      shoulders: [
-        { id: 'shoulders_barbell_shrug', name: 'Barbell Shrug (ترابيس بار)', muscle: 'Shoulders', image: 'exercises/videos/shoulder_videos/ترابيس بار.mp4', mediaType: 'video' }
-      ],
+      shoulders: [],
       biceps: [
         { id: 'biceps_1_ez_bar_biceps_curl', name: 'EZ Bar Biceps Curl', muscle: 'Biceps', image: 'exercises/videos/biceps_videos/1 EZ Bar Biceps Curl.mp4', mediaType: 'video' },
         { id: 'biceps_2_bicep_curl_dumbbell', name: 'Bicep Curl (Dumbbell)', muscle: 'Biceps', image: 'exercises/videos/biceps_videos/2 Bicep Curl (Dumbbell).mp4', mediaType: 'video' },
@@ -1325,6 +1376,7 @@
 
     const activeSubsplitByParent = {
       back: localStorage.getItem('active_back_subsplit_id') || 'upper_back',
+      shoulders: localStorage.getItem('active_shoulders_subsplit_id') || 'anterior_delt',
       legs: localStorage.getItem('active_legs_subsplit_id') || 'quadriceps'
     };
 
@@ -1375,12 +1427,16 @@
     const lightboxModal = document.getElementById('lightboxModal');
     const lightboxBox = document.getElementById('lightboxBox');
 
+    function getActiveSubsplit(parentSplitId) {
+      const subs = SUBSPLITS_BY_SPLIT[parentSplitId];
+      if (!subs || subs.length === 0) return null;
+      const storedId = activeSubsplitByParent[parentSplitId];
+      return subs.find(s => s.id === storedId) || subs[0];
+    }
+
     function getEffectiveTargetSplitId() {
-      const subs = SUBSPLITS_BY_SPLIT[activeSplitId];
-      if (subs && subs.length > 0) {
-        return activeSubsplitByParent[activeSplitId] || subs[0].id;
-      }
-      return activeSplitId;
+      const activeSub = getActiveSubsplit(activeSplitId);
+      return activeSub ? activeSub.id : activeSplitId;
     }
 
     function setSyncStatus(text, isWarning = false) {
@@ -1844,7 +1900,8 @@
         return;
       }
 
-      const activeSubId = activeSubsplitByParent[activeSplitId] || subs[0].id;
+      const activeSub = getActiveSubsplit(activeSplitId);
+      const activeSubId = activeSub ? activeSub.id : subs[0].id;
       subsplitsBar.classList.remove('hidden');
       subsplitsBar.innerHTML = '';
 
@@ -1932,14 +1989,14 @@
     // Library Modal
     document.getElementById('openLibraryBtn').onclick = () => {
       const activeSplit = splits.find(s => s.id === activeSplitId) || splits[0];
-      const targetSplitId = getEffectiveTargetSplitId();
-      const subs = activeSplit ? SUBSPLITS_BY_SPLIT[activeSplit.id] : null;
-      const activeSub = subs ? subs.find(s => s.id === activeSubsplitByParent[activeSplit.id]) : null;
+      const activeSub = activeSplit ? getActiveSubsplit(activeSplit.id) : null;
+      const targetSplitId = activeSub ? activeSub.id : (activeSplit ? activeSplit.id : activeSplitId);
       const presets = PRESET_EXERCISES_BY_SPLIT[targetSplitId] || [];
+      const cleanSplitName = activeSplit ? stripLeadingEmoji(activeSplit.name) : 'Library';
 
       libraryTitle.textContent = activeSub
-        ? `📚 ${activeSplit.name} — ${activeSub.name}`
-        : `📚 ${activeSplit ? activeSplit.name : 'Library'}`;
+        ? `${cleanSplitName} — ${activeSub.name}`
+        : cleanSplitName;
 
       if (presets.length === 0) {
         libraryList.innerHTML = `
@@ -1952,7 +2009,7 @@
         libraryList.innerHTML = presets.map(p => {
           const safeSrc = escapeHTML(getEncodedMediaSrc(p.image));
           const safeName = escapeHTML(p.name);
-          const safeMuscle = escapeHTML(p.muscle || (activeSub ? activeSub.name : (activeSplit ? activeSplit.name.replace(/^[^\s]+\s*/, '') : '')));
+          const safeMuscle = escapeHTML(p.muscle || (activeSub ? activeSub.name : cleanSplitName));
           const isVid = getMediaType(p.image, p.mediaType) === 'video';
           const thumbHtml = isVid
             ? `<video src="${safeSrc}" muted loop playsinline autoplay disablePictureInPicture controlsList="nodownload noplaybackrate"></video>`
@@ -1967,7 +2024,12 @@
                 <div class="library-name">${safeName}</div>
                 <div class="library-muscle">${safeMuscle}</div>
               </div>
-              <button type="button" class="btn-lib-add" onclick="addPresetToSplit('${escapeHTML(p.id)}')" title="Add exercise">+</button>
+              <button type="button" class="btn-lib-add" onclick="addPresetToSplit('${escapeHTML(p.id)}')" title="Add exercise" aria-label="Add exercise">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="12" y1="5" x2="12" y2="19"></line>
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                </svg>
+              </button>
             </div>
           `;
         }).join('');
@@ -2403,14 +2465,13 @@
       const activeSplit = splits.find(s => s.id === activeSplitId) || splits[0];
       if (!activeSplit) return;
 
-      const targetSplitId = getEffectiveTargetSplitId();
-      const subs = SUBSPLITS_BY_SPLIT[activeSplit.id];
-      const activeSubId = activeSubsplitByParent[activeSplit.id];
-      const activeSub = subs ? subs.find(s => s.id === activeSubId) : null;
+      const activeSub = getActiveSubsplit(activeSplit.id);
+      const targetSplitId = activeSub ? activeSub.id : activeSplit.id;
+      const cleanSplitName = stripLeadingEmoji(activeSplit.name);
 
       currentSplitTitle.textContent = activeSub
-        ? `${activeSplit.name} — ${activeSub.name}`
-        : activeSplit.name;
+        ? `${cleanSplitName} — ${activeSub.name}`
+        : cleanSplitName;
 
       const isFixed = FIXED_SPLIT_IDS.has(activeSplit.id) || Boolean(activeSplit.fixed);
       deleteSplitBtn.style.display = (!isFixed && splits.length > 1) ? 'inline-flex' : 'none';
@@ -2423,7 +2484,7 @@
       const filtered = exercises.filter(ex => ex.splitId === targetSplitId);
 
       if (filtered.length === 0) {
-        const displayLabel = activeSub ? `${activeSplit.name} (${activeSub.name})` : activeSplit.name;
+        const displayLabel = activeSub ? `${cleanSplitName} (${activeSub.name})` : cleanSplitName;
         exercisesGrid.innerHTML = `
           <div class="empty-state" style="grid-column: 1 / -1;">
             <p style="font-size: 1.1rem; margin-bottom: 8px;">No exercises added in <strong>${escapeHTML(displayLabel)}</strong> yet</p>
@@ -2587,7 +2648,7 @@
       if (!currentUser || splits.length <= 1) return;
       const splitToDelete = splits.find(s => s.id === activeSplitId);
       if (!splitToDelete || FIXED_SPLIT_IDS.has(splitToDelete.id) || splitToDelete.fixed) return;
-      if (!confirm(`Delete the "${splitToDelete.name}" split and all its exercises?`)) return;
+      if (!confirm(`Delete the "${stripLeadingEmoji(splitToDelete.name)}" split and all its exercises?`)) return;
 
       const deletedId = splitToDelete.id;
       const toDelete = exercises.filter(ex => ex.splitId === deletedId);
