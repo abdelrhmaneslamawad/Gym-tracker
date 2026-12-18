@@ -194,6 +194,20 @@
 
     .splits-bar::-webkit-scrollbar { display: none; }
 
+    .subsplits-bar {
+      display: flex;
+      gap: 8px;
+      padding: 10px 20px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      border-bottom: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.75);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .subsplits-bar::-webkit-scrollbar { display: none; }
+
     .split-tab {
       background: var(--surface);
       color: var(--text-muted);
@@ -208,6 +222,12 @@
       touch-action: pan-x;
       user-select: none;
       -webkit-user-select: none;
+    }
+
+    .split-tab.sub-tab {
+      padding: 7px 14px;
+      font-size: 0.88rem;
+      background: rgba(30, 41, 59, 0.75);
     }
 
     .split-tab.active {
@@ -810,6 +830,7 @@
     </header>
 
     <nav id="splitsBar" class="splits-bar"></nav>
+    <nav id="backSubsplitsBar" class="subsplits-bar hidden" aria-label="Back sections"></nav>
 
     <main class="container">
       <div class="section-header">
@@ -914,14 +935,22 @@
     });
     const auth = getAuth(app);
 
+    const BACK_SUBSPLITS = [
+      { id: 'upper_back', name: '1. Upper Back' },
+      { id: 'lats', name: '2. Lats' },
+      { id: 'lower_back', name: '3. Lower Back' }
+    ];
+
+    const BACK_SUBSPLIT_IDS = new Set(BACK_SUBSPLITS.map(s => s.id));
+
     const DEFAULT_SPLITS = [
       { id: 'chest', name: '🏋️ Chest', order: 1, fixed: true },
       { id: 'back', name: '🔙 Back', order: 2, fixed: true },
-      { id: 'legs', name: '🦵 Legs', order: 3, fixed: true },
-      { id: 'shoulders', name: '🛡️ Shoulders', order: 4, fixed: true },
-      { id: 'biceps', name: '💪 Biceps', order: 5, fixed: true },
-      { id: 'triceps', name: '🦾 Triceps', order: 6, fixed: true },
-      { id: 'forearms', name: '✊ Forearms', order: 7, fixed: true }
+      { id: 'shoulders', name: '🛡️ Shoulders', order: 3, fixed: true },
+      { id: 'biceps', name: '💪 Biceps', order: 4, fixed: true },
+      { id: 'triceps', name: '🦾 Triceps', order: 5, fixed: true },
+      { id: 'forearms', name: '✊ Forearms', order: 6, fixed: true },
+      { id: 'legs', name: '🦵 Legs', order: 7, fixed: true }
     ];
 
     const FIXED_SPLIT_IDS = new Set(DEFAULT_SPLITS.map(s => s.id));
@@ -932,35 +961,133 @@
         {
           id: 'chest_barbell_incline_bench_press',
           name: 'Incline Bench Press (Barbell)',
-          image: 'exercises/videos/chest_videos/Barbell Incline Bench Press.mp4',
+          image: 'exercises/videos/chest_videos/Incline Bench Press (Barbell).mp4',
           mediaType: 'video'
         },
         {
           id: 'chest_dumbbell_incline_bench_press',
           name: 'Incline Bench Press (Dumbbell)',
-          image: 'exercises/videos/chest_videos/Dumbbell Incline Bench Press.mp4',
+          image: 'exercises/videos/chest_videos/Incline Bench Press (Dumbbell).mp4',
+          mediaType: 'video'
+        },
+        {
+          id: 'chest_smith_machine_incline_bench_press',
+          name: 'Incline Bench Press (Smith Machine)',
+          image: 'exercises/videos/chest_videos/Incline Bench Press (Smith Machine).mp4',
+          mediaType: 'video'
+        },
+        {
+          id: 'chest_machine_decline_bench_press',
+          name: 'Decline Bench Press (Machine)',
+          image: 'exercises/videos/chest_videos/Decline Bench Press (Machine).mp4',
           mediaType: 'video'
         },
         {
           id: 'chest_barbell_flat_bench_press',
           name: 'Bench Press (Barbell)',
-          image: 'exercises/videos/chest_videos/Flat Barbell Bench Press.mp4',
+          image: 'exercises/videos/chest_videos/Bench Press (Barbell).mp4',
           mediaType: 'video'
         },
         {
           id: 'chest_dumbbell_flat_bench_press',
           name: 'Bench Press (Dumbbell)',
-          image: 'exercises/videos/chest_videos/Dumbbell-Bench-Press_Chest.mp4',
+          image: 'exercises/videos/chest_videos/Bench Press (Dumbbell).mp4',
           mediaType: 'video'
         },
         {
-          id: 'chest_low_cable_chest_fly',
+          id: 'chest_smith_machine_flat_bench_press',
+          name: 'Bench Press (Smith Machine)',
+          image: 'exercises/videos/chest_videos/Bench Press (Smith Machine).mp4',
+          mediaType: 'video'
+        },
+        {
+          id: 'chest_machine_flat_press',
+          name: 'Chest Press (Machine)',
+          image: 'exercises/videos/chest_videos/Chest Press (Machine).mp4',
+          mediaType: 'video'
+        },
+        {
+          id: 'chest_fly_machine',
+          name: 'Chest Fly (Machine)',
+          image: 'exercises/videos/chest_videos/Chest Fly (Machine).mp4',
+          mediaType: 'video'
+        },
+        {
+          id: 'chest_fly_dumbbell',
+          name: 'Chest Fly (Dumbbell)',
+          image: 'exercises/videos/chest_videos/Chest Fly (Dumbbell).mp4',
+          mediaType: 'video'
+        },
+        {
+          id: 'incline_chest_fly_dumbbell',
+          name: 'Incline Chest Fly (Dumbbell)',
+          image: 'exercises/videos/chest_videos/Incline Chest Fly (Dumbbell).mp4',
+          mediaType: 'video'
+        },
+        {
+          id: 'low_cable_chest_fly',
           name: 'Low Cable Chest Fly',
           image: 'exercises/videos/chest_videos/Low Cable Chest Fly.mp4',
           mediaType: 'video'
+        },
+        {
+          id: 'chest_dip',
+          name: 'Chest Dip',
+          image: 'exercises/videos/chest_videos/Chest Dip.mp4',
+          mediaType: 'video'
+        },
+        {
+          id: 'chest_dip_assisted',
+          name: 'Chest Dip (Assisted)',
+          image: 'exercises/videos/chest_videos/Chest Dip (Assisted).mp4',
+          mediaType: 'video'
+        },
+        {
+          id: 'dumbbell_squeeze_press',
+          name: 'Dumbbell Squeeze Press',
+          image: 'exercises/videos/chest_videos/Dumbbell Squeeze Press.mp4',
+          mediaType: 'video'
         }
       ],
-      back: [
+      upper_back: [
+        {
+          id: 't_bar_row',
+          name: 'T Bar Row',
+          image: 'exercises/videos/back_videos/Chest Supported T Bar Row.mp4',
+          mediaType: 'video'
+        },
+        {
+          id: 'seated_cable_row_v_grip',
+          name: 'Seated Cable Row (V Grip)',
+          image: 'exercises/videos/back_videos/Seated Cable Row - V Grip (Cable).mp4',
+          mediaType: 'video'
+        },
+        {
+          id: 'seated_cable_row_bar_grip',
+          name: 'Seated Cable Row (Bar Grip)',
+          image: 'exercises/videos/back_videos/Seated Cable Row - Bar Grip.mp4',
+          mediaType: 'video'
+        },
+        {
+          id: 'pendlay_row_barbell',
+          name: 'Pendlay Row (Barbell)',
+          image: 'exercises/videos/back_videos/Pendlay Row (Barbell).mp4',
+          mediaType: 'video'
+        },
+        {
+          id: 'iso_lateral_low_row',
+          name: 'Iso-Lateral Low Row',
+          image: 'exercises/videos/back_videos/Iso-Lateral Low Row.mp4',
+          mediaType: 'video'
+        },
+        {
+          id: 'iso_lateral_low_row_machine',
+          name: 'Iso-Lateral Row (Machine)',
+          image: 'exercises/videos/back_videos/Iso-Lateral Row (Machine).mp4',
+          mediaType: 'video'
+        }
+      ],
+      lats: [
         {
           id: 'back_lat_pulldown',
           name: 'Lat Pulldown',
@@ -968,6 +1095,7 @@
           mediaType: 'video'
         }
       ],
+      lower_back: [],
       legs: [],
       shoulders: [
         {
@@ -1014,11 +1142,19 @@
     }
 
     function ensureFixedSplits(list) {
-      const result = list.map(s => ({ ...s, fixed: FIXED_SPLIT_IDS.has(s.id) || Boolean(s.fixed) }));
+      const byId = new Map();
+      list.forEach(s => {
+        if (!s || !s.id || BACK_SUBSPLIT_IDS.has(s.id)) return;
+        if (!byId.has(s.id)) {
+          byId.set(s.id, { ...s, fixed: FIXED_SPLIT_IDS.has(s.id) || Boolean(s.fixed) });
+        }
+      });
+
+      const result = Array.from(byId.values());
       let maxOrder = result.reduce((m, s) => Math.max(m, Number(s.order) || 0), 0);
       const missing = [];
       DEFAULT_SPLITS.forEach(def => {
-        if (!result.some(s => s.id === def.id)) {
+        if (!byId.has(def.id)) {
           maxOrder += 1;
           const added = { ...def, order: maxOrder };
           result.push(added);
@@ -1079,6 +1215,9 @@
     let splits = [];
     let exercises = [];
     let activeSplitId = localStorage.getItem('active_split_id') || 'chest';
+    let activeBackSubsplitId = localStorage.getItem('active_back_subsplit_id') || 'upper_back';
+    if (!BACK_SUBSPLIT_IDS.has(activeBackSubsplitId)) activeBackSubsplitId = 'upper_back';
+
     let editingExerciseId = null;
     let selectedPresetMedia = null;
     let draftModalDrops = [];
@@ -1094,6 +1233,7 @@
     const syncBadge = document.getElementById('syncBadge');
 
     const splitsBar = document.getElementById('splitsBar');
+    const backSubsplitsBar = document.getElementById('backSubsplitsBar');
     const currentSplitTitle = document.getElementById('currentSplitTitle');
     const renameSplitBtn = document.getElementById('renameSplitBtn');
     const deleteSplitBtn = document.getElementById('deleteSplitBtn');
@@ -1119,6 +1259,10 @@
 
     const lightboxModal = document.getElementById('lightboxModal');
     const lightboxBox = document.getElementById('lightboxBox');
+
+    function getEffectiveTargetSplitId() {
+      return activeSplitId === 'back' ? activeBackSubsplitId : activeSplitId;
+    }
 
     function setSyncStatus(text, isWarning = false) {
       syncBadge.textContent = text;
@@ -1457,6 +1601,7 @@
           exercises = loadedExercises;
           saveLocalCache();
           renderSplits();
+          renderBackSubsplits();
           renderExercises();
         }
 
@@ -1492,6 +1637,7 @@
       authScreen.classList.add('hidden');
       appScreen.classList.remove('hidden');
       renderSplits();
+      renderBackSubsplits();
       renderExercises();
 
       syncFromCloud(true).catch(err => console.error('Background sync error:', err));
@@ -1536,6 +1682,31 @@
 
     document.getElementById('logoutBtn').addEventListener('click', () => signOut(auth));
 
+    function renderBackSubsplits() {
+      if (activeSplitId !== 'back') {
+        backSubsplitsBar.classList.add('hidden');
+        backSubsplitsBar.innerHTML = '';
+        return;
+      }
+
+      backSubsplitsBar.classList.remove('hidden');
+      backSubsplitsBar.innerHTML = '';
+
+      BACK_SUBSPLITS.forEach(sub => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `split-tab sub-tab ${sub.id === activeBackSubsplitId ? 'active' : ''}`;
+        btn.textContent = sub.name;
+        btn.onclick = () => {
+          activeBackSubsplitId = sub.id;
+          localStorage.setItem('active_back_subsplit_id', activeBackSubsplitId);
+          renderBackSubsplits();
+          renderExercises();
+        };
+        backSubsplitsBar.appendChild(btn);
+      });
+    }
+
     function renderSplits() {
       splitsBar.innerHTML = '';
       splits.forEach(split => {
@@ -1553,6 +1724,7 @@
             activeSplitId = split.id;
             localStorage.setItem('active_split_id', activeSplitId);
             renderSplits();
+            renderBackSubsplits();
             renderExercises();
           },
           onReorder: (fromId, toId) => {
@@ -1583,6 +1755,7 @@
           localStorage.setItem('active_split_id', activeSplitId);
           saveLocalCache();
           renderSplits();
+          renderBackSubsplits();
           renderExercises();
 
           setSyncStatus('Saving...', true);
@@ -1605,6 +1778,7 @@
     }
 
     function updatePresetPreview() {
+      const targetSplitId = getEffectiveTargetSplitId();
       const selectedId = presetSelect.value;
       if (!selectedId) {
         selectedPresetMedia = null;
@@ -1613,7 +1787,7 @@
         return;
       }
 
-      const splitPresets = getPresetsForSplit(activeSplitId);
+      const splitPresets = getPresetsForSplit(targetSplitId);
       const selected = splitPresets.find(item => item.id === selectedId);
       if (!selected) {
         selectedPresetMedia = null;
@@ -2066,7 +2240,15 @@
       const activeSplit = splits.find(s => s.id === activeSplitId) || splits[0];
       if (!activeSplit) return;
 
-      currentSplitTitle.textContent = activeSplit.name;
+      const targetSplitId = getEffectiveTargetSplitId();
+      const activeSub = activeSplit.id === 'back'
+        ? BACK_SUBSPLITS.find(s => s.id === activeBackSubsplitId)
+        : null;
+
+      currentSplitTitle.textContent = activeSub
+        ? `${activeSplit.name} — ${activeSub.name}`
+        : activeSplit.name;
+
       const isFixed = FIXED_SPLIT_IDS.has(activeSplit.id) || Boolean(activeSplit.fixed);
       deleteSplitBtn.style.display = (!isFixed && splits.length > 1) ? 'inline-flex' : 'none';
 
@@ -2075,12 +2257,13 @@
       const focusedField = activeEl && activeEl.dataset ? activeEl.dataset.field : null;
       const focusedVal = activeEl ? activeEl.value : null;
 
-      const filtered = exercises.filter(ex => ex.splitId === activeSplit.id);
+      const filtered = exercises.filter(ex => ex.splitId === targetSplitId);
 
       if (filtered.length === 0) {
+        const displayLabel = activeSub ? `${activeSplit.name} (${activeSub.name})` : activeSplit.name;
         exercisesGrid.innerHTML = `
           <div class="empty-state" style="grid-column: 1 / -1;">
-            <p style="font-size: 1.1rem; margin-bottom: 8px;">No exercises added in <strong>${escapeHTML(activeSplit.name)}</strong> yet</p>
+            <p style="font-size: 1.1rem; margin-bottom: 8px;">No exercises added in <strong>${escapeHTML(displayLabel)}</strong> yet</p>
             <p style="font-size: 0.9rem;">Click <strong>"+ Add Exercise"</strong> above to get started.</p>
           </div>
         `;
@@ -2194,7 +2377,7 @@
           container: exercisesGrid,
           selector: '.exercise-card[data-drag-id]',
           onReorder: (fromId, toId) => {
-            const inSplit = exercises.filter(ex => ex.splitId === activeSplit.id);
+            const inSplit = exercises.filter(ex => ex.splitId === targetSplitId);
             const fromIdx = inSplit.findIndex(ex => ex.id === fromId);
             const toIdx = inSplit.findIndex(ex => ex.id === toId);
             if (fromIdx === -1 || toIdx === -1 || fromIdx === toIdx) return;
@@ -2203,10 +2386,10 @@
             inSplit.splice(toIdx, 0, moved);
             inSplit.forEach((ex, idx) => { ex.order = idx + 1; });
 
-            const others = exercises.filter(ex => ex.splitId !== activeSplit.id);
+            const others = exercises.filter(ex => ex.splitId !== targetSplitId);
             exercises = [...inSplit, ...others];
             renderExercises();
-            persistExercisesOrder(activeSplit.id);
+            persistExercisesOrder(targetSplitId);
           }
         });
       });
@@ -2234,11 +2417,18 @@
       exFileLabel.textContent = 'Image from device (Optional)';
 
       const activeSplit = splits.find(s => s.id === activeSplitId) || splits[0];
-      const splitPresets = getPresetsForSplit(activeSplit ? activeSplit.id : activeSplitId);
+      const targetSplitId = getEffectiveTargetSplitId();
+      const activeSub = activeSplit && activeSplit.id === 'back'
+        ? BACK_SUBSPLITS.find(s => s.id === activeBackSubsplitId)
+        : null;
+      const splitPresets = getPresetsForSplit(targetSplitId);
 
       if (splitPresets.length > 0) {
         presetGroup.classList.remove('hidden');
-        presetSelectLabel.textContent = `Quick Pick — ${activeSplit ? activeSplit.name : 'Muscle'} (Optional)`;
+        const labelText = activeSub
+          ? `${activeSplit.name} — ${activeSub.name}`
+          : (activeSplit ? activeSplit.name : 'Muscle');
+        presetSelectLabel.textContent = `Quick Pick — ${labelText} (Optional)`;
         presetSelect.innerHTML =
           `<option value="">— Custom Exercise (Add your own) —</option>` +
           splitPresets.map(p =>
@@ -2305,6 +2495,7 @@
       localStorage.setItem('active_split_id', activeSplitId);
       saveLocalCache();
       renderSplits();
+      renderBackSubsplits();
       renderExercises();
 
       setSyncStatus('Deleting...', true);
@@ -2329,6 +2520,7 @@
       setSyncStatus('Saving...', true);
 
       try {
+        const targetSplitId = getEffectiveTargetSplitId();
         const name = exNameInput.value.trim();
         const weight = parseFloat(document.getElementById('exWeight').value) || 0;
         const reps = parseInt(document.getElementById('exReps').value, 10) || 0;
@@ -2381,7 +2573,7 @@
           renderExercises();
 
           const payload = {
-            splitId: existingEx ? existingEx.splitId : activeSplitId,
+            splitId: existingEx ? existingEx.splitId : targetSplitId,
             name,
             image,
             mediaType,
@@ -2414,14 +2606,14 @@
             mediaType = selectedPresetMedia.type || getMediaType(selectedPresetMedia.src);
           }
 
-          const inSplit = exercises.filter(ex => ex.splitId === activeSplitId);
+          const inSplit = exercises.filter(ex => ex.splitId === targetSplitId);
           const minOrder = inSplit.reduce((m, ex) => typeof ex.order === 'number' ? Math.min(m, ex.order) : m, 1);
           const order = minOrder - 1;
 
           const id = 'ex_' + Date.now();
           const newEx = {
             id,
-            splitId: activeSplitId,
+            splitId: targetSplitId,
             name,
             image,
             mediaType,
@@ -2441,7 +2633,7 @@
             method: 'PATCH',
             body: JSON.stringify({
               fields: toFirestoreFields({
-                splitId: activeSplitId,
+                splitId: targetSplitId,
                 name,
                 image,
                 mediaType,
