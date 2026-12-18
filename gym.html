@@ -294,6 +294,35 @@
     .btn-secondary { background: var(--surface-light); color: var(--text); }
     .btn-sm { padding: 6px 10px; font-size: 0.8rem; border-radius: 8px; }
 
+    .btn-lib-add {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1px solid rgba(96, 165, 250, 0.45);
+      background: linear-gradient(145deg, #3b82f6, #2563eb);
+      color: #fff;
+      font-size: 1.35rem;
+      font-weight: 700;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.35);
+      transition: transform 0.14s ease, box-shadow 0.14s ease, filter 0.14s ease;
+    }
+
+    .btn-lib-add:hover {
+      transform: scale(1.07);
+      filter: brightness(1.08);
+      box-shadow: 0 8px 20px rgba(59, 130, 246, 0.48);
+    }
+
+    .btn-lib-add:active {
+      transform: scale(0.94);
+    }
+
     .btn-ghost {
       background: transparent;
       color: var(--text-muted);
@@ -651,7 +680,7 @@
 
     .modal-top-bar h3 { margin: 0; font-size: 1.2rem; }
 
-    /* Library List (Screenshot 2026-12-18 174207 style) */
+    /* Library List */
     .library-list {
       display: flex;
       flex-direction: column;
@@ -710,7 +739,7 @@
       margin-top: 2px;
     }
 
-    /* Create Custom Exercise Image Picker (Screenshot 232 / 233 style, dark theme, no extra fields) */
+    /* Create Custom Exercise Image Picker */
     .image-picker-block {
       display: flex;
       flex-direction: column;
@@ -862,7 +891,7 @@
 
     .modal-actions .btn { flex: 1; }
 
-    /* Clean Frameless Video Lightbox (no controls, no progress bar, no time, no mute/volume) */
+    /* Clean Frameless Video Lightbox */
     .lightbox-box {
       max-width: 94vw;
       max-height: 88vh;
@@ -980,7 +1009,6 @@
       </div>
 
       <form id="exerciseForm" autocomplete="off">
-        <!-- Circular Image Picker matching Screenshot 232 / 233 without extra dropdowns -->
         <div class="image-picker-block">
           <label class="image-circle-trigger" for="exMediaFile" title="Choose Image">
             <input type="file" id="exMediaFile" accept="image/*" />
@@ -999,8 +1027,8 @@
           <input type="text" id="exName" class="form-control" placeholder="Enter exercise name..." autocomplete="one-time-code" required />
         </div>
 
-        <div class="form-row">
-          <div class="form-group">
+        <div id="modalWeightRepsRow" class="form-row">
+          <div id="modalWeightGroup" class="form-group">
             <label>Current Weight (kg)</label>
             <input type="number" id="exWeight" class="form-control" step="any" min="0" value="10" autocomplete="one-time-code" required />
           </div>
@@ -1010,7 +1038,6 @@
           </div>
         </div>
 
-        <!-- Optional Multi-Step Drop Sets Option -->
         <div class="drop-toggle-box">
           <label class="drop-toggle-label">
             <span>🔥 Include Drop Sets (Optional)</span>
@@ -1090,6 +1117,16 @@
 
     const FIXED_SPLIT_IDS = new Set(DEFAULT_SPLITS.map(s => s.id));
 
+    const BODYWEIGHT_REPS_ONLY_IDS = new Set(['chest_dip', 'triceps_dip']);
+
+    function isBodyweightRepsOnlyExercise(exOrId, name = '') {
+      const id = typeof exOrId === 'string' ? exOrId : (exOrId && exOrId.id) || '';
+      const exName = typeof exOrId === 'string' ? name : (exOrId && exOrId.name) || name;
+      if (BODYWEIGHT_REPS_ONLY_IDS.has(id)) return true;
+      const normalized = String(exName || '').trim().toLowerCase();
+      return normalized === 'chest dip' || normalized === 'triceps dip';
+    }
+
     const PRESET_EXERCISES_BY_SPLIT = {
       chest: [
         { id: 'chest_barbell_incline_bench_press', name: 'Incline Bench Press (Barbell)', muscle: 'Chest', image: 'exercises/videos/chest_videos/Incline Bench Press (Barbell).mp4', mediaType: 'video' },
@@ -1103,18 +1140,18 @@
         { id: 'chest_fly_machine', name: 'Chest Fly (Machine)', muscle: 'Chest', image: 'exercises/videos/chest_videos/Chest Fly (Machine).mp4', mediaType: 'video' },
         { id: 'chest_fly_dumbbell', name: 'Chest Fly (Dumbbell)', muscle: 'Chest', image: 'exercises/videos/chest_videos/Chest Fly (Dumbbell).mp4', mediaType: 'video' },
         { id: 'incline_chest_fly_dumbbell', name: 'Incline Chest Fly (Dumbbell)', muscle: 'Chest', image: 'exercises/videos/chest_videos/Incline Chest Fly (Dumbbell).mp4', mediaType: 'video' },
-        { id: 'low_cable_chest_fly', name: 'Low Cable Chest Fly', muscle: 'Chest', image: 'exercises/videos/chest_videos/Low Cable Chest Fly.mp4', mediaType: 'video' },
-        { id: 'chest_dip', name: 'Chest Dip', muscle: 'Chest', image: 'exercises/videos/chest_videos/Chest Dip.mp4', mediaType: 'video' },
+        { id: 'low_cable_chest_fly', name: 'Low Cable Chest Fly', muscle: 'Chest', image: 'exercises/videos/chest_videos/Cable Fly.mp4', mediaType: 'video' },
+        { id: 'chest_dip', name: 'Chest Dip', muscle: 'Chest', image: 'exercises/videos/chest_videos/Chest Dip.mp4', mediaType: 'video', bodyweightRepsOnly: true },
         { id: 'chest_dip_assisted', name: 'Chest Dip (Assisted)', muscle: 'Chest', image: 'exercises/videos/chest_videos/Chest Dip (Assisted).mp4', mediaType: 'video' },
         { id: 'dumbbell_squeeze_press', name: 'Dumbbell Squeeze Press', muscle: 'Chest', image: 'exercises/videos/chest_videos/Dumbbell Squeeze Press.mp4', mediaType: 'video' }
       ],
       upper_back: [
-        { id: 't_bar_row', name: 'T Bar Row', muscle: 'Upper Back', image: 'exercises/videos/back_videos/Chest Supported T Bar Row.mp4', mediaType: 'video' },
-        { id: 'seated_cable_row_v_grip', name: 'Seated Cable Row (V Grip)', muscle: 'Upper Back', image: 'exercises/videos/back_videos/Seated Cable Row - V Grip (Cable).mp4', mediaType: 'video' },
-        { id: 'seated_cable_row_bar_grip', name: 'Seated Cable Row (Bar Grip)', muscle: 'Upper Back', image: 'exercises/videos/back_videos/Seated Cable Row - Bar Grip.mp4', mediaType: 'video' },
-        { id: 'pendlay_row_barbell', name: 'Pendlay Row (Barbell)', muscle: 'Upper Back', image: 'exercises/videos/back_videos/Pendlay Row (Barbell).mp4', mediaType: 'video' },
-        { id: 'iso_lateral_low_row', name: 'Iso-Lateral Low Row', muscle: 'Upper Back', image: 'exercises/videos/back_videos/Iso-Lateral Low Row.mp4', mediaType: 'video' },
-        { id: 'iso_lateral_low_row_machine', name: 'Iso-Lateral Row (Machine)', muscle: 'Upper Back', image: 'exercises/videos/back_videos/Iso-Lateral Row (Machine).mp4', mediaType: 'video' }
+        { id: 't_bar_row', name: 'T Bar Row', muscle: 'Upper Back', image: 'exercises/videos/upper_back_videos/Chest Supported T Bar Row.mp4', mediaType: 'video' },
+        { id: 'seated_cable_row_v_grip', name: 'Seated Cable Row (V Grip)', muscle: 'Upper Back', image: 'exercises/videos/upper_back_videos/Seated Cable Row - V Grip (Cable).mp4', mediaType: 'video' },
+        { id: 'seated_cable_row_bar_grip', name: 'Seated Cable Row (Bar Grip)', muscle: 'Upper Back', image: 'exercises/videos/upper_back_videos/Seated Cable Row - Bar Grip.mp4', mediaType: 'video' },
+        { id: 'pendlay_row_barbell', name: 'Pendlay Row (Barbell)', muscle: 'Upper Back', image: 'exercises/videos/upper_back_videos/Pendlay Row (Barbell).mp4', mediaType: 'video' },
+        { id: 'iso_lateral_low_row', name: 'Iso-Lateral Low Row', muscle: 'Upper Back', image: 'exercises/videos/upper_back_videos/Iso-Lateral Low Row.mp4', mediaType: 'video' },
+        { id: 'iso_lateral_low_row_machine', name: 'Iso-Lateral Row (Machine)', muscle: 'Upper Back', image: 'exercises/videos/upper_back_videos/Iso-Lateral Row (Machine).mp4', mediaType: 'video' }
       ],
       lats: [
         { id: 'back_lat_pulldown', name: 'Lat Pulldown', muscle: 'Lats', image: 'exercises/videos/back_videos/Lat pulldown.mp4', mediaType: 'video' }
@@ -1134,10 +1171,45 @@
         { id: 'shoulders_barbell_shrug', name: 'Barbell Shrug (ترابيس بار)', muscle: 'Shoulders', image: 'exercises/videos/shoulder_videos/ترابيس بار.mp4', mediaType: 'video' }
       ],
       biceps: [
-        { id: 'biceps_bar_bicep_curl', name: 'Bar Bicep Curl', muscle: 'Biceps', image: 'exercises/videos/biceps_videos/Bar Bicep Curl.mp4', mediaType: 'video' },
-        { id: 'biceps_bencher_bar_bicep_curl', name: 'Bencher Bar Bicep Curl', muscle: 'Biceps', image: 'exercises/videos/biceps_videos/Bencher Bar Bicep Curl.mp4', mediaType: 'video' }
+        { id: 'biceps_1_ez_bar_biceps_curl', name: 'EZ Bar Biceps Curl', muscle: 'Biceps', image: 'exercises/videos/biceps_videos/1 EZ Bar Biceps Curl.mp4', mediaType: 'video' },
+        { id: 'biceps_2_bicep_curl_dumbbell', name: 'Bicep Curl (Dumbbell)', muscle: 'Biceps', image: 'exercises/videos/biceps_videos/2 Bicep Curl (Dumbbell).mp4', mediaType: 'video' },
+        { id: 'biceps_3_bicep_curl_cable', name: 'Bicep Curl (Cable)', muscle: 'Biceps', image: 'exercises/videos/biceps_videos/3 Bicep Curl (Cable).mp4', mediaType: 'video' },
+        { id: 'biceps_4_bicep_curl_barbell', name: 'Bicep Curl (Barbell)', muscle: 'Biceps', image: 'exercises/videos/biceps_videos/4 Bicep Curl (Barbell).mp4', mediaType: 'video' },
+        { id: 'biceps_5_preacher_curl_machine', name: 'Preacher Curl (Machine)', muscle: 'Biceps', image: 'exercises/videos/biceps_videos/5 Preacher Curl (Machine).mp4', mediaType: 'video' },
+        { id: 'biceps_6_preacher_curl_barbell', name: 'Preacher Curl (Barbell)', muscle: 'Biceps', image: 'exercises/videos/biceps_videos/6 Preacher Curl (Barbell).mp4', mediaType: 'video' },
+        { id: 'biceps_7_preacher_curl_dumbbell', name: 'Preacher Curl (Dumbbell)', muscle: 'Biceps', image: 'exercises/videos/biceps_videos/7 Preacher Curl (Dumbbell).mp4', mediaType: 'video' },
+        { id: 'biceps_8_behind_the_back_curl_cable', name: 'Behind the Back Curl (Cable)', muscle: 'Biceps', image: 'exercises/videos/biceps_videos/8 Behind the Back Curl (Cable).mp4', mediaType: 'video' },
+        { id: 'biceps_9_single_arm_curl_cable', name: 'Single Arm Curl (Cable)', muscle: 'Biceps', image: 'exercises/videos/biceps_videos/9 Single Arm Curl (Cable).mp4', mediaType: 'video' },
+        { id: 'biceps_10_overhead_curl_cable', name: 'Overhead Curl (Cable)', muscle: 'Biceps', image: 'exercises/videos/biceps_videos/10 Overhead Curl (Cable).mp4', mediaType: 'video' },
+        { id: 'biceps_11_concentration_curl', name: 'Concentration Curl', muscle: 'Biceps', image: 'exercises/videos/biceps_videos/11 Concentration Curl.mp4', mediaType: 'video' },
+        { id: 'biceps_12_spider_curl_barbell', name: 'Spider Curl (Barbell)', muscle: 'Biceps', image: 'exercises/videos/biceps_videos/12 Spider Curl (Barbell).mp4', mediaType: 'video' },
+        { id: 'biceps_13_seated_incline_curl_dumbbell', name: 'Seated Incline Curl (Dumbbell)', muscle: 'Biceps', image: 'exercises/videos/biceps_videos/13 Seated Incline Curl (Dumbbell).mp4', mediaType: 'video' },
+        { id: 'biceps_14_hammer_curl_dumbbell', name: 'Hammer Curl (Dumbbell)', muscle: 'Biceps', image: 'exercises/videos/biceps_videos/14 Hammer Curl (Dumbbell).mp4', mediaType: 'video' },
+        { id: 'biceps_15_cross_body_hammer_curl', name: 'Cross Body Hammer Curl', muscle: 'Biceps', image: 'exercises/videos/biceps_videos/15 Cross Body Hammer Curl.mp4', mediaType: 'video' },
+        { id: 'biceps_16_hammer_curl_cable', name: 'Hammer Curl (Cable)', muscle: 'Biceps', image: 'exercises/videos/biceps_videos/16 Hammer Curl (Cable).mp4', mediaType: 'video' },
+        { id: 'biceps_17_seated_incline_hammer_curl_dumbbell', name: 'Seated Incline Hammer Curl (Dumbbell)', muscle: 'Biceps', image: 'exercises/videos/biceps_videos/17 Seated Incline Hammer Curl (Dumbbell).mp4', mediaType: 'video' }
       ],
-      triceps: [],
+      triceps: [
+        { id: 'triceps_1_rope_pushdown', name: 'Triceps Rope Pushdown', muscle: 'Triceps', image: 'exercises/videos/triceps_videos/1 Triceps Rope Pushdown.mp4', mediaType: 'video' },
+        { id: 'triceps_2_pressdown', name: 'Triceps Pressdown', muscle: 'Triceps', image: 'exercises/videos/triceps_videos/2 Triceps Pressdown.mp4', mediaType: 'video' },
+        { id: 'triceps_3_pushdown', name: 'Triceps Pushdown', muscle: 'Triceps', image: 'exercises/videos/triceps_videos/3 Triceps Pushdown.mp4', mediaType: 'video' },
+        { id: 'triceps_4_reverse_grip_pushdown', name: 'Reverse Grip Triceps Pushdown', muscle: 'Triceps', image: 'exercises/videos/triceps_videos/4 Reverse Grip Triceps Pushdown.mp4', mediaType: 'video' },
+        { id: 'triceps_5_single_arm_pushdown_cable', name: 'Single Arm Triceps Pushdown (Cable)', muscle: 'Triceps', image: 'exercises/videos/triceps_videos/5 Single Arm Triceps Pushdown (Cable).mp4', mediaType: 'video' },
+        { id: 'triceps_6_overhead_extension_cable', name: 'Overhead Triceps Extension (Cable)', muscle: 'Triceps', image: 'exercises/videos/triceps_videos/6 Overhead Triceps Extension (Cable).mp4', mediaType: 'video' },
+        { id: 'triceps_7_extension_cable', name: 'Triceps Extension (Cable)', muscle: 'Triceps', image: 'exercises/videos/triceps_videos/7 Triceps Extension (Cable).mp4', mediaType: 'video' },
+        { id: 'triceps_8_extension_dumbbell', name: 'Triceps Extension (Dumbbell)', muscle: 'Triceps', image: 'exercises/videos/triceps_videos/8 Triceps Extension (Dumbbell).mp4', mediaType: 'video' },
+        { id: 'triceps_9_extension_barbell', name: 'Triceps Extension (Barbell)', muscle: 'Triceps', image: 'exercises/videos/triceps_videos/9 Triceps Extension (Barbell).mp4', mediaType: 'video' },
+        { id: 'triceps_10_single_arm_extension_dumbbell', name: 'Single Arm Tricep Extension (Dumbbell)', muscle: 'Triceps', image: 'exercises/videos/triceps_videos/10 Single Arm Tricep Extension (Dumbbell).mp4', mediaType: 'video' },
+        { id: 'triceps_11_skullcrusher_barbell', name: 'Skullcrusher (Barbell)', muscle: 'Triceps', image: 'exercises/videos/triceps_videos/11 Skullcrusher (Barbell).mp4', mediaType: 'video' },
+        { id: 'triceps_12_skullcrusher_dumbbell', name: 'Skullcrusher (Dumbbell)', muscle: 'Triceps', image: 'exercises/videos/triceps_videos/12 Skullcrusher (Dumbbell).mp4', mediaType: 'video' },
+        { id: 'triceps_13_kickback_cable', name: 'Triceps Kickback (Cable)', muscle: 'Triceps', image: 'exercises/videos/triceps_videos/13 Triceps Kickback (Cable).mp4', mediaType: 'video' },
+        { id: 'triceps_14_kickback_dumbbell', name: 'Triceps Kickback (Dumbbell)', muscle: 'Triceps', image: 'exercises/videos/triceps_videos/14 Triceps Kickback (Dumbbell).mp4', mediaType: 'video' },
+        { id: 'triceps_15_dip_assisted', name: 'Triceps Dip (Assisted)', muscle: 'Triceps', image: 'exercises/videos/triceps_videos/15 Triceps Dip (Assisted).mp4', mediaType: 'video' },
+        { id: 'triceps_dip', name: 'Triceps Dip', muscle: 'Triceps', image: 'exercises/videos/triceps_videos/16 Triceps Dip.mp4', mediaType: 'video', bodyweightRepsOnly: true },
+        { id: 'triceps_17_dip_weighted', name: 'Triceps Dip (Weighted)', muscle: 'Triceps', image: 'exercises/videos/triceps_videos/17 Triceps Dip (Weighted).mp4', mediaType: 'video' },
+        { id: 'triceps_18_seated_dip_machine', name: 'Seated Dip Machine', muscle: 'Triceps', image: 'exercises/videos/triceps_videos/18 Seated Dip Machine.mp4', mediaType: 'video' },
+        { id: 'triceps_19_seated_triceps_press', name: 'Seated Triceps Press', muscle: 'Triceps', image: 'exercises/videos/triceps_videos/19 Seated Triceps Press.mp4', mediaType: 'video' }
+      ],
       forearms: []
     };
 
@@ -1224,9 +1296,11 @@
       const hasDrops = raw.hasDrops !== undefined
         ? Boolean(raw.hasDrops)
         : (Boolean(raw.dropEnabled) || dropSets.length > 0);
+      const bodyweightRepsOnly = Boolean(raw.bodyweightRepsOnly) || isBodyweightRepsOnlyExercise(raw);
       return {
         ...raw,
-        weight: Number(raw.weight) || 0,
+        bodyweightRepsOnly,
+        weight: bodyweightRepsOnly ? 0 : (Number(raw.weight) || 0),
         reps: Number(raw.reps) || 0,
         hasDrops,
         dropSets
@@ -1283,6 +1357,10 @@
     const modalTitle = document.getElementById('modalTitle');
     const exerciseForm = document.getElementById('exerciseForm');
     const exNameInput = document.getElementById('exName');
+    const modalWeightRepsRow = document.getElementById('modalWeightRepsRow');
+    const modalWeightGroup = document.getElementById('modalWeightGroup');
+    const exWeightInput = document.getElementById('exWeight');
+    const exRepsInput = document.getElementById('exReps');
     const exMediaFile = document.getElementById('exMediaFile');
     const imageCirclePlaceholder = document.getElementById('imageCirclePlaceholder');
     const mediaPreviewImg = document.getElementById('mediaPreviewImg');
@@ -1423,6 +1501,19 @@
         mediaPreviewVideo.classList.add('hidden');
         mediaPreviewImg.src = safeSrc;
         mediaPreviewImg.classList.remove('hidden');
+      }
+    }
+
+    function syncModalWeightVisibility(isRepsOnly) {
+      if (isRepsOnly) {
+        modalWeightGroup.classList.add('hidden');
+        exWeightInput.required = false;
+        exWeightInput.value = 0;
+        modalWeightRepsRow.style.gridTemplateColumns = '1fr';
+      } else {
+        modalWeightGroup.classList.remove('hidden');
+        exWeightInput.required = true;
+        modalWeightRepsRow.style.gridTemplateColumns = '1fr 1fr';
       }
     }
 
@@ -1876,7 +1967,7 @@
                 <div class="library-name">${safeName}</div>
                 <div class="library-muscle">${safeMuscle}</div>
               </div>
-              <button type="button" class="btn btn-primary btn-sm" onclick="addPresetToSplit('${escapeHTML(p.id)}')">+ Add</button>
+              <button type="button" class="btn-lib-add" onclick="addPresetToSplit('${escapeHTML(p.id)}')" title="Add exercise">+</button>
             </div>
           `;
         }).join('');
@@ -1900,6 +1991,7 @@
       const minOrder = inSplit.reduce((m, ex) => typeof ex.order === 'number' ? Math.min(m, ex.order) : m, 1);
       const order = minOrder - 1;
       const id = 'ex_' + Date.now();
+      const bodyweightRepsOnly = Boolean(preset.bodyweightRepsOnly) || isBodyweightRepsOnlyExercise(preset);
 
       const newEx = {
         id,
@@ -1907,7 +1999,8 @@
         name: preset.name,
         image: preset.image || '',
         mediaType: preset.mediaType || getMediaType(preset.image),
-        weight: 10,
+        bodyweightRepsOnly,
+        weight: bodyweightRepsOnly ? 0 : 10,
         reps: 10,
         hasDrops: false,
         dropSets: [],
@@ -1931,6 +2024,7 @@
               name: newEx.name,
               image: newEx.image,
               mediaType: newEx.mediaType,
+              bodyweightRepsOnly,
               weight: newEx.weight,
               reps: newEx.reps,
               hasDrops: false,
@@ -1953,6 +2047,7 @@
       modalTitle.textContent = 'Create Custom Exercise';
       saveExBtn.textContent = 'Create Exercise';
       exerciseForm.reset();
+      syncModalWeightVisibility(false);
       draftMedia = { src: '', type: 'none' };
       renderModalMediaPreview();
       draftModalDrops = [];
@@ -1969,6 +2064,7 @@
       if (!currentUser) return;
       const ex = exercises.find(item => item.id === id);
       if (!ex) return;
+      if (field === 'weight' && isBodyweightRepsOnlyExercise(ex)) return;
       const next = Math.max(0, Math.round(((Number(ex[field]) || 0) + delta) * 100) / 100);
       const now = new Date().toISOString();
 
@@ -1994,6 +2090,7 @@
       if (!currentUser) return;
       const ex = exercises.find(item => item.id === id);
       if (!ex) return;
+      if (field === 'weight' && isBodyweightRepsOnlyExercise(ex)) return;
       const val = parseFloat(rawValue);
       const safeVal = isNaN(val) ? 0 : Math.max(0, val);
       const now = new Date().toISOString();
@@ -2026,7 +2123,7 @@
       ex.hasDrops = true;
       ex.dropSets = normalized.dropSets.length > 0
         ? normalized.dropSets
-        : [{ weight: Math.max(0, Math.round(((Number(normalized.weight) || 10) - 2.5) * 100) / 100), reps: Number(normalized.reps) || 10 }];
+        : [{ weight: normalized.bodyweightRepsOnly ? 0 : Math.max(0, Math.round(((Number(normalized.weight) || 10) - 2.5) * 100) / 100), reps: Number(normalized.reps) || 10 }];
       ex.updatedAt = new Date().toISOString();
       saveLocalCache();
       renderExercises();
@@ -2047,7 +2144,7 @@
       const prev = normalized.dropSets[normalized.dropSets.length - 1];
       ex.hasDrops = true;
       ex.dropSets = [...normalized.dropSets, {
-        weight: prev ? prev.weight : Math.max(0, (Number(normalized.weight) || 0) - 2.5),
+        weight: normalized.bodyweightRepsOnly ? 0 : (prev ? prev.weight : Math.max(0, (Number(normalized.weight) || 0) - 2.5)),
         reps: prev ? prev.reps : (Number(normalized.reps) || 10)
       }];
       ex.updatedAt = new Date().toISOString();
@@ -2154,8 +2251,8 @@
       if (exHasDrops.checked) {
         modalDropsContainer.classList.remove('hidden');
         if (draftModalDrops.length === 0) {
-          const baseW = Math.max(0, (parseFloat(document.getElementById('exWeight').value) || 10) - 2.5);
-          const baseR = parseInt(document.getElementById('exReps').value, 10) || 10;
+          const baseW = Math.max(0, (parseFloat(exWeightInput.value) || 10) - 2.5);
+          const baseR = parseInt(exRepsInput.value, 10) || 10;
           draftModalDrops.push({ weight: baseW, reps: baseR });
         }
         renderModalDrops();
@@ -2181,8 +2278,9 @@
 
       exerciseForm.reset();
       exNameInput.value = ex.name;
-      document.getElementById('exWeight').value = ex.weight;
-      document.getElementById('exReps').value = ex.reps;
+      syncModalWeightVisibility(ex.bodyweightRepsOnly);
+      exWeightInput.value = ex.weight;
+      exRepsInput.value = ex.reps;
 
       draftMedia = { src: ex.image || '', type: getMediaType(ex.image, ex.mediaType) };
       renderModalMediaPreview();
@@ -2342,6 +2440,7 @@
         const safeSrc = escapeHTML(getEncodedMediaSrc(ex.image));
         const safeName = escapeHTML(ex.name);
         const dropCount = ex.dropSets.length;
+        const isRepsOnly = ex.bodyweightRepsOnly;
 
         let mediaHtml = `<div class="exercise-media-wrap">💪</div>`;
         if (mType === 'video') {
@@ -2357,6 +2456,27 @@
             </div>
           `;
         }
+
+        const weightBoxHtml = isRepsOnly ? '' : `
+            <div class="stat-box">
+              <div class="stat-header">
+                <span class="stat-label">Weight</span>
+                <div class="stat-input-wrap">
+                  <input type="number" step="any" min="0" autocomplete="one-time-code" class="stat-input" data-ex-id="${ex.id}" data-field="weight" value="${ex.weight}" oninput="setDirectValue('${ex.id}', 'weight', this.value)" />
+                  <span class="stat-unit">kg</span>
+                </div>
+              </div>
+              <div class="quick-btns">
+                <button class="q-btn minus" onclick="adjustValue('${ex.id}', 'weight', -5)">-5</button>
+                <button class="q-btn minus" onclick="adjustValue('${ex.id}', 'weight', -2.5)">-2.5</button>
+                <button class="q-btn minus" onclick="adjustValue('${ex.id}', 'weight', -1)">-1</button>
+                <button class="q-btn plus" onclick="adjustValue('${ex.id}', 'weight', 1)">+1</button>
+                <button class="q-btn plus" onclick="adjustValue('${ex.id}', 'weight', 2.5)">+2.5</button>
+                <button class="q-btn plus" onclick="adjustValue('${ex.id}', 'weight', 5)">+5</button>
+                <button class="q-btn plus" onclick="adjustValue('${ex.id}', 'weight', 10)">+10</button>
+              </div>
+            </div>
+        `;
 
         return `
         <div class="exercise-card" data-drag-id="${ex.id}">
@@ -2376,24 +2496,7 @@
           </div>
 
           <div class="controls-body">
-            <div class="stat-box">
-              <div class="stat-header">
-                <span class="stat-label">Weight</span>
-                <div class="stat-input-wrap">
-                  <input type="number" step="any" min="0" autocomplete="one-time-code" class="stat-input" data-ex-id="${ex.id}" data-field="weight" value="${ex.weight}" oninput="setDirectValue('${ex.id}', 'weight', this.value)" />
-                  <span class="stat-unit">kg</span>
-                </div>
-              </div>
-              <div class="quick-btns">
-                <button class="q-btn minus" onclick="adjustValue('${ex.id}', 'weight', -5)">-5</button>
-                <button class="q-btn minus" onclick="adjustValue('${ex.id}', 'weight', -2.5)">-2.5</button>
-                <button class="q-btn minus" onclick="adjustValue('${ex.id}', 'weight', -1)">-1</button>
-                <button class="q-btn plus" onclick="adjustValue('${ex.id}', 'weight', 1)">+1</button>
-                <button class="q-btn plus" onclick="adjustValue('${ex.id}', 'weight', 2.5)">+2.5</button>
-                <button class="q-btn plus" onclick="adjustValue('${ex.id}', 'weight', 5)">+5</button>
-                <button class="q-btn plus" onclick="adjustValue('${ex.id}', 'weight', 10)">+10</button>
-              </div>
-            </div>
+            ${weightBoxHtml}
 
             <div class="stat-box">
               <div class="stat-header">
@@ -2521,8 +2624,15 @@
       try {
         const targetSplitId = getEffectiveTargetSplitId();
         const name = exNameInput.value.trim();
-        const weight = parseFloat(document.getElementById('exWeight').value) || 0;
-        const reps = parseInt(document.getElementById('exReps').value, 10) || 0;
+        if (!name) throw new Error('Exercise name is required.');
+
+        const existingEx = isEditing ? exercises.find(item => item.id === editingExerciseId) : null;
+        const bodyweightRepsOnly = existingEx
+          ? (Boolean(existingEx.bodyweightRepsOnly) || isBodyweightRepsOnlyExercise(existingEx.id, name))
+          : isBodyweightRepsOnlyExercise('', name);
+
+        const weight = bodyweightRepsOnly ? 0 : (parseFloat(exWeightInput.value) || 0);
+        const reps = parseInt(exRepsInput.value, 10) || 0;
         const hasDrops = Boolean(exHasDrops.checked);
         const dropSets = hasDrops
           ? draftModalDrops.map(d => ({
@@ -2533,15 +2643,13 @@
         const serializedDrops = JSON.stringify(dropSets);
         const now = new Date().toISOString();
 
-        if (!name) throw new Error('Exercise name is required.');
-
         if (isEditing) {
-          const existingEx = exercises.find(item => item.id === editingExerciseId);
           if (existingEx) {
             Object.assign(existingEx, {
               name,
               image: draftMedia.src || '',
               mediaType: draftMedia.src ? getMediaType(draftMedia.src, draftMedia.type) : 'none',
+              bodyweightRepsOnly,
               weight,
               reps,
               hasDrops,
@@ -2557,6 +2665,7 @@
             name,
             image: draftMedia.src || '',
             mediaType: draftMedia.src ? getMediaType(draftMedia.src, draftMedia.type) : 'none',
+            bodyweightRepsOnly,
             weight,
             reps,
             hasDrops,
@@ -2582,6 +2691,7 @@
             name,
             image: draftMedia.src || '',
             mediaType: draftMedia.src ? getMediaType(draftMedia.src, draftMedia.type) : 'none',
+            bodyweightRepsOnly,
             weight,
             reps,
             hasDrops,
@@ -2602,6 +2712,7 @@
                 name,
                 image: newEx.image,
                 mediaType: newEx.mediaType,
+                bodyweightRepsOnly,
                 weight,
                 reps,
                 hasDrops,
