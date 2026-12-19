@@ -117,6 +117,8 @@
       margin: 0;
       padding: 0;
       -webkit-tap-highlight-color: transparent;
+      font-feature-settings: "zero" 0;
+      font-variant-numeric: normal;
     }
 
     html {
@@ -157,7 +159,8 @@
     .font-display { font-family: 'Space Grotesk', 'Inter', sans-serif; }
     .font-mono {
       font-family: 'JetBrains Mono', ui-monospace, monospace;
-      font-variant-numeric: tabular-nums;
+      font-variant-numeric: tabular-nums lining-nums;
+      font-feature-settings: "zero" 0;
     }
 
     .hidden { display: none !important; }
@@ -281,24 +284,6 @@
     .btn-google:hover { opacity: 0.92; }
     .btn-google:active { transform: scale(0.985); }
     .btn-google:disabled { opacity: 0.5; cursor: not-allowed; }
-
-    .auth-demo-link {
-      display: inline-block;
-      margin-top: 18px;
-      background: transparent;
-      border: none;
-      color: var(--text-muted);
-      font-size: 0.82rem;
-      font-weight: 500;
-      cursor: pointer;
-      padding: 6px 10px;
-      border-radius: 8px;
-      transition: color 0.16s ease, background 0.16s ease;
-    }
-    .auth-demo-link:hover {
-      color: var(--text);
-      background: var(--surface-2);
-    }
 
     /* ============================================================
 4. ULTRA-CLEAN STICKY HEADER (60px)
@@ -494,10 +479,12 @@
     }
 
     .timer-readout {
-      font-family: 'JetBrains Mono', monospace;
+      font-family: 'Inter', sans-serif;
       font-size: 1.55rem;
       font-weight: 700;
       letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums lining-nums;
+      font-feature-settings: "zero" 0;
     }
 
     .timer-presets {
@@ -513,9 +500,11 @@
       border: 1px solid var(--border);
       background: var(--surface-2);
       color: var(--text-muted);
-      font-family: 'JetBrains Mono', monospace;
+      font-family: 'Inter', sans-serif;
       font-size: 0.72rem;
       font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      font-feature-settings: "zero" 0;
       cursor: pointer;
       transition: all 0.14s ease;
     }
@@ -669,7 +658,7 @@
     }
 
     .section-kicker {
-      font-family: 'JetBrains Mono', monospace;
+      font-family: 'Inter', sans-serif;
       font-size: 0.68rem;
       font-weight: 600;
       letter-spacing: 0.14em;
@@ -784,20 +773,6 @@
       border-color: var(--border-strong);
     }
 
-    .exercise-card.is-done {
-      border-color: rgba(34, 197, 94, 0.28);
-      opacity: 0.78;
-    }
-    [data-theme="volt"] .exercise-card.is-done {
-      border-color: rgba(200, 241, 53, 0.34);
-    }
-    [data-theme="paper"] .exercise-card.is-done {
-      border-color: rgba(232, 76, 34, 0.34);
-    }
-    [data-theme="titanium"] .exercise-card.is-done {
-      border-color: rgba(212, 149, 90, 0.34);
-    }
-
     .exercise-card.dragging {
       opacity: 0.88;
       transform: scale(1.015);
@@ -884,7 +859,7 @@
       gap: 4px;
       padding: 2px 7px;
       border-radius: 6px;
-      font-family: 'JetBrains Mono', monospace;
+      font-family: 'Inter', sans-serif;
       font-size: 0.64rem;
       font-weight: 600;
       letter-spacing: 0.06em;
@@ -928,10 +903,6 @@
       color: var(--danger);
       background: var(--danger-soft);
     }
-    .icon-action.done-btn.active {
-      color: var(--accent);
-      background: var(--accent-soft);
-    }
 
     .readout-row {
       display: grid;
@@ -957,7 +928,7 @@
     }
 
     .readout-label {
-      font-family: 'JetBrains Mono', monospace;
+      font-family: 'Inter', sans-serif;
       font-size: 0.65rem;
       font-weight: 600;
       letter-spacing: 0.12em;
@@ -981,9 +952,11 @@
       border: none;
       border-bottom: 1.5px solid transparent;
       color: var(--text);
-      font-family: 'JetBrains Mono', monospace;
+      font-family: 'Inter', sans-serif;
       font-size: 2.1rem;
       font-weight: 700;
+      font-variant-numeric: tabular-nums lining-nums;
+      font-feature-settings: "zero" 0;
       text-align: center;
       line-height: 1.1;
       padding: 2px 0;
@@ -999,32 +972,13 @@
       position: absolute;
       right: 0;
       bottom: 6px;
-      font-family: 'JetBrains Mono', monospace;
+      font-family: 'Inter', sans-serif;
       font-size: 0.68rem;
       font-weight: 600;
       letter-spacing: 0.06em;
       color: var(--text-dim);
       text-transform: uppercase;
       pointer-events: none;
-    }
-
-    .micro-stats {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.69rem;
-      font-weight: 500;
-      color: var(--text-muted);
-      margin-top: -6px;
-    }
-    .micro-stats span strong {
-      color: var(--text);
-      font-weight: 600;
-    }
-    .micro-dot {
-      color: var(--text-dim);
     }
 
     .step-group {
@@ -1039,7 +993,7 @@
     }
     .step-row-label {
       width: 24px;
-      font-family: 'JetBrains Mono', monospace;
+      font-family: 'Inter', sans-serif;
       font-size: 0.62rem;
       font-weight: 600;
       letter-spacing: 0.08em;
@@ -1074,9 +1028,11 @@
       border: 1px solid var(--border);
       background: transparent;
       color: var(--text-muted);
-      font-family: 'JetBrains Mono', monospace;
+      font-family: 'Inter', sans-serif;
       font-size: 0.73rem;
       font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      font-feature-settings: "zero" 0;
       cursor: pointer;
       transition: all 0.12s ease;
     }
@@ -1134,7 +1090,7 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      font-family: 'JetBrains Mono', monospace;
+      font-family: 'Inter', sans-serif;
       font-size: 0.68rem;
       font-weight: 600;
       letter-spacing: 0.08em;
@@ -1190,7 +1146,7 @@
       gap: 8px;
     }
     .drop-tag {
-      font-family: 'JetBrains Mono', monospace;
+      font-family: 'Inter', sans-serif;
       font-size: 0.7rem;
       font-weight: 700;
       color: var(--drop);
@@ -1212,9 +1168,11 @@
       border-radius: 7px;
       padding: 3px 4px;
       text-align: center;
-      font-family: 'JetBrains Mono', monospace;
+      font-family: 'Inter', sans-serif;
       font-size: 0.84rem;
       font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      font-feature-settings: "zero" 0;
       color: var(--text);
       outline: none;
     }
@@ -1222,7 +1180,7 @@
       border-color: var(--drop);
     }
     .drop-unit {
-      font-family: 'JetBrains Mono', monospace;
+      font-family: 'Inter', sans-serif;
       font-size: 0.65rem;
       color: var(--text-dim);
     }
@@ -1312,6 +1270,9 @@
       color: var(--text);
       font-size: 0.8rem;
       font-weight: 600;
+      font-family: 'Inter', sans-serif;
+      font-variant-numeric: tabular-nums;
+      font-feature-settings: "zero" 0;
       cursor: pointer;
       padding: 5px 8px;
       border-radius: 999px;
@@ -1479,7 +1440,7 @@
       margin-top: 2px;
     }
     .added-pill {
-      font-family: 'JetBrains Mono', monospace;
+      font-family: 'Inter', sans-serif;
       font-size: 0.6rem;
       font-weight: 600;
       letter-spacing: 0.06em;
@@ -1544,7 +1505,7 @@
     .form-group { margin-bottom: 14px; }
     .form-label {
       display: block;
-      font-family: 'JetBrains Mono', monospace;
+      font-family: 'Inter', sans-serif;
       font-size: 0.68rem;
       font-weight: 600;
       letter-spacing: 0.08em;
@@ -1563,6 +1524,7 @@
       font-size: 0.94rem;
       outline: none;
       transition: border-color 0.15s ease;
+      font-feature-settings: "zero" 0;
     }
     .form-control:focus { border-color: var(--accent); }
 
@@ -1642,8 +1604,10 @@
     }
     .modal-drop-row .form-control {
       height: 36px;
-      font-family: 'JetBrains Mono', monospace;
+      font-family: 'Inter', sans-serif;
       font-size: 0.84rem;
+      font-variant-numeric: tabular-nums;
+      font-feature-settings: "zero" 0;
       text-align: center;
     }
 
@@ -1765,8 +1729,6 @@
         </svg>
         <span>Continue with Google</span>
       </button>
-
-      <button type="button" id="tryDemoBtn" class="auth-demo-link">Try Offline Demo</button>
     </div>
   </div>
 
@@ -1867,13 +1829,6 @@
               <path d="M14 11v6"></path>
             </svg>
           </button>
-          <button type="button" id="openLibraryBtn" class="btn btn-accent">
-            <svg class="icon" width="15" height="15" viewBox="0 0 24 24">
-              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
-              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
-            </svg>
-            <span>Library</span>
-          </button>
         </div>
       </section>
 
@@ -1883,7 +1838,7 @@
 
     <!-- Floating Bottom Action Dock -->
     <div class="bottom-dock" role="toolbar" aria-label="Quick actions">
-      <button type="button" id="dockTimerBtn" class="dock-item font-mono">
+      <button type="button" id="dockTimerBtn" class="dock-item">
         <svg class="icon" width="15" height="15" viewBox="0 0 24 24">
           <circle cx="12" cy="13" r="8"></circle>
           <path d="M12 9v4l2.5 2.5"></path>
@@ -1976,11 +1931,11 @@
         <div id="modalWeightRepsRow" class="form-row">
           <div id="modalWeightGroup" class="form-group">
             <label class="form-label" for="exWeight">Weight (kg)</label>
-            <input type="number" id="exWeight" class="form-control font-mono" step="any" min="0" value="20" required />
+            <input type="number" id="exWeight" class="form-control" step="any" min="0" value="20" required />
           </div>
           <div class="form-group">
             <label class="form-label" for="exReps">Reps</label>
-            <input type="number" id="exReps" class="form-control font-mono" min="0" value="10" required />
+            <input type="number" id="exReps" class="form-control" min="0" value="10" required />
           </div>
         </div>
 
@@ -2095,7 +2050,6 @@
       legs: `<svg class="icon" width="15" height="15" viewBox="0 0 24 24"><path d="M9 3v8l3 4-2 6"/><path d="M15 3v8l-3 4 2 6"/></svg>`,
       default: `<svg class="icon" width="15" height="15" viewBox="0 0 24 24"><rect x="3" y="8" width="3" height="8" rx="1"/><rect x="18" y="8" width="3" height="8" rx="1"/><line x1="6" y1="12" x2="18" y2="12"/></svg>`,
       plus: `<svg class="icon" width="16" height="16" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>`,
-      check: `<svg class="icon" width="15" height="15" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>`,
       edit: `<svg class="icon" width="14" height="14" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>`,
       trash: `<svg class="icon" width="14" height="14" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>`,
       bolt: `<svg class="icon" width="14" height="14" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`,
@@ -2428,9 +2382,6 @@
       legs: localStorage.getItem('active_legs_subsplit_id') || 'quadriceps'
     };
 
-    let doneMap = {};
-    try { doneMap = JSON.parse(localStorage.getItem('iron_done_map') || '{}'); } catch (_) {}
-
     let editingExerciseId = null;
     let draftMedia = { src: '', type: 'none' };
     let draftModalDrops = [];
@@ -2438,10 +2389,6 @@
     let isSyncing = false;
     let isDraggingAny = false;
     let lastDataHash = '';
-
-    function saveDoneMap() {
-      try { localStorage.setItem('iron_done_map', JSON.stringify(doneMap)); } catch (_) {}
-    }
 
     function showToast(msg) {
       const el = document.getElementById('toast');
@@ -3147,9 +3094,7 @@
       const filtered = exercises.filter(ex => ex.splitId === targetSplitId);
       const hasExercises = filtered.length > 0;
 
-      const openLibBtn = document.getElementById('openLibraryBtn');
       const dockLibBtn = document.getElementById('dockLibraryBtn');
-      if (openLibBtn) openLibBtn.classList.toggle('hidden', !hasExercises);
       if (dockLibBtn) dockLibBtn.classList.toggle('hidden', !hasExercises);
 
       if (!hasExercises) {
@@ -3179,11 +3124,8 @@
 
       exercisesGrid.innerHTML = filtered.map(raw => {
         const ex = normalizeExercise(raw);
-        const isDone = Boolean(doneMap[ex.id]);
         const isBW = ex.bodyweightRepsOnly;
         const dropCount = ex.dropSets.length;
-        const vol = isBW ? 0 : Math.round(ex.weight * ex.reps);
-        const e1rm = (!isBW && ex.weight > 0 && ex.reps > 0) ? (ex.weight * (1 + ex.reps / 30)).toFixed(1) : '—';
 
         const chips = [];
         if (isBW) chips.push(`<span class="chip chip-bw">Bodyweight</span>`);
@@ -3216,11 +3158,6 @@
               </div>
             </div>
           </div>
-          <div class="micro-stats">
-            <span>VOL <strong id="vol_${ex.id}">${vol.toLocaleString()} KG</strong></span>
-            <span class="micro-dot">•</span>
-            <span>e1RM <strong id="e1rm_${ex.id}">${e1rm === '—' ? '—' : `${e1rm} KG`}</strong></span>
-          </div>
         `;
 
         const weightStepRow = isBW ? '' : `
@@ -3240,7 +3177,7 @@
         `;
 
         return `
-          <article class="exercise-card ${isDone ? 'is-done' : ''}" data-drag-id="${ex.id}">
+          <article class="exercise-card" data-drag-id="${ex.id}">
             <div class="card-head" title="Long-press to reorder">
               <div class="media-squircle" onclick="openLightboxById('${ex.id}')">
                 ${renderMediaHtml(ex)}
@@ -3253,9 +3190,6 @@
                 </div>
               </div>
               <div class="card-actions">
-                <button type="button" class="icon-action done-btn ${isDone ? 'active' : ''}" onclick="toggleExerciseDone('${ex.id}')" title="Mark set done">
-                  ${ICONS.check}
-                </button>
                 <button type="button" class="icon-action" onclick="openEditExerciseModal('${ex.id}')" title="Edit">
                   ${ICONS.edit}
                 </button>
@@ -3308,13 +3242,6 @@
       });
     }
 
-    window.toggleExerciseDone = function(id) {
-      if (doneMap[id]) delete doneMap[id];
-      else doneMap[id] = true;
-      saveDoneMap();
-      renderExercises();
-    };
-
     window.adjustValue = async function(id, field, delta) {
       const ex = exercises.find(item => item.id === id);
       if (!ex) return;
@@ -3347,11 +3274,6 @@
       ex[field] = isNaN(val) ? 0 : Math.max(0, val);
       ex.updatedAt = new Date().toISOString();
       saveLocalCache();
-
-      const volEl = document.getElementById(`vol_${id}`);
-      if (volEl) volEl.textContent = `${Math.round(ex.weight * ex.reps).toLocaleString()} KG`;
-      const e1rmEl = document.getElementById(`e1rm_${id}`);
-      if (e1rmEl) e1rmEl.textContent = (ex.weight > 0 && ex.reps > 0) ? `${(ex.weight * (1 + ex.reps / 30)).toFixed(1)} KG` : '—';
 
       if (!isDemoMode && currentUser) {
         clearTimeout(typingTimers[`${id}_${field}`]);
@@ -3501,8 +3423,6 @@
       });
       if (!ok) return;
       exercises = exercises.filter(item => item.id !== id);
-      delete doneMap[id];
-      saveDoneMap();
       saveLocalCache();
       renderExercises();
       if (!isDemoMode && currentUser) {
@@ -3570,7 +3490,6 @@
     };
 
     librarySearchInput.addEventListener('input', renderLibraryRows);
-    document.getElementById('openLibraryBtn').addEventListener('click', window.openLibraryModal);
     document.getElementById('dockLibraryBtn').addEventListener('click', window.openLibraryModal);
     document.getElementById('closeLibraryBtn').addEventListener('click', () => libraryModal.classList.remove('open'));
     libraryModal.addEventListener('click', (e) => { if (e.target === libraryModal) libraryModal.classList.remove('open'); });
@@ -3872,8 +3791,6 @@
         if (document.visibilityState === 'visible' && !isDraggingAny) syncFromCloud(false);
       }, 15000);
     }
-
-    document.getElementById('tryDemoBtn').addEventListener('click', bootDemoApp);
 
     document.getElementById('syncBadge').addEventListener('click', () => {
       if (isDemoMode) {
