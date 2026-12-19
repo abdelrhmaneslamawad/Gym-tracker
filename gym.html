@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="theme-color" content="#F6F5F2" />
   <title>Gym Tracker</title>
   <meta name="apple-mobile-web-app-title" content="Gym Tracker" />
@@ -21,11 +21,11 @@
       /* 10% لون التمييز الأساسي (Teal) */
       --primary: #0F766E;
       --primary-hover: #0D5F59;
-      
+
       --success: #0F766E;
       --danger: #DC2626;
       --drop: #D97706;
-      
+
       /* ألوان النصوص بوضوح عالي وتباين مريح */
       --text: #1C1917;
       --text-muted: #57534E;
@@ -49,7 +49,7 @@
 
     .hidden { display: none !important; }
 
-    /* Loading & Bouncing Blue Dots */
+    /* Loading & Bouncing Dots */
     .center-screen {
       min-height: 100vh;
       display: flex;
@@ -80,7 +80,7 @@
       height: 9px;
       border-radius: 50%;
       background-color: var(--primary);
-      box-shadow: 0 0 10px rgba(59, 130, 246, 0.75);
+      box-shadow: 0 0 10px rgba(15, 118, 110, 0.35);
       display: inline-block;
       animation: dotBounce 0.9s infinite ease-in-out;
     }
@@ -101,6 +101,7 @@
       padding: 28px 22px;
       width: 100%;
       max-width: 390px;
+      box-shadow: 0 4px 16px rgba(28, 25, 23, 0.05);
     }
 
     .auth-card h1 {
@@ -118,9 +119,9 @@
 
     .btn-google {
       width: 100%;
-      background: #ffffff;
-      color: #0f172a;
-      border: none;
+      background: #FFFFFF;
+      color: #1C1917;
+      border: 1px solid var(--border);
       border-radius: 10px;
       padding: 12px 16px;
       font-size: 0.95rem;
@@ -130,16 +131,17 @@
       align-items: center;
       justify-content: center;
       gap: 10px;
-      transition: transform 0.1s, opacity 0.2s;
+      transition: transform 0.1s, opacity 0.2s, background 0.2s;
     }
 
+    .btn-google:hover { background: var(--bg); }
     .btn-google:active { transform: scale(0.98); }
     .btn-google:disabled { opacity: 0.6; cursor: not-allowed; }
 
     .error-msg {
-      background: rgba(239, 68, 68, 0.15);
-      border: 1px solid rgba(239, 68, 68, 0.4);
-      color: #fca5a5;
+      background: rgba(220, 38, 38, 0.1);
+      border: 1px solid rgba(220, 38, 38, 0.35);
+      color: #B91C1C;
       padding: 10px 12px;
       border-radius: 10px;
       font-size: 0.85rem;
@@ -150,7 +152,7 @@
 
     /* Header */
     header {
-      background: rgba(15, 23, 42, 0.9);
+      background: rgba(246, 245, 242, 0.92);
       backdrop-filter: blur(10px);
       position: sticky;
       top: 0;
@@ -178,11 +180,12 @@
 
     .sync-badge {
       font-size: 0.78rem;
-      color: var(--success);
-      background: rgba(16, 185, 129, 0.15);
+      color: var(--primary);
+      background: rgba(15, 118, 110, 0.12);
       padding: 4px 10px;
       border-radius: 20px;
       cursor: pointer;
+      font-weight: 600;
     }
 
     /* Muscle Splits Tabs */
@@ -207,7 +210,7 @@
       overflow-x: auto;
       scrollbar-width: none;
       border-bottom: 1px solid var(--border);
-      background: rgba(15, 23, 42, 0.75);
+      background: rgba(246, 245, 242, 0.85);
       user-select: none;
       -webkit-user-select: none;
     }
@@ -233,7 +236,7 @@
     .split-tab.sub-tab {
       padding: 7px 14px;
       font-size: 0.88rem;
-      background: rgba(30, 41, 59, 0.75);
+      background: #FFFFFF;
     }
 
     .split-tab.active {
@@ -249,16 +252,16 @@
     }
 
     .split-tab.dragging {
-      opacity: 0.75;
+      opacity: 0.85;
       transform: scale(1.06);
       border-color: var(--primary);
-      box-shadow: 0 8px 20px rgba(59, 130, 246, 0.35);
+      box-shadow: 0 8px 20px rgba(15, 118, 110, 0.22);
       z-index: 10;
     }
 
     .split-tab.drag-over {
-      border-color: var(--success);
-      box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.45);
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(15, 118, 110, 0.35);
     }
 
     /* Main Container */
@@ -341,7 +344,7 @@
 
     .btn-ghost:hover {
       color: var(--text);
-      background: rgba(148, 163, 184, 0.14);
+      background: rgba(87, 83, 78, 0.1);
     }
 
     .btn-danger-ghost {
@@ -353,7 +356,7 @@
 
     .btn-danger-ghost:hover {
       color: var(--danger);
-      background: rgba(239, 68, 68, 0.1);
+      background: rgba(220, 38, 38, 0.1);
     }
 
     /* Exercises Grid */
@@ -370,21 +373,22 @@
       overflow: hidden;
       display: flex;
       flex-direction: column;
+      box-shadow: 0 2px 8px rgba(28, 25, 23, 0.04);
       transition: transform 0.15s, border-color 0.2s, box-shadow 0.2s, opacity 0.2s;
       touch-action: pan-y;
     }
 
     .exercise-card.dragging {
-      opacity: 0.8;
+      opacity: 0.88;
       transform: scale(1.02);
       border-color: var(--primary);
-      box-shadow: 0 12px 28px rgba(59, 130, 246, 0.32);
+      box-shadow: 0 12px 28px rgba(15, 118, 110, 0.2);
       z-index: 10;
     }
 
     .exercise-card.drag-over {
-      border-color: var(--success);
-      box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.45);
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(15, 118, 110, 0.35);
     }
 
     .card-top {
@@ -403,7 +407,7 @@
       height: 78px;
       border-radius: 50%;
       overflow: hidden;
-      background: #f1f5f9;
+      background: #EAE8E3;
       border: 1px solid var(--border);
       flex-shrink: 0;
       display: flex;
@@ -440,9 +444,9 @@
     .drop-pill {
       font-size: 0.7rem;
       font-weight: 800;
-      color: #fcd34d;
-      background: rgba(245, 158, 11, 0.16);
-      border: 1px solid rgba(245, 158, 11, 0.4);
+      color: #B45309;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(217, 119, 6, 0.35);
       padding: 2px 7px;
       border-radius: 999px;
     }
@@ -467,7 +471,7 @@
     }
 
     .stat-box {
-      background: rgba(15, 23, 42, 0.55);
+      background: #F6F5F2;
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 10px 12px;
@@ -495,9 +499,9 @@
 
     .stat-input {
       width: 115px;
-      background: var(--surface);
+      background: #FFFFFF;
       border: 1px solid var(--primary);
-      color: #fff;
+      color: var(--text);
       font-size: 1.25rem;
       font-weight: 800;
       text-align: center;
@@ -510,7 +514,7 @@
       width: 78px;
       font-size: 1rem;
       padding: 4px 6px;
-      border-color: rgba(245, 158, 11, 0.75);
+      border-color: rgba(217, 119, 6, 0.65);
     }
 
     .stat-unit {
@@ -539,15 +543,15 @@
     }
 
     .q-btn.plus {
-      background: rgba(59, 130, 246, 0.18);
-      border-color: rgba(59, 130, 246, 0.4);
-      color: #93c5fd;
+      background: rgba(15, 118, 110, 0.12);
+      border-color: rgba(15, 118, 110, 0.35);
+      color: #0F766E;
     }
 
     .q-btn.minus {
-      background: rgba(239, 68, 68, 0.12);
-      border-color: rgba(239, 68, 68, 0.3);
-      color: #fca5a5;
+      background: rgba(220, 38, 38, 0.08);
+      border-color: rgba(220, 38, 38, 0.25);
+      color: #DC2626;
     }
 
     .q-btn:active { transform: scale(0.95); }
@@ -555,9 +559,9 @@
     /* Drop Set Optional Section */
     .btn-dropset-optional {
       width: 100%;
-      background: rgba(245, 158, 11, 0.1);
-      border: 1px dashed rgba(245, 158, 11, 0.55);
-      color: #fbbf24;
+      background: rgba(245, 158, 11, 0.08);
+      border: 1px dashed rgba(217, 119, 6, 0.55);
+      color: #B45309;
       border-radius: 10px;
       padding: 8px 12px;
       font-size: 0.86rem;
@@ -571,13 +575,13 @@
     }
 
     .btn-dropset-optional:hover {
-      background: rgba(245, 158, 11, 0.18);
-      border-color: #fbbf24;
+      background: rgba(245, 158, 11, 0.15);
+      border-color: #D97706;
     }
 
     .drops-section {
-      background: rgba(15, 23, 42, 0.45);
-      border: 1px solid rgba(245, 158, 11, 0.32);
+      background: #FDFBF7;
+      border: 1px solid rgba(217, 119, 6, 0.3);
       border-radius: 12px;
       padding: 10px 12px;
       display: flex;
@@ -595,11 +599,11 @@
     .drops-title {
       font-size: 0.85rem;
       font-weight: 800;
-      color: #fcd34d;
+      color: #B45309;
     }
 
     .drop-item {
-      background: rgba(30, 41, 59, 0.8);
+      background: #FFFFFF;
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 9px 10px;
@@ -618,7 +622,7 @@
     .drop-badge {
       font-size: 0.8rem;
       font-weight: 800;
-      color: #fbbf24;
+      color: #B45309;
     }
 
     .drop-fields-row {
@@ -654,7 +658,8 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.82);
+      background: rgba(28, 25, 23, 0.55);
+      backdrop-filter: blur(4px);
       display: none;
       align-items: center;
       justify-content: center;
@@ -673,6 +678,7 @@
       padding: 22px;
       max-height: 92vh;
       overflow-y: auto;
+      box-shadow: 0 20px 50px rgba(28, 25, 23, 0.18);
     }
 
     .modal.library-modal {
@@ -697,7 +703,7 @@
     }
 
     .library-item {
-      background: rgba(15, 23, 42, 0.65);
+      background: #F6F5F2;
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 10px 12px;
@@ -711,8 +717,8 @@
       height: 68px;
       border-radius: 50%;
       overflow: hidden;
-      background: #f8fafc;
-      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: #EAE8E3;
+      border: 1px solid var(--border);
       flex-shrink: 0;
       display: flex;
       align-items: center;
@@ -762,7 +768,7 @@
       width: 96px;
       height: 96px;
       border-radius: 50%;
-      background: rgba(15, 23, 42, 0.8);
+      background: #F6F5F2;
       border: 1.5px solid var(--border);
       display: flex;
       align-items: center;
@@ -850,8 +856,8 @@
     }
 
     .drop-toggle-box {
-      background: rgba(15, 23, 42, 0.55);
-      border: 1px solid rgba(245, 158, 11, 0.32);
+      background: #FDFBF7;
+      border: 1px solid rgba(217, 119, 6, 0.3);
       border-radius: 12px;
       padding: 12px;
       margin-bottom: 14px;
@@ -865,7 +871,7 @@
       cursor: pointer;
       font-size: 0.92rem;
       font-weight: 700;
-      color: #fcd34d;
+      color: #B45309;
       margin: 0;
     }
 
@@ -877,7 +883,7 @@
     }
 
     .modal-drop-row {
-      background: var(--bg);
+      background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 8px 10px;
@@ -914,9 +920,9 @@
       max-width: 92vw;
       max-height: 85vh;
       border-radius: 16px;
-      background: #f8fafc;
+      background: #EAE8E3;
       display: block;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+      box-shadow: 0 20px 50px rgba(28, 25, 23, 0.35);
     }
   </style>
 </head>
@@ -1518,8 +1524,8 @@
 
     function setSyncStatus(text, isWarning = false) {
       syncBadge.textContent = text;
-      syncBadge.style.color = isWarning ? '#fbbf24' : '#10b981';
-      syncBadge.style.background = isWarning ? 'rgba(251, 191, 36, 0.15)' : 'rgba(16, 185, 129, 0.15)';
+      syncBadge.style.color = isWarning ? '#B45309' : '#0F766E';
+      syncBadge.style.background = isWarning ? 'rgba(245, 158, 11, 0.16)' : 'rgba(15, 118, 110, 0.12)';
     }
 
     function saveLocalCache() {
@@ -2367,7 +2373,7 @@
     function renderModalDrops() {
       modalDropsList.innerHTML = draftModalDrops.map((d, idx) => `
         <div class="modal-drop-row">
-          <span style="font-size: 0.78rem; font-weight: 800; color: #fcd34d;">D${idx + 1}</span>
+          <span style="font-size: 0.78rem; font-weight: 800; color: #B45309;">D${idx + 1}</span>
           <input type="number" step="any" min="0" class="form-control" placeholder="kg" value="${d.weight}" oninput="updateModalDropDraft(${idx}, 'weight', this.value)" />
           <input type="number" min="0" class="form-control" placeholder="reps" value="${d.reps}" oninput="updateModalDropDraft(${idx}, 'reps', this.value)" />
           <button type="button" class="btn btn-danger-ghost btn-sm" onclick="removeModalDropDraft(${idx})" title="Remove drop">✕</button>
