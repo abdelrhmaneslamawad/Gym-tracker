@@ -19,7 +19,7 @@
 
   <style>
     /* ============================================================
-1. DESIGN TOKENS & THREE MUSEUM-GRADE THEMES
+       1. DESIGN TOKENS & THREE MUSEUM-GRADE THEMES
        ============================================================ */
     :root,
     [data-theme="volt"] {
@@ -110,7 +110,7 @@
     }
 
     /* ============================================================
-2. GLOBAL RESET & TYPOGRAPHY
+       2. GLOBAL RESET & TYPOGRAPHY (FIXED * SELECTOR)
        ============================================================ */
     * {
       box-sizing: border-box;
@@ -176,7 +176,7 @@
     }
 
     /* ============================================================
-3. LOADING & AUTH SCREENS
+       3. LOADING & AUTH SCREENS
        ============================================================ */
     .center-screen {
       min-height: 100vh;
@@ -286,7 +286,7 @@
     .btn-google:disabled { opacity: 0.5; cursor: not-allowed; }
 
     /* ============================================================
-4. ULTRA-CLEAN STICKY HEADER (60px)
+       4. ULTRA-CLEAN STICKY HEADER (60px)
        ============================================================ */
     .app-header {
       position: sticky;
@@ -522,8 +522,34 @@
       width: 100%;
     }
 
+    .wake-lock-btn {
+      width: 100%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      height: 32px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text-muted);
+      font-size: 0.73rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .wake-lock-btn:hover {
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+    .wake-lock-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
     /* ============================================================
-5. TWO-TIER ARCHITECTURAL NAVIGATION
+       5. TWO-TIER ARCHITECTURAL NAVIGATION
        ============================================================ */
     .nav-shell {
       background: var(--bg);
@@ -630,7 +656,7 @@
     }
 
     /* ============================================================
-6. MAIN CONTAINER & HERO HEADER
+       6. MAIN CONTAINER & HERO HEADER
        ============================================================ */
     .container {
       max-width: 1120px;
@@ -731,7 +757,7 @@
     }
 
     /* ============================================================
-7. INSTRUMENT-GRADE EXERCISE CARDS
+       7. INSTRUMENT-GRADE EXERCISE CARDS
        ============================================================ */
     .exercises-grid {
       display: grid;
@@ -841,6 +867,17 @@
     .card-updated {
       font-size: 0.72rem;
       color: var(--text-dim);
+      background: transparent;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      text-align: left;
+      transition: color 0.14s ease;
+    }
+    .card-updated:hover {
+      color: var(--accent);
+      text-decoration: underline;
+      text-underline-offset: 2px;
     }
 
     .chip {
@@ -1188,7 +1225,7 @@
     }
 
     /* ============================================================
-8. REDESIGNED EMPTY STATE (BLUEPRINT SVG)
+       8. REDESIGNED EMPTY STATE (BLUEPRINT SVG)
        ============================================================ */
     .empty-state {
       grid-column: 1 / -1;
@@ -1230,7 +1267,7 @@
     }
 
     /* ============================================================
-9. FLOATING BOTTOM ACTION DOCK
+       9. FLOATING BOTTOM ACTION DOCK
        ============================================================ */
     .bottom-dock {
       position: fixed;
@@ -1290,7 +1327,7 @@
     .dock-add-btn:active { transform: scale(0.96); }
 
     /* ============================================================
-10. MODALS (LIBRARY, CREATE/EDIT, LIGHTBOX, DIALOG)
+       10. MODALS, BOTTOM SHEET & BACKUP
        ============================================================ */
     .modal-backdrop {
       position: fixed;
@@ -1305,6 +1342,10 @@
       padding: 18px;
     }
     .modal-backdrop.open { display: flex; }
+    .modal-backdrop.sheet-backdrop {
+      align-items: flex-end;
+      padding: 0;
+    }
 
     .modal {
       background: var(--surface);
@@ -1318,6 +1359,74 @@
       box-shadow: var(--shadow-float);
     }
     .modal.library-modal { max-width: 560px; }
+
+    .bottom-sheet {
+      background: var(--surface);
+      border-top: 1px solid var(--border-strong);
+      border-radius: 24px 24px 0 0;
+      width: 100%;
+      max-width: 520px;
+      max-height: 78vh;
+      overflow-y: auto;
+      padding: 14px 22px calc(24px + env(safe-area-inset-bottom, 0px));
+      box-shadow: var(--shadow-float);
+      animation: sheetUp 0.2s ease-out;
+    }
+    @keyframes sheetUp {
+      from { transform: translateY(24px); opacity: 0.6; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .sheet-handle {
+      width: 38px;
+      height: 4px;
+      border-radius: 999px;
+      background: var(--border-strong);
+      margin: 0 auto 14px;
+    }
+    .sparkline-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .sparkline-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 8px;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+    .sparkline-meta strong {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.05rem;
+      color: var(--accent);
+    }
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .history-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 0.84rem;
+    }
+    .history-val {
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+    }
+    .history-date {
+      font-size: 0.72rem;
+      color: var(--text-dim);
+    }
 
     .modal-header {
       display: flex;
@@ -1424,7 +1533,7 @@
       font-weight: 600;
       line-height: 1.25;
     }
-    
+
     .added-pill {
       font-family: 'Inter', sans-serif;
       font-size: 0.6rem;
@@ -1449,7 +1558,11 @@
       justify-content: center;
       cursor: pointer;
       flex-shrink: 0;
-      transition: transform 0.14s ease, filter 0.14s ease;
+      transition: transform 0.14s ease, filter 0.14s ease, background 0.16s ease, color 0.16s ease;
+    }
+    .btn-lib-add.added {
+      background: var(--success-soft);
+      color: var(--success);
     }
     .btn-lib-add:hover { filter: brightness(1.06); transform: scale(1.05); }
     .btn-lib-add:active { transform: scale(0.92); }
@@ -1525,13 +1638,18 @@
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 12px 14px;
-      margin-bottom: 16px;
+      margin-bottom: 12px;
     }
     .toggle-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
       cursor: pointer;
+    }
+    .toggle-row + .toggle-row {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
     }
     .toggle-label-text {
       display: inline-flex;
@@ -1541,10 +1659,14 @@
       font-weight: 600;
       color: var(--drop);
     }
+    .toggle-label-text.neutral {
+      color: var(--text);
+    }
     .switch {
       position: relative;
       width: 40px;
       height: 22px;
+      flex-shrink: 0;
     }
     .switch input { opacity: 0; width: 0; height: 0; }
     .switch-slider {
@@ -1575,6 +1697,13 @@
       transform: translate(18px, -50%);
       background: var(--drop);
     }
+    .switch.accent input:checked + .switch-slider {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+    .switch.accent input:checked + .switch-slider::before {
+      background: var(--accent);
+    }
 
     .modal-drops-list {
       margin-top: 12px;
@@ -1603,6 +1732,26 @@
       margin-top: 18px;
     }
     .modal-actions .btn { flex: 1; }
+
+    .account-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .account-info-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+    .account-info-box strong {
+      color: var(--text);
+      display: block;
+      margin-bottom: 2px;
+    }
 
     .lightbox-backdrop {
       position: fixed;
@@ -1670,6 +1819,10 @@
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.22s ease, transform 0.22s ease;
+      white-space: nowrap;
+      max-width: calc(100vw - 32px);
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .toast.show {
       opacity: 1;
@@ -1715,6 +1868,10 @@
         </svg>
         <span>Continue with Google</span>
       </button>
+
+      <button type="button" id="backToDemoBtn" class="btn btn-ghost hidden" style="width: 100%; margin-top: 10px;">
+        Back to Demo
+      </button>
     </div>
   </div>
 
@@ -1740,16 +1897,15 @@
           <button type="button" class="theme-dot" data-set-theme="titanium" title="Titanium Studio"></button>
         </div>
 
-        <button type="button" id="syncBadge" class="sync-pill" title="Sync status">
+        <button type="button" id="syncBadge" class="sync-pill" title="Sync status — tap to flush & sync">
           <span class="sync-dot"></span>
           <span id="syncText">Demo</span>
         </button>
 
-        <button type="button" id="logoutBtn" class="header-icon-btn" title="Account">
+        <button type="button" id="accountBtn" class="header-icon-btn" title="Account & Backup">
           <svg class="icon" width="15" height="15" viewBox="0 0 24 24">
-            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
-            <polyline points="16 17 21 12 16 7"></polyline>
-            <line x1="21" y1="12" x2="9" y2="12"></line>
+            <circle cx="12" cy="8" r="4"></circle>
+            <path d="M5 20a7 7 0 0 1 14 0"></path>
           </svg>
         </button>
       </div>
@@ -1782,6 +1938,19 @@
           </svg>
         </button>
       </div>
+
+      <button type="button" id="wakeLockBtn" class="wake-lock-btn" title="Keep screen awake during workout">
+        <svg class="icon" width="14" height="14" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="4"></circle>
+          <line x1="12" y1="2" x2="12" y2="5"></line>
+          <line x1="12" y1="19" x2="12" y2="22"></line>
+          <line x1="4.93" y1="4.93" x2="7.05" y2="7.05"></line>
+          <line x1="16.95" y1="16.95" x2="19.07" y2="19.07"></line>
+          <line x1="2" y1="12" x2="5" y2="12"></line>
+          <line x1="19" y1="12" x2="22" y2="12"></line>
+        </svg>
+        <span id="wakeLockText">Keep Screen On</span>
+      </button>
     </div>
 
     <!-- Two-Tier Architectural Navigation -->
@@ -1920,6 +2089,20 @@
 
         <div class="toggle-box">
           <label class="toggle-row">
+            <span class="toggle-label-text neutral">
+              <svg class="icon" width="15" height="15" viewBox="0 0 24 24">
+                <circle cx="12" cy="5" r="2.5"></circle>
+                <path d="M12 8v7l-3 5M12 15l3 5M7 11h10"></path>
+              </svg>
+              <span>Bodyweight (reps only)</span>
+            </span>
+            <span class="switch accent">
+              <input type="checkbox" id="exBodyweight" />
+              <span class="switch-slider"></span>
+            </span>
+          </label>
+
+          <label class="toggle-row">
             <span class="toggle-label-text">
               <svg class="icon" width="15" height="15" viewBox="0 0 24 24">
                 <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
@@ -1945,6 +2128,72 @@
           <button type="submit" id="saveExBtn" class="btn btn-accent">Create Exercise</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- Progress History Bottom Sheet -->
+  <div id="historySheetModal" class="modal-backdrop sheet-backdrop">
+    <div class="bottom-sheet" role="dialog" aria-label="Progress History">
+      <div class="sheet-handle"></div>
+      <div class="modal-header" style="margin-bottom: 12px;">
+        <h3 id="historyTitle">Progress History</h3>
+        <button type="button" id="closeHistoryBtn" class="icon-action" title="Close">
+          <svg class="icon" width="18" height="18" viewBox="0 0 24 24">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div id="historyBody"></div>
+    </div>
+  </div>
+
+  <!-- Account & JSON Backup Modal -->
+  <div id="accountModal" class="modal-backdrop">
+    <div class="modal" style="max-width: 380px;">
+      <div class="modal-header">
+        <h3>Account & Backup</h3>
+        <button type="button" id="closeAccountBtn" class="icon-action" title="Close">
+          <svg class="icon" width="18" height="18" viewBox="0 0 24 24">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div class="account-stack">
+        <div class="account-info-box">
+          <strong id="accountUserLabel">Demo Mode</strong>
+          <span id="accountSyncMeta">Local data only — export a JSON backup anytime.</span>
+        </div>
+
+        <button type="button" id="exportJsonBtn" class="btn btn-secondary">
+          <svg class="icon" width="15" height="15" viewBox="0 0 24 24">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          <span>Export JSON Backup</span>
+        </button>
+
+        <label class="btn btn-secondary" for="importJsonInput" style="cursor: pointer;">
+          <input type="file" id="importJsonInput" accept="application/json,.json" class="hidden" />
+          <svg class="icon" width="15" height="15" viewBox="0 0 24 24">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="17 8 12 3 7 8"></polyline>
+            <line x1="12" y1="3" x2="12" y2="15"></line>
+          </svg>
+          <span>Import JSON Backup</span>
+        </label>
+
+        <button type="button" id="logoutBtn" class="btn btn-ghost" style="color: var(--danger); border-color: rgba(255, 92, 92, 0.25);">
+          <svg class="icon" width="15" height="15" viewBox="0 0 24 24">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+            <polyline points="16 17 21 12 16 7"></polyline>
+            <line x1="21" y1="12" x2="9" y2="12"></line>
+          </svg>
+          <span id="logoutBtnText">Sign In with Google</span>
+        </button>
+      </div>
     </div>
   </div>
 
@@ -2029,6 +2278,7 @@
       legs: `<svg class="icon" width="15" height="15" viewBox="0 0 24 24"><path d="M9 3v8l3 4-2 6"/><path d="M15 3v8l-3 4 2 6"/></svg>`,
       default: `<svg class="icon" width="15" height="15" viewBox="0 0 24 24"><rect x="3" y="8" width="3" height="8" rx="1"/><rect x="18" y="8" width="3" height="8" rx="1"/><line x1="6" y1="12" x2="18" y2="12"/></svg>`,
       plus: `<svg class="icon" width="16" height="16" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>`,
+      check: `<svg class="icon" width="16" height="16" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>`,
       edit: `<svg class="icon" width="14" height="14" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>`,
       trash: `<svg class="icon" width="14" height="14" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>`,
       bolt: `<svg class="icon" width="14" height="14" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`,
@@ -2320,7 +2570,7 @@
         { id: 'triceps_dip_weighted', name: 'Triceps Dip (Weighted)', muscle: 'Triceps', image: 'exercises/videos/triceps_videos/17 Triceps Dip (Weighted).mp4', mediaType: 'video' }
       ],
       forearms: [
-        { id: 'behind_the _back _wrist_curl_barbell', name: 'Behind the Back Wrist Curl (Barbell)', muscle: 'Forearms', image: 'exercises/videos/forearms_videos/1 Behind the Back Wrist Curl (Barbell).mp4', mediaType: 'video' },
+        { id: 'behind_the_back_wrist_curl_barbell', name: 'Behind the Back Wrist Curl (Barbell)', muscle: 'Forearms', image: 'exercises/videos/forearms_videos/1 Behind the Back Wrist Curl (Barbell).mp4', mediaType: 'video' },
         { id: 'seated_wrist_extension_barbell', name: 'Seated Wrist Extension (Barbell)', muscle: 'Forearms', image: 'exercises/videos/forearms_videos/2 Seated Wrist Extension (Barbell).mp4', mediaType: 'video' },
         { id: 'reverse_wrist_curl_dumbbell', name: 'Reverse Wrist Curl (Dumbbell)', muscle: 'Forearms', image: 'exercises/videos/forearms_videos/3 Reverse Wrist Curl (Dumbbell).mp4', mediaType: 'video' },
         { id: 'seated_wrist_curl_barbell', name: 'Seated Wrist Curl (Barbell)', muscle: 'Forearms', image: 'exercises/videos/forearms_videos/4 Seated Wrist Curl (Barbell).mp4', mediaType: 'video' },
@@ -2366,8 +2616,161 @@
     let draftModalDrops = [];
     let pollInterval = null;
     let isSyncing = false;
+    let isFlushingQueue = false;
     let isDraggingAny = false;
     let lastDataHash = '';
+    let libraryVideoObserver = null;
+
+    /* ============================================================
+       OFFLINE pendingOps QUEUE & LOCAL PROGRESS HISTORY
+       ============================================================ */
+    function getPendingOpsKey() {
+      return isDemoMode ? null : (currentUser ? `iron_pending_ops_${currentUser.uid}` : null);
+    }
+
+    function readPendingOps() {
+      const key = getPendingOpsKey();
+      if (!key) return [];
+      try {
+        const arr = JSON.parse(localStorage.getItem(key) || '[]');
+        return Array.isArray(arr) ? arr : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function writePendingOps(ops) {
+      const key = getPendingOpsKey();
+      if (!key) return;
+      try { localStorage.setItem(key, JSON.stringify(ops)); } catch (_) {}
+      updateSyncBadgeFromQueue();
+    }
+
+    function enqueuePendingOp(path, method, body, updatedAt = new Date().toISOString()) {
+      const ops = readPendingOps();
+      ops.push({
+        id: 'op_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+        path,
+        method,
+        body: body || null,
+        updatedAt
+      });
+      ops.sort((a, b) => (a.updatedAt || '').localeCompare(b.updatedAt || ''));
+      writePendingOps(ops);
+    }
+
+    function updateSyncBadgeFromQueue() {
+      if (isDemoMode) {
+        setSyncStatus('Demo', false);
+        return;
+      }
+      const pending = readPendingOps().length;
+      if (pending > 0) {
+        setSyncStatus(navigator.onLine ? `Pending (${pending})` : `Offline (${pending})`, true);
+      } else {
+        setSyncStatus(navigator.onLine ? 'Synced' : 'Offline', !navigator.onLine);
+      }
+    }
+
+    async function firestoreWriteQueued(path, method, bodyObj, updatedAt) {
+      if (isDemoMode || !currentUser) return true;
+      const bodyStr = bodyObj ? JSON.stringify(bodyObj) : null;
+      if (!navigator.onLine) {
+        enqueuePendingOp(path, method, bodyStr, updatedAt);
+        return false;
+      }
+      setSyncStatus('Saving', true);
+      try {
+        await firestoreFetch(path, {
+          method,
+          ...(bodyStr ? { body: bodyStr } : {})
+        });
+        updateSyncBadgeFromQueue();
+        return true;
+      } catch (_) {
+        enqueuePendingOp(path, method, bodyStr, updatedAt);
+        return false;
+      }
+    }
+
+    async function flushPendingOps() {
+      if (isDemoMode || !currentUser || isFlushingQueue) return true;
+      const ops = readPendingOps();
+      if (ops.length === 0) return true;
+      if (!navigator.onLine) {
+        updateSyncBadgeFromQueue();
+        return false;
+      }
+      isFlushingQueue = true;
+      setSyncStatus(`Syncing (${ops.length})`, true);
+      const remaining = [];
+      for (let i = 0; i < ops.length; i++) {
+        const op = ops[i];
+        try {
+          await firestoreFetch(op.path, {
+            method: op.method,
+            ...(op.body ? { body: op.body } : {})
+          });
+        } catch (_) {
+          remaining.push(...ops.slice(i));
+          break;
+        }
+      }
+      writePendingOps(remaining);
+      isFlushingQueue = false;
+      if (remaining.length === 0) {
+        showToast('Offline changes synced');
+        return true;
+      }
+      return false;
+    }
+
+    window.addEventListener('online', () => {
+      syncFromCloud(true);
+    });
+    window.addEventListener('offline', () => {
+      updateSyncBadgeFromQueue();
+    });
+
+    function getHistoryKey() {
+      return isDemoMode ? 'iron_history_demo_v1' : (currentUser ? `iron_history_${currentUser.uid}` : null);
+    }
+
+    function readHistoryMap() {
+      const key = getHistoryKey();
+      if (!key) return {};
+      try {
+        const obj = JSON.parse(localStorage.getItem(key) || '{}');
+        return obj && typeof obj === 'object' ? obj : {};
+      } catch (_) {
+        return {};
+      }
+    }
+
+    function writeHistoryMap(map) {
+      const key = getHistoryKey();
+      if (!key) return;
+      try { localStorage.setItem(key, JSON.stringify(map)); } catch (_) {}
+    }
+
+    function recordExerciseHistory(ex) {
+      if (!ex || !ex.id) return;
+      const map = readHistoryMap();
+      const list = Array.isArray(map[ex.id]) ? map[ex.id] : [];
+      const entry = {
+        weight: ex.bodyweightRepsOnly ? 0 : (Number(ex.weight) || 0),
+        reps: Number(ex.reps) || 0,
+        ts: ex.updatedAt || new Date().toISOString()
+      };
+      const last = list[list.length - 1];
+      if (last && last.weight === entry.weight && last.reps === entry.reps) {
+        last.ts = entry.ts;
+      } else {
+        list.push(entry);
+      }
+      map[ex.id] = list.slice(-10);
+      writeHistoryMap(map);
+    }
 
     function showToast(msg) {
       const el = document.getElementById('toast');
@@ -2453,6 +2856,42 @@
       return /\.(mp4|webm|ogg|mov|m4v)(\b|$)/.test(cleanUrl) ? 'video' : 'image';
     }
 
+    function compressImage(file, maxSize = 640, quality = 0.72) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('READ_FAILED'));
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('IMAGE_LOAD_FAILED'));
+          img.onload = () => {
+            let { width, height } = img;
+            if (width > maxSize || height > maxSize) {
+              if (width >= height) {
+                height = Math.round((height * maxSize) / width);
+                width = maxSize;
+              } else {
+                width = Math.round((width * maxSize) / height);
+                height = maxSize;
+              }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            if (!ctx) return reject(new Error('CANVAS_UNAVAILABLE'));
+            ctx.drawImage(img, 0, 0, width, height);
+            let dataUrl = canvas.toDataURL('image/webp', quality);
+            if (!dataUrl.startsWith('data:image/webp')) {
+              dataUrl = canvas.toDataURL('image/jpeg', quality);
+            }
+            resolve(dataUrl);
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
     function formatRelativeTime(iso) {
       if (!iso) return 'Just now';
       const diffSec = Math.floor((Date.now() - new Date(iso).getTime()) / 1000);
@@ -2480,7 +2919,9 @@
     function normalizeExercise(raw) {
       const dropSets = parseDropSets(raw.dropSets);
       const hasDrops = raw.hasDrops !== undefined ? Boolean(raw.hasDrops) : (Boolean(raw.dropEnabled) || dropSets.length > 0);
-      const bodyweightRepsOnly = Boolean(raw.bodyweightRepsOnly) || isBodyweightRepsOnlyExercise(raw);
+      const bodyweightRepsOnly = raw.bodyweightRepsOnly !== undefined
+        ? Boolean(raw.bodyweightRepsOnly)
+        : isBodyweightRepsOnlyExercise(raw);
       return {
         ...raw,
         bodyweightRepsOnly,
@@ -2600,18 +3041,17 @@
 
     async function persistExerciseDrops(ex) {
       if (isDemoMode || !currentUser || !ex) return;
-      await firestoreFetch(
+      await firestoreWriteQueued(
         `/users/${currentUser.uid}/exercises/${ex.id}?updateMask.fieldPaths=hasDrops&updateMask.fieldPaths=dropSets&updateMask.fieldPaths=updatedAt`,
+        'PATCH',
         {
-          method: 'PATCH',
-          body: JSON.stringify({
-            fields: toFirestoreFields({
-              hasDrops: Boolean(ex.hasDrops),
-              dropSets: JSON.stringify(ex.dropSets || []),
-              updatedAt: ex.updatedAt
-            })
+          fields: toFirestoreFields({
+            hasDrops: Boolean(ex.hasDrops),
+            dropSets: JSON.stringify(ex.dropSets || []),
+            updatedAt: ex.updatedAt
           })
-        }
+        },
+        ex.updatedAt
       );
     }
 
@@ -2619,18 +3059,15 @@
       splits.forEach((s, idx) => { s.order = idx + 1; });
       saveLocalCache();
       if (isDemoMode || !currentUser) return;
-      setSyncStatus('Saving', true);
-      try {
-        await Promise.all(splits.map(s =>
-          firestoreFetch(`/users/${currentUser.uid}/splits/${s.id}?updateMask.fieldPaths=order`, {
-            method: 'PATCH',
-            body: JSON.stringify({ fields: toFirestoreFields({ order: s.order }) })
-          })
-        ));
-        setSyncStatus('Synced', false);
-      } catch (_) {
-        setSyncStatus('Sync Err', true);
-      }
+      const ts = new Date().toISOString();
+      await Promise.all(splits.map(s =>
+        firestoreWriteQueued(
+          `/users/${currentUser.uid}/splits/${s.id}?updateMask.fieldPaths=order`,
+          'PATCH',
+          { fields: toFirestoreFields({ order: s.order }) },
+          ts
+        )
+      ));
     }
 
     async function persistExercisesOrder(splitId) {
@@ -2638,18 +3075,15 @@
       inSplit.forEach((ex, idx) => { ex.order = idx + 1; });
       saveLocalCache();
       if (isDemoMode || !currentUser) return;
-      setSyncStatus('Saving', true);
-      try {
-        await Promise.all(inSplit.map(ex =>
-          firestoreFetch(`/users/${currentUser.uid}/exercises/${ex.id}?updateMask.fieldPaths=order`, {
-            method: 'PATCH',
-            body: JSON.stringify({ fields: toFirestoreFields({ order: ex.order }) })
-          })
-        ));
-        setSyncStatus('Synced', false);
-      } catch (_) {
-        setSyncStatus('Sync Err', true);
-      }
+      const ts = new Date().toISOString();
+      await Promise.all(inSplit.map(ex =>
+        firestoreWriteQueued(
+          `/users/${currentUser.uid}/exercises/${ex.id}?updateMask.fieldPaths=order`,
+          'PATCH',
+          { fields: toFirestoreFields({ order: ex.order }) },
+          ts
+        )
+      ));
     }
 
     async function syncFromCloud(showBadge = false) {
@@ -2657,6 +3091,13 @@
       isSyncing = true;
       if (showBadge) setSyncStatus('Syncing', true);
       try {
+        const flushed = await flushPendingOps();
+        if (!flushed) {
+          // Keep local unsynced changes intact instead of overwriting them
+          isSyncing = false;
+          updateSyncBadgeFromQueue();
+          return;
+        }
         const [splitsRes, exRes] = await Promise.all([
           firestoreFetch(`/users/${currentUser.uid}/splits?pageSize=100`),
           firestoreFetch(`/users/${currentUser.uid}/exercises?pageSize=300`)
@@ -2684,25 +3125,94 @@
           renderSubsplits();
           renderExercises();
         }
-        setSyncStatus('Synced', false);
+        updateSyncBadgeFromQueue();
       } catch (_) {
-        setSyncStatus('Offline', true);
+        updateSyncBadgeFromQueue();
       } finally {
         isSyncing = false;
       }
     }
 
+    /* ============================================================
+       REST TIMER + SCREEN WAKE LOCK
+       ============================================================ */
     const RING_CIRC = 276.46;
     let timerTotal = 90;
     let timerRemaining = 90;
     let timerRunning = false;
     let timerInterval = null;
+    let timerEndAt = null;
+    let sharedAudioCtx = null;
+
+    let wakeLockEnabled = false;
+    let wakeLockSentinel = null;
+
+    function updateWakeLockUI() {
+      const btn = document.getElementById('wakeLockBtn');
+      const txt = document.getElementById('wakeLockText');
+      if (btn) btn.classList.toggle('active', wakeLockEnabled && Boolean(wakeLockSentinel));
+      if (txt) txt.textContent = (wakeLockEnabled && wakeLockSentinel) ? 'Screen Kept On' : 'Keep Screen On';
+    }
+
+    async function acquireWakeLock() {
+      if (!('wakeLock' in navigator)) {
+        showToast('Wake Lock not supported on this browser');
+        wakeLockEnabled = false;
+        updateWakeLockUI();
+        return;
+      }
+      try {
+        wakeLockSentinel = await navigator.wakeLock.request('screen');
+        wakeLockSentinel.addEventListener('release', () => {
+          wakeLockSentinel = null;
+          updateWakeLockUI();
+        });
+        updateWakeLockUI();
+      } catch (_) {
+        wakeLockSentinel = null;
+        updateWakeLockUI();
+      }
+    }
+
+    async function releaseWakeLock() {
+      if (wakeLockSentinel) {
+        try { await wakeLockSentinel.release(); } catch (_) {}
+        wakeLockSentinel = null;
+      }
+      updateWakeLockUI();
+    }
+
+    document.getElementById('wakeLockBtn').addEventListener('click', async () => {
+      wakeLockEnabled = !wakeLockEnabled;
+      if (wakeLockEnabled) {
+        await acquireWakeLock();
+        if (wakeLockSentinel) showToast('Screen will stay on');
+      } else {
+        await releaseWakeLock();
+        showToast('Screen sleep restored');
+      }
+    });
+
+    function ensureAudioContext() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return null;
+        if (!sharedAudioCtx) {
+          sharedAudioCtx = new AudioCtx();
+        }
+        if (sharedAudioCtx.state === 'suspended') {
+          sharedAudioCtx.resume().catch(() => {});
+        }
+        return sharedAudioCtx;
+      } catch (_) {
+        return null;
+      }
+    }
 
     function playChime() {
       try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return;
-        const ctx = new AudioCtx();
+        const ctx = ensureAudioContext();
+        if (!ctx) return;
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
         osc.type = 'sine';
@@ -2740,37 +3250,60 @@
       }
     }
 
+    function syncTimerFromClock() {
+      if (!timerRunning || !timerEndAt) return;
+      const left = Math.max(0, Math.ceil((timerEndAt - Date.now()) / 1000));
+      if (left !== timerRemaining) {
+        timerRemaining = left;
+        updateTimerUI();
+      }
+      if (left <= 0) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        timerRunning = false;
+        timerEndAt = null;
+        timerRemaining = 0;
+        updateTimerUI();
+        playChime();
+        showToast('Rest complete — next set ready');
+      }
+    }
+
     function toggleTimer() {
       if (timerRunning) {
+        syncTimerFromClock();
         clearInterval(timerInterval);
+        timerInterval = null;
         timerRunning = false;
+        timerEndAt = null;
       } else {
+        ensureAudioContext();
         if (timerRemaining <= 0) timerRemaining = timerTotal;
         timerRunning = true;
-        timerInterval = setInterval(() => {
-          if (timerRemaining > 0) {
-            timerRemaining--;
-            updateTimerUI();
-          } else {
-            clearInterval(timerInterval);
-            timerRunning = false;
-            updateTimerUI();
-            playChime();
-            showToast('Rest complete — next set ready');
-          }
-        }, 1000);
+        timerEndAt = Date.now() + timerRemaining * 1000;
+        clearInterval(timerInterval);
+        timerInterval = setInterval(syncTimerFromClock, 250);
       }
       updateTimerUI();
     }
 
     function setTimerPreset(sec) {
       clearInterval(timerInterval);
+      timerInterval = null;
       timerRunning = false;
+      timerEndAt = null;
       timerTotal = sec;
       timerRemaining = sec;
       document.querySelectorAll('.timer-preset-btn').forEach(b => b.classList.toggle('active', Number(b.dataset.sec) === sec));
       updateTimerUI();
     }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        syncTimerFromClock();
+        if (wakeLockEnabled && !wakeLockSentinel) acquireWakeLock();
+      }
+    });
 
     const timerPopover = document.getElementById('timerPopover');
     document.getElementById('dockTimerBtn').addEventListener('click', (e) => {
@@ -2785,7 +3318,12 @@
     document.getElementById('timerStartPauseBtn').addEventListener('click', toggleTimer);
     document.getElementById('timerResetBtn').addEventListener('click', () => setTimerPreset(timerTotal));
     document.getElementById('timerPlus15Btn').addEventListener('click', () => {
-      timerRemaining += 15;
+      if (timerRunning && timerEndAt) {
+        timerEndAt += 15000;
+        timerRemaining = Math.max(0, Math.ceil((timerEndAt - Date.now()) / 1000));
+      } else {
+        timerRemaining += 15;
+      }
       timerTotal = Math.max(timerTotal, timerRemaining);
       updateTimerUI();
     });
@@ -2941,6 +3479,13 @@
 
     const exercisesGrid = document.getElementById('exercisesGrid');
 
+    function patchCardUpdated(exId, iso) {
+      const card = exercisesGrid.querySelector(`.exercise-card[data-drag-id="${exId}"]`);
+      if (!card) return;
+      const updatedEl = card.querySelector('.card-updated');
+      if (updatedEl) updatedEl.textContent = formatRelativeTime(iso);
+    }
+
     function renderMediaHtml(ex) {
       const safeName = escapeHTML(ex.name);
       const hasValid = isSafeMediaSrc(ex.image);
@@ -2969,16 +3514,16 @@
       }
 
       const stepsHtml = drops.map((d, idx) => `
-        <div class="drop-step">
+        <div class="drop-step" data-drop-idx="${idx}">
           <div class="drop-step-top">
             <span class="drop-tag">D${idx + 1}</span>
             <div class="drop-inputs">
               <div class="drop-field">
-                <input type="number" step="any" min="0" class="drop-mini-input" value="${d.weight}" oninput="setDirectDropValue('${ex.id}', ${idx}, 'weight', this.value)" />
+                <input type="number" step="any" min="0" class="drop-mini-input" data-ex-id="${ex.id}" data-drop-idx="${idx}" data-field="weight" value="${d.weight}" oninput="setDirectDropValue('${ex.id}', ${idx}, 'weight', this.value)" />
                 <span class="drop-unit">kg</span>
               </div>
               <div class="drop-field">
-                <input type="number" min="0" class="drop-mini-input" value="${d.reps}" oninput="setDirectDropValue('${ex.id}', ${idx}, 'reps', this.value)" />
+                <input type="number" min="0" class="drop-mini-input" data-ex-id="${ex.id}" data-drop-idx="${idx}" data-field="reps" value="${d.reps}" oninput="setDirectDropValue('${ex.id}', ${idx}, 'reps', this.value)" />
                 <span class="drop-unit">reps</span>
               </div>
             </div>
@@ -3126,7 +3671,7 @@
               <div class="card-title-block">
                 <h3 class="card-title">${escapeHTML(ex.name)}</h3>
                 <div class="card-meta-row">
-                  <span class="card-updated">${formatRelativeTime(ex.updatedAt)}</span>
+                  <button type="button" class="card-updated" onclick="openHistorySheet('${ex.id}')" title="View progress history">${formatRelativeTime(ex.updatedAt)}</button>
                   ${chips.join('')}
                 </div>
               </div>
@@ -3183,50 +3728,132 @@
       });
     }
 
+    /* ============================================================
+       HISTORY BOTTOM SHEET (SPARKLINE + LAST 10)
+       ============================================================ */
+    const historySheetModal = document.getElementById('historySheetModal');
+    const historyBody = document.getElementById('historyBody');
+
+    function buildSparklineSvg(values) {
+      if (values.length < 2) return '';
+      const w = 320, h = 64, pad = 6;
+      const min = Math.min(...values);
+      const max = Math.max(...values);
+      const range = max - min || 1;
+      const stepX = (w - pad * 2) / (values.length - 1);
+      const points = values.map((v, i) => {
+        const x = pad + i * stepX;
+        const y = h - pad - ((v - min) / range) * (h - pad * 2);
+        return `${x.toFixed(1)},${y.toFixed(1)}`;
+      }).join(' ');
+      const lastPt = points.split(' ').pop().split(',');
+      return `
+        <svg viewBox="0 0 ${w} ${h}" width="100%" height="64" style="display:block;overflow:visible;">
+          <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" points="${points}" />
+          <circle cx="${lastPt[0]}" cy="${lastPt[1]}" r="3.6" fill="var(--accent)" />
+        </svg>
+      `;
+    }
+
+    window.openHistorySheet = function(exId) {
+      const raw = exercises.find(e => e.id === exId);
+      if (!raw) return;
+      const ex = normalizeExercise(raw);
+      document.getElementById('historyTitle').textContent = ex.name;
+
+      const map = readHistoryMap();
+      let entries = Array.isArray(map[ex.id]) ? [...map[ex.id]] : [];
+      if (entries.length === 0) {
+        entries = [{ weight: ex.weight, reps: ex.reps, ts: ex.updatedAt || new Date().toISOString() }];
+      }
+
+      const isBW = ex.bodyweightRepsOnly;
+      const values = entries.map(e => isBW ? (Number(e.reps) || 0) : (Number(e.weight) || 0));
+      const best = Math.max(...values);
+      const unit = isBW ? 'reps' : 'kg';
+
+      const sparkHtml = entries.length >= 2
+        ? `<div class="sparkline-box">
+             <div class="sparkline-meta">
+               <span>Last ${entries.length} logs (${unit})</span>
+               <strong>Best: ${best} ${unit}</strong>
+             </div>
+             ${buildSparklineSvg(values)}
+           </div>`
+        : `<div class="sparkline-box" style="text-align:center;color:var(--text-muted);font-size:0.8rem;">
+             Log more sessions to see your trend line.
+           </div>`;
+
+      const rowsHtml = [...entries].reverse().map(e => {
+        const label = isBW ? `${e.reps} reps` : `${e.weight} kg × ${e.reps}`;
+        const dateStr = e.ts ? new Date(e.ts).toLocaleDateString('en-US', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
+        return `
+          <div class="history-row">
+            <span class="history-val">${label}</span>
+            <span class="history-date">${dateStr}</span>
+          </div>
+        `;
+      }).join('');
+
+      historyBody.innerHTML = `${sparkHtml}<div class="history-list">${rowsHtml}</div>`;
+      historySheetModal.classList.add('open');
+    };
+
+    const closeHistorySheet = () => historySheetModal.classList.remove('open');
+    document.getElementById('closeHistoryBtn').addEventListener('click', closeHistorySheet);
+    historySheetModal.addEventListener('click', (e) => { if (e.target === historySheetModal) closeHistorySheet(); });
+
     window.adjustValue = async function(id, field, delta) {
-      const ex = exercises.find(item => item.id === id);
-      if (!ex) return;
-      if (field === 'weight' && isBodyweightRepsOnlyExercise(ex)) return;
+      const raw = exercises.find(item => item.id === id);
+      if (!raw) return;
+      const ex = normalizeExercise(raw);
+      if (field === 'weight' && ex.bodyweightRepsOnly) return;
       const next = Math.max(0, Math.round(((Number(ex[field]) || 0) + delta) * 100) / 100);
-      ex[field] = next;
-      ex.updatedAt = new Date().toISOString();
+      raw[field] = next;
+      raw.updatedAt = new Date().toISOString();
+      recordExerciseHistory(normalizeExercise(raw));
       saveLocalCache();
-      renderExercises();
+
+      const inputEl = exercisesGrid.querySelector(`.stat-input-hero[data-ex-id="${id}"][data-field="${field}"]`);
+      if (inputEl) inputEl.value = next;
+      patchCardUpdated(id, raw.updatedAt);
+
       if (!isDemoMode && currentUser) {
-        setSyncStatus('Saving', true);
-        try {
-          await firestoreFetch(`/users/${currentUser.uid}/exercises/${id}?updateMask.fieldPaths=${field}&updateMask.fieldPaths=updatedAt`, {
-            method: 'PATCH',
-            body: JSON.stringify({ fields: toFirestoreFields({ [field]: next, updatedAt: ex.updatedAt }) })
-          });
-          setSyncStatus('Synced', false);
-        } catch (_) {
-          setSyncStatus('Sync Err', true);
-        }
+        await firestoreWriteQueued(
+          `/users/${currentUser.uid}/exercises/${id}?updateMask.fieldPaths=${field}&updateMask.fieldPaths=updatedAt`,
+          'PATCH',
+          { fields: toFirestoreFields({ [field]: next, updatedAt: raw.updatedAt }) },
+          raw.updatedAt
+        );
       }
     };
 
     const typingTimers = {};
     window.setDirectValue = function(id, field, rawValue) {
-      const ex = exercises.find(item => item.id === id);
-      if (!ex) return;
-      if (field === 'weight' && isBodyweightRepsOnlyExercise(ex)) return;
+      const raw = exercises.find(item => item.id === id);
+      if (!raw) return;
+      const ex = normalizeExercise(raw);
+      if (field === 'weight' && ex.bodyweightRepsOnly) return;
       const val = parseFloat(rawValue);
-      ex[field] = isNaN(val) ? 0 : Math.max(0, val);
-      ex.updatedAt = new Date().toISOString();
+      raw[field] = isNaN(val) ? 0 : Math.max(0, val);
+      raw.updatedAt = new Date().toISOString();
       saveLocalCache();
+      patchCardUpdated(id, raw.updatedAt);
 
-      if (!isDemoMode && currentUser) {
-        clearTimeout(typingTimers[`${id}_${field}`]);
-        typingTimers[`${id}_${field}`] = setTimeout(async () => {
-          try {
-            await firestoreFetch(`/users/${currentUser.uid}/exercises/${id}?updateMask.fieldPaths=${field}&updateMask.fieldPaths=updatedAt`, {
-              method: 'PATCH',
-              body: JSON.stringify({ fields: toFirestoreFields({ [field]: ex[field], updatedAt: ex.updatedAt }) })
-            });
-          } catch (_) {}
-        }, 450);
-      }
+      const timerKey = `${id}_${field}`;
+      clearTimeout(typingTimers[timerKey]);
+      typingTimers[timerKey] = setTimeout(async () => {
+        delete typingTimers[timerKey];
+        recordExerciseHistory(normalizeExercise(raw));
+        if (!isDemoMode && currentUser) {
+          await firestoreWriteQueued(
+            `/users/${currentUser.uid}/exercises/${id}?updateMask.fieldPaths=${field}&updateMask.fieldPaths=updatedAt`,
+            'PATCH',
+            { fields: toFirestoreFields({ [field]: raw[field], updatedAt: raw.updatedAt }) },
+            raw.updatedAt
+          );
+        }
+      }, 450);
     };
 
     window.enableOptionalDropSet = async function(exId) {
@@ -3241,7 +3868,7 @@
       ex.updatedAt = new Date().toISOString();
       saveLocalCache();
       renderExercises();
-      await persistExerciseDrops(ex).catch(() => {});
+      await persistExerciseDrops(ex);
     };
 
     window.addCardDropStep = async function(exId) {
@@ -3257,7 +3884,7 @@
       ex.updatedAt = new Date().toISOString();
       saveLocalCache();
       renderExercises();
-      await persistExerciseDrops(ex).catch(() => {});
+      await persistExerciseDrops(ex);
     };
 
     window.removeCardDropStep = async function(exId, idx) {
@@ -3268,7 +3895,7 @@
       ex.updatedAt = new Date().toISOString();
       saveLocalCache();
       renderExercises();
-      await persistExerciseDrops(ex).catch(() => {});
+      await persistExerciseDrops(ex);
     };
 
     window.adjustDropValue = async function(exId, idx, field, delta) {
@@ -3276,13 +3903,18 @@
       if (!ex) return;
       const drops = normalizeExercise(ex).dropSets;
       if (!drops[idx]) return;
-      drops[idx][field] = Math.max(0, Math.round(((Number(drops[idx][field]) || 0) + delta) * 100) / 100);
+      const next = Math.max(0, Math.round(((Number(drops[idx][field]) || 0) + delta) * 100) / 100);
+      drops[idx][field] = next;
       ex.dropSets = drops;
       ex.hasDrops = true;
       ex.updatedAt = new Date().toISOString();
       saveLocalCache();
-      renderExercises();
-      await persistExerciseDrops(ex).catch(() => {});
+
+      const inputEl = exercisesGrid.querySelector(`.drop-mini-input[data-ex-id="${exId}"][data-drop-idx="${idx}"][data-field="${field}"]`);
+      if (inputEl) inputEl.value = next;
+      patchCardUpdated(exId, ex.updatedAt);
+
+      await persistExerciseDrops(ex);
     };
 
     window.setDirectDropValue = function(exId, idx, field, rawValue) {
@@ -3296,8 +3928,14 @@
       ex.hasDrops = true;
       ex.updatedAt = new Date().toISOString();
       saveLocalCache();
-      clearTimeout(typingTimers[`${exId}_d_${idx}_${field}`]);
-      typingTimers[`${exId}_d_${idx}_${field}`] = setTimeout(() => persistExerciseDrops(ex).catch(() => {}), 450);
+      patchCardUpdated(exId, ex.updatedAt);
+
+      const timerKey = `${exId}_d_${idx}_${field}`;
+      clearTimeout(typingTimers[timerKey]);
+      typingTimers[timerKey] = setTimeout(() => {
+        delete typingTimers[timerKey];
+        persistExerciseDrops(ex);
+      }, 450);
     };
 
     document.getElementById('deleteSplitBtn').addEventListener('click', async () => {
@@ -3321,10 +3959,11 @@
       renderSubsplits();
       renderExercises();
       if (!isDemoMode && currentUser) {
+        const ts = new Date().toISOString();
         Promise.all([
-          ...toDel.map(ex => firestoreFetch(`/users/${currentUser.uid}/exercises/${ex.id}`, { method: 'DELETE' })),
-          firestoreFetch(`/users/${currentUser.uid}/splits/${deletedId}`, { method: 'DELETE' })
-        ]).catch(() => {});
+          ...toDel.map(ex => firestoreWriteQueued(`/users/${currentUser.uid}/exercises/${ex.id}`, 'DELETE', null, ts)),
+          firestoreWriteQueued(`/users/${currentUser.uid}/splits/${deletedId}`, 'DELETE', null, ts)
+        ]);
       }
       showToast('Split deleted');
     });
@@ -3343,7 +3982,7 @@
       saveLocalCache();
       renderExercises();
       if (!isDemoMode && currentUser) {
-        firestoreFetch(`/users/${currentUser.uid}/exercises/${id}`, { method: 'DELETE' }).catch(() => {});
+        firestoreWriteQueued(`/users/${currentUser.uid}/exercises/${id}`, 'DELETE', null, new Date().toISOString());
       }
       showToast('Exercise removed');
     };
@@ -3352,7 +3991,40 @@
     const libraryList = document.getElementById('libraryList');
     const librarySearchInput = document.getElementById('librarySearchInput');
 
+    function teardownLibraryVideoObserver() {
+      if (libraryVideoObserver) {
+        libraryVideoObserver.disconnect();
+        libraryVideoObserver = null;
+      }
+      libraryList.querySelectorAll('video').forEach(v => {
+        try { v.pause(); } catch (_) {}
+      });
+    }
+
+    function observeLibraryVideos() {
+      teardownLibraryVideoObserver();
+      const videos = libraryList.querySelectorAll('video[data-lazy-video="1"]');
+      if (!videos.length) return;
+      if (!('IntersectionObserver' in window)) {
+        videos.forEach(v => { v.play().catch(() => {}); });
+        return;
+      }
+      libraryVideoObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          const video = entry.target;
+          if (entry.isIntersecting) {
+            video.play().catch(() => {});
+          } else {
+            try { video.pause(); } catch (_) {}
+          }
+        });
+      }, { root: libraryList, threshold: 0.25 });
+
+      videos.forEach(v => libraryVideoObserver.observe(v));
+    }
+
     function renderLibraryRows() {
+      teardownLibraryVideoObserver();
       const targetSplitId = getEffectiveTargetSplitId();
       const presets = PRESET_EXERCISES_BY_SPLIT[targetSplitId] || [];
       const query = (librarySearchInput.value || '').trim().toLowerCase();
@@ -3373,25 +4045,31 @@
         const fallback = getExerciseWireframeSvg(p.name);
         const safeSrc = escapeHTML(getEncodedMediaSrc(p.image));
         const thumb = (!isDemoMode && getMediaType(p.image, p.mediaType) === 'video')
-          ? `<video src="${safeSrc}" muted loop playsinline autoplay disablePictureInPicture controlsList="nodownload noplaybackrate" onerror="this.outerHTML=decodeURIComponent('${encodeURIComponent(fallback)}')"></video>`
+          ? `<video data-lazy-video="1" src="${safeSrc}" preload="metadata" muted loop playsinline disablePictureInPicture controlsList="nodownload noplaybackrate" onerror="this.outerHTML=decodeURIComponent('${encodeURIComponent(fallback)}')"></video>`
           : fallback;
 
         return `
-          <div class="library-row">
+          <div class="library-row" data-preset-id="${escapeHTML(p.id)}">
             <div class="library-thumb" onclick="openLightboxPreset('${escapeHTML(p.id)}')">${thumb}</div>
             <div class="library-meta">
               <div class="library-name-row">
                 <span class="library-name">${escapeHTML(p.name)}</span>
                 ${added ? '<span class="added-pill">Added</span>' : ''}
               </div>
-
             </div>
-            <button type="button" class="btn-lib-add" onclick="addPresetToSplit('${escapeHTML(p.id)}')" title="Add exercise">
-              ${ICONS.plus}
+            <button type="button" class="btn-lib-add ${added ? 'added' : ''}" onclick="addPresetToSplit('${escapeHTML(p.id)}')" title="${added ? 'Added' : 'Add exercise'}">
+              ${added ? ICONS.check : ICONS.plus}
             </button>
           </div>
         `;
       }).join('');
+
+      observeLibraryVideos();
+    }
+
+    function closeLibraryModal() {
+      teardownLibraryVideoObserver();
+      libraryModal.classList.remove('open');
     }
 
     window.openLibraryModal = function() {
@@ -3408,8 +4086,8 @@
 
     librarySearchInput.addEventListener('input', renderLibraryRows);
     document.getElementById('dockLibraryBtn').addEventListener('click', window.openLibraryModal);
-    document.getElementById('closeLibraryBtn').addEventListener('click', () => libraryModal.classList.remove('open'));
-    libraryModal.addEventListener('click', (e) => { if (e.target === libraryModal) libraryModal.classList.remove('open'); });
+    document.getElementById('closeLibraryBtn').addEventListener('click', closeLibraryModal);
+    libraryModal.addEventListener('click', (e) => { if (e.target === libraryModal) closeLibraryModal(); });
 
     window.addPresetToSplit = async function(presetId) {
       const targetSplitId = getEffectiveTargetSplitId();
@@ -3435,17 +4113,32 @@
         updatedAt: now
       };
       exercises.unshift(newEx);
+      recordExerciseHistory(newEx);
       saveLocalCache();
       renderExercises();
-      libraryModal.classList.remove('open');
+
+      const rowEl = libraryList.querySelector(`.library-row[data-preset-id="${CSS.escape(presetId)}"]`);
+      if (rowEl) {
+        const nameRow = rowEl.querySelector('.library-name-row');
+        if (nameRow && !nameRow.querySelector('.added-pill')) {
+          nameRow.insertAdjacentHTML('beforeend', '<span class="added-pill">Added</span>');
+        }
+        const addBtn = rowEl.querySelector('.btn-lib-add');
+        if (addBtn) {
+          addBtn.classList.add('added');
+          addBtn.title = 'Added';
+          addBtn.innerHTML = ICONS.check;
+        }
+      }
+
       showToast(`Added ${preset.name}`);
       if (!isDemoMode && currentUser) {
-        try {
-          await firestoreFetch(`/users/${currentUser.uid}/exercises/${newEx.id}`, {
-            method: 'PATCH',
-            body: JSON.stringify({ fields: toFirestoreFields({ ...newEx, dropSets: '[]' }) })
-          });
-        } catch (_) {}
+        await firestoreWriteQueued(
+          `/users/${currentUser.uid}/exercises/${newEx.id}`,
+          'PATCH',
+          { fields: toFirestoreFields({ ...newEx, dropSets: '[]' }) },
+          now
+        );
       }
     };
 
@@ -3454,6 +4147,7 @@
     const exNameInput = document.getElementById('exName');
     const exWeightInput = document.getElementById('exWeight');
     const exRepsInput = document.getElementById('exReps');
+    const exBodyweightInput = document.getElementById('exBodyweight');
     const exMediaFile = document.getElementById('exMediaFile');
     const exHasDrops = document.getElementById('exHasDrops');
     const modalDropsContainer = document.getElementById('modalDropsContainer');
@@ -3469,6 +4163,10 @@
       document.getElementById('modalWeightRepsRow').style.gridTemplateColumns = isBW ? '1fr' : '1fr 1fr';
       if (isBW) exWeightInput.value = 0;
     }
+
+    exBodyweightInput.addEventListener('change', () => {
+      syncModalWeightVisibility(exBodyweightInput.checked);
+    });
 
     function renderModalMediaPreview() {
       if (!draftMedia.src || !isSafeMediaSrc(draftMedia.src)) {
@@ -3512,25 +4210,26 @@
     exHasDrops.addEventListener('change', () => {
       modalDropsContainer.classList.toggle('hidden', !exHasDrops.checked);
       if (exHasDrops.checked && draftModalDrops.length === 0) {
-        draftModalDrops.push({ weight: Math.max(0, (parseFloat(exWeightInput.value) || 20) - 5), reps: parseInt(exRepsInput.value, 10) || 10 });
+        draftModalDrops.push({ weight: exBodyweightInput.checked ? 0 : Math.max(0, (parseFloat(exWeightInput.value) || 20) - 5), reps: parseInt(exRepsInput.value, 10) || 10 });
       }
       renderModalDrops();
     });
     document.getElementById('addModalDropBtn').addEventListener('click', () => {
       const last = draftModalDrops[draftModalDrops.length - 1];
-      draftModalDrops.push({ weight: last ? Math.max(0, last.weight - 5) : 10, reps: last ? last.reps : 10 });
+      draftModalDrops.push({ weight: exBodyweightInput.checked ? 0 : (last ? Math.max(0, last.weight - 5) : 10), reps: last ? last.reps : 10 });
       renderModalDrops();
     });
 
-    exMediaFile.addEventListener('change', () => {
+    exMediaFile.addEventListener('change', async () => {
       const file = exMediaFile.files && exMediaFile.files[0];
       if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        draftMedia = { src: e.target.result, type: 'image' };
+      try {
+        const compressed = await compressImage(file, 640, 0.72);
+        draftMedia = { src: compressed, type: 'image' };
         renderModalMediaPreview();
-      };
-      reader.readAsDataURL(file);
+      } catch (_) {
+        showToast('Could not process image');
+      }
     });
     clearMediaBtn.addEventListener('click', (e) => {
       e.preventDefault();
@@ -3540,11 +4239,12 @@
     });
 
     window.openCreateExerciseModal = function() {
-      libraryModal.classList.remove('open');
+      closeLibraryModal();
       editingExerciseId = null;
       document.getElementById('modalTitle').textContent = 'Create Custom Exercise';
       document.getElementById('saveExBtn').textContent = 'Create Exercise';
       exerciseForm.reset();
+      exBodyweightInput.checked = false;
       syncModalWeightVisibility(false);
       draftMedia = { src: '', type: 'none' };
       renderModalMediaPreview();
@@ -3564,6 +4264,7 @@
       document.getElementById('saveExBtn').textContent = 'Save Changes';
       exerciseForm.reset();
       exNameInput.value = ex.name;
+      exBodyweightInput.checked = ex.bodyweightRepsOnly;
       syncModalWeightVisibility(ex.bodyweightRepsOnly);
       exWeightInput.value = ex.weight;
       exRepsInput.value = ex.reps;
@@ -3587,20 +4288,32 @@
       const name = exNameInput.value.trim();
       if (!name) return;
       const existing = editingExerciseId ? exercises.find(i => i.id === editingExerciseId) : null;
-      const isBW = existing ? (Boolean(existing.bodyweightRepsOnly) || isBodyweightRepsOnlyExercise(existing.id, name)) : isBodyweightRepsOnlyExercise('', name);
+      const isBW = Boolean(exBodyweightInput.checked);
       const weight = isBW ? 0 : (parseFloat(exWeightInput.value) || 0);
       const reps = parseInt(exRepsInput.value, 10) || 0;
       const hasDrops = Boolean(exHasDrops.checked);
       const dropSets = hasDrops ? draftModalDrops.map(d => ({ weight: Math.max(0, Number(d.weight) || 0), reps: Math.max(0, Number(d.reps) || 0) })) : [];
       const now = new Date().toISOString();
+      let savedEx;
 
       if (existing) {
-        Object.assign(existing, { name, image: draftMedia.src || '', mediaType: draftMedia.src ? getMediaType(draftMedia.src, draftMedia.type) : 'none', bodyweightRepsOnly: isBW, weight, reps, hasDrops, dropSets, updatedAt: now });
+        Object.assign(existing, {
+          name,
+          image: draftMedia.src || '',
+          mediaType: draftMedia.src ? getMediaType(draftMedia.src, draftMedia.type) : 'none',
+          bodyweightRepsOnly: isBW,
+          weight,
+          reps,
+          hasDrops,
+          dropSets,
+          updatedAt: now
+        });
+        savedEx = existing;
         showToast('Changes saved');
       } else {
         const inSplit = exercises.filter(ex => ex.splitId === targetSplitId);
         const minOrder = inSplit.reduce((m, ex) => typeof ex.order === 'number' ? Math.min(m, ex.order) : m, 1);
-        exercises.unshift({
+        savedEx = {
           id: 'ex_' + Date.now(),
           splitId: targetSplitId,
           name,
@@ -3614,13 +4327,152 @@
           order: minOrder - 1,
           createdAt: now,
           updatedAt: now
-        });
+        };
+        exercises.unshift(savedEx);
         showToast('Exercise created');
       }
 
+      recordExerciseHistory(savedEx);
       saveLocalCache();
       renderExercises();
       closeExerciseModal();
+
+      if (!isDemoMode && currentUser && savedEx) {
+        await firestoreWriteQueued(
+          `/users/${currentUser.uid}/exercises/${savedEx.id}`,
+          'PATCH',
+          {
+            fields: toFirestoreFields({
+              splitId: savedEx.splitId,
+              name: savedEx.name,
+              image: savedEx.image,
+              mediaType: savedEx.mediaType,
+              bodyweightRepsOnly: Boolean(savedEx.bodyweightRepsOnly),
+              weight: Number(savedEx.weight) || 0,
+              reps: Number(savedEx.reps) || 0,
+              hasDrops: Boolean(savedEx.hasDrops),
+              dropSets: JSON.stringify(savedEx.dropSets || []),
+              order: Number(savedEx.order) || 0,
+              createdAt: savedEx.createdAt || now,
+              updatedAt: savedEx.updatedAt || now
+            })
+          },
+          savedEx.updatedAt || now
+        );
+      }
+    });
+
+    /* ============================================================
+       ACCOUNT MODAL & JSON BACKUP (EXPORT / IMPORT)
+       ============================================================ */
+    const accountModal = document.getElementById('accountModal');
+    const closeAccountModal = () => accountModal.classList.remove('open');
+
+    function openAccountModal() {
+      const userLabel = document.getElementById('accountUserLabel');
+      const syncMeta = document.getElementById('accountSyncMeta');
+      const logoutTxt = document.getElementById('logoutBtnText');
+      if (isDemoMode) {
+        userLabel.textContent = 'Demo Mode';
+        syncMeta.textContent = `${exercises.length} exercises stored locally.`;
+        logoutTxt.textContent = 'Sign In with Google';
+      } else if (currentUser) {
+        const pending = readPendingOps().length;
+        userLabel.textContent = currentUser.displayName || currentUser.email || 'Signed In';
+        syncMeta.textContent = pending > 0
+          ? `${exercises.length} exercises • ${pending} offline ops pending sync`
+          : `${exercises.length} exercises synced with cloud`;
+        logoutTxt.textContent = 'Sign Out';
+      }
+      accountModal.classList.add('open');
+    }
+
+    document.getElementById('accountBtn').addEventListener('click', openAccountModal);
+    document.getElementById('closeAccountBtn').addEventListener('click', closeAccountModal);
+    accountModal.addEventListener('click', (e) => { if (e.target === accountModal) closeAccountModal(); });
+
+    document.getElementById('exportJsonBtn').addEventListener('click', () => {
+      const payload = {
+        app: 'IRON_TRACKER',
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        splits,
+        exercises,
+        history: readHistoryMap()
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `iron-tracker-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('Backup exported');
+    });
+
+    document.getElementById('importJsonInput').addEventListener('change', async (e) => {
+      const file = e.target.files && e.target.files[0];
+      e.target.value = '';
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const data = JSON.parse(text);
+        if (!data || !Array.isArray(data.exercises)) {
+          showToast('Invalid backup file');
+          return;
+        }
+        const ok = await openDialog({
+          title: 'Import Backup',
+          message: `Replace current data with ${data.exercises.length} exercises from backup?`,
+          confirmText: 'Import',
+          isDanger: false
+        });
+        if (!ok) return;
+
+        const ensured = ensureFixedSplits(Array.isArray(data.splits) ? data.splits : DEFAULT_SPLITS);
+        splits = ensured.splits;
+        exercises = sortExercisesList(data.exercises);
+        if (data.history && typeof data.history === 'object') {
+          writeHistoryMap(data.history);
+        }
+        saveLocalCache();
+        renderSplits();
+        renderSubsplits();
+        renderExercises();
+        closeAccountModal();
+        showToast(`Imported ${exercises.length} exercises`);
+
+        if (!isDemoMode && currentUser) {
+          const ts = new Date().toISOString();
+          await Promise.all(exercises.map(ex =>
+            firestoreWriteQueued(
+              `/users/${currentUser.uid}/exercises/${ex.id}`,
+              'PATCH',
+              {
+                fields: toFirestoreFields({
+                  splitId: ex.splitId,
+                  name: ex.name,
+                  image: ex.image || '',
+                  mediaType: ex.mediaType || 'none',
+                  bodyweightRepsOnly: Boolean(ex.bodyweightRepsOnly),
+                  weight: Number(ex.weight) || 0,
+                  reps: Number(ex.reps) || 0,
+                  hasDrops: Boolean(ex.hasDrops),
+                  dropSets: JSON.stringify(ex.dropSets || []),
+                  order: Number(ex.order) || 0,
+                  createdAt: ex.createdAt || ts,
+                  updatedAt: ex.updatedAt || ts
+                })
+              },
+              ex.updatedAt || ts
+            )
+          ));
+        }
+      } catch (_) {
+        showToast('Could not read JSON file');
+      }
     });
 
     const lightboxModal = document.getElementById('lightboxModal');
@@ -3630,11 +4482,12 @@
       if (!item) return;
       const type = getMediaType(item.image, item.mediaType);
       const safeSrc = escapeHTML(getEncodedMediaSrc(item.image));
-      let body = `<div class="lightbox-svg-frame">${getExerciseWireframeSvg(item.name, true)}</div>`;
+      const fallbackFrame = `<div class="lightbox-svg-frame">${getExerciseWireframeSvg(item.name, true)}</div>`;
+      let body = fallbackFrame;
       if (type === 'video' && !isDemoMode) {
-        body = `<video class="lightbox-media" src="${safeSrc}" muted loop playsinline autoplay disablePictureInPicture controlsList="nodownload noplaybackrate" onclick="event.stopPropagation(); this.paused ? this.play() : this.pause();"></video>`;
+        body = `<video class="lightbox-media" src="${safeSrc}" muted loop playsinline autoplay disablePictureInPicture controlsList="nodownload noplaybackrate" onclick="event.stopPropagation(); this.paused ? this.play() : this.pause();" onerror="this.outerHTML=decodeURIComponent('${encodeURIComponent(fallbackFrame)}')"></video>`;
       } else if (type === 'image') {
-        body = `<img class="lightbox-media" src="${safeSrc}" alt="${escapeHTML(item.name)}" onclick="event.stopPropagation()" />`;
+        body = `<img class="lightbox-media" src="${safeSrc}" alt="${escapeHTML(item.name)}" onclick="event.stopPropagation()" onerror="this.outerHTML=decodeURIComponent('${encodeURIComponent(fallbackFrame)}')" />`;
       }
       lightboxContent.innerHTML = `${body}<div class="lightbox-caption">${escapeHTML(item.name)}</div>`;
       lightboxModal.classList.add('open');
@@ -3652,10 +4505,16 @@
     });
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
+        const dialogModal = document.getElementById('dialogModal');
+        if (dialogModal.classList.contains('open')) {
+          document.getElementById('dialogCancelBtn').click();
+        }
         lightboxModal.classList.remove('open');
         lightboxContent.innerHTML = '';
-        libraryModal.classList.remove('open');
+        closeLibraryModal();
         exerciseModal.classList.remove('open');
+        closeHistorySheet();
+        closeAccountModal();
         timerPopover.classList.remove('open');
       }
     });
@@ -3663,9 +4522,11 @@
     const loadingScreen = document.getElementById('loadingScreen');
     const authScreen = document.getElementById('authScreen');
     const appScreen = document.getElementById('appScreen');
+    const backToDemoBtn = document.getElementById('backToDemoBtn');
 
     function bootDemoApp() {
       isDemoMode = true;
+      if (backToDemoBtn) backToDemoBtn.classList.remove('hidden');
       let cached = null;
       try { cached = JSON.parse(localStorage.getItem('iron_demo_state_v1') || 'null'); } catch (_) {}
       if (cached && cached.splits && cached.splits.length > 0) {
@@ -3687,6 +4548,7 @@
 
     function enterCloudApp() {
       isDemoMode = false;
+      if (backToDemoBtn) backToDemoBtn.classList.add('hidden');
       let cached = null;
       try { cached = JSON.parse(localStorage.getItem(`gym_cache_${currentUser.uid}`) || 'null'); } catch (_) {}
       if (cached && cached.splits && cached.splits.length > 0) {
@@ -3702,10 +4564,17 @@
       renderSplits();
       renderSubsplits();
       renderExercises();
+      updateSyncBadgeFromQueue();
       syncFromCloud(true);
       if (pollInterval) clearInterval(pollInterval);
       pollInterval = setInterval(() => {
-        if (document.visibilityState === 'visible' && !isDraggingAny) syncFromCloud(false);
+        const activeEl = document.activeElement;
+        const isTyping = activeEl && activeEl.matches && activeEl.matches('.stat-input-hero, .drop-mini-input');
+        const hasPendingTyping = Object.keys(typingTimers).length > 0;
+        const isModalOpen = Boolean(document.querySelector('.modal-backdrop.open, .lightbox-backdrop.open'));
+        if (document.visibilityState === 'visible' && !isDraggingAny && !isTyping && !hasPendingTyping && !isModalOpen) {
+          syncFromCloud(false);
+        }
       }, 15000);
     }
 
@@ -3713,19 +4582,29 @@
       if (isDemoMode) {
         appScreen.classList.add('hidden');
         authScreen.classList.remove('hidden');
+        if (backToDemoBtn) backToDemoBtn.classList.remove('hidden');
       } else {
         syncFromCloud(true);
       }
     });
 
     document.getElementById('logoutBtn').addEventListener('click', () => {
+      closeAccountModal();
       if (isDemoMode) {
         appScreen.classList.add('hidden');
         authScreen.classList.remove('hidden');
+        if (backToDemoBtn) backToDemoBtn.classList.remove('hidden');
       } else {
         signOut(auth);
       }
     });
+
+    if (backToDemoBtn) {
+      backToDemoBtn.addEventListener('click', () => {
+        authScreen.classList.add('hidden');
+        appScreen.classList.remove('hidden');
+      });
+    }
 
     document.getElementById('googleLoginBtn').addEventListener('click', async () => {
       const btn = document.getElementById('googleLoginBtn');
@@ -3751,6 +4630,7 @@
           appScreen.classList.add('hidden');
           loadingScreen.classList.add('hidden');
           authScreen.classList.remove('hidden');
+          if (backToDemoBtn) backToDemoBtn.classList.add('hidden');
         }
       });
     } else {
