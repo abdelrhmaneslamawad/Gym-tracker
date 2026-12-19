@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="theme-color" content="#F6F5F2" />
   <title>Gym Tracker</title>
   <meta name="apple-mobile-web-app-title" content="Gym Tracker" />
@@ -13,23 +13,17 @@
   <link rel="icon" type="image/png" sizes="512x512" href="icon.png" />
   <style>
     :root {
-      /* 60% الخلفية الأساسية الدافئة */
-      --bg: #F6F5F2;
-      /* 30% الكروت والأسطح */
-      --surface: #FFFFFF;
-      --surface-light: #EAE8E3;
-      /* 10% لون التمييز الأساسي (Teal) */
-      --primary: #0F766E;
-      --primary-hover: #0D5F59;
-
-      --success: #0F766E;
-      --danger: #DC2626;
-      --drop: #D97706;
-
-      /* ألوان النصوص بوضوح عالي وتباين مريح */
-      --text: #1C1917;
-      --text-muted: #57534E;
-      --border: #E2DFD8;
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-light: #334155;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --success: #10b981;
+      --danger: #ef4444;
+      --drop: #f59e0b;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --border: #334155;
       --radius: 14px;
     }
 
@@ -49,7 +43,7 @@
 
     .hidden { display: none !important; }
 
-    /* Loading & Bouncing Dots */
+    /* Loading & Bouncing Blue Dots */
     .center-screen {
       min-height: 100vh;
       display: flex;
@@ -80,7 +74,7 @@
       height: 9px;
       border-radius: 50%;
       background-color: var(--primary);
-      box-shadow: 0 0 10px rgba(15, 118, 110, 0.35);
+      box-shadow: 0 0 10px rgba(59, 130, 246, 0.75);
       display: inline-block;
       animation: dotBounce 0.9s infinite ease-in-out;
     }
@@ -101,7 +95,6 @@
       padding: 28px 22px;
       width: 100%;
       max-width: 390px;
-      box-shadow: 0 4px 16px rgba(28, 25, 23, 0.05);
     }
 
     .auth-card h1 {
@@ -119,9 +112,9 @@
 
     .btn-google {
       width: 100%;
-      background: #FFFFFF;
-      color: #1C1917;
-      border: 1px solid var(--border);
+      background: #ffffff;
+      color: #0f172a;
+      border: none;
       border-radius: 10px;
       padding: 12px 16px;
       font-size: 0.95rem;
@@ -131,17 +124,16 @@
       align-items: center;
       justify-content: center;
       gap: 10px;
-      transition: transform 0.1s, opacity 0.2s, background 0.2s;
+      transition: transform 0.1s, opacity 0.2s;
     }
 
-    .btn-google:hover { background: var(--bg); }
     .btn-google:active { transform: scale(0.98); }
     .btn-google:disabled { opacity: 0.6; cursor: not-allowed; }
 
     .error-msg {
-      background: rgba(220, 38, 38, 0.1);
-      border: 1px solid rgba(220, 38, 38, 0.35);
-      color: #B91C1C;
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
       padding: 10px 12px;
       border-radius: 10px;
       font-size: 0.85rem;
@@ -152,7 +144,7 @@
 
     /* Header */
     header {
-      background: rgba(246, 245, 242, 0.92);
+      background: rgba(15, 23, 42, 0.9);
       backdrop-filter: blur(10px);
       position: sticky;
       top: 0;
@@ -180,12 +172,31 @@
 
     .sync-badge {
       font-size: 0.78rem;
-      color: var(--primary);
-      background: rgba(15, 118, 110, 0.12);
+      color: var(--success);
+      background: rgba(16, 185, 129, 0.15);
       padding: 4px 10px;
       border-radius: 20px;
       cursor: pointer;
-      font-weight: 600;
+    }
+
+    .icon-btn-header {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(30, 41, 59, 0.7);
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: color 0.15s, border-color 0.15s, background 0.15s;
+    }
+
+    .icon-btn-header:hover {
+      color: var(--danger);
+      border-color: rgba(239, 68, 68, 0.45);
+      background: rgba(239, 68, 68, 0.12);
     }
 
     /* Muscle Splits Tabs */
@@ -210,7 +221,7 @@
       overflow-x: auto;
       scrollbar-width: none;
       border-bottom: 1px solid var(--border);
-      background: rgba(246, 245, 242, 0.85);
+      background: rgba(15, 23, 42, 0.75);
       user-select: none;
       -webkit-user-select: none;
     }
@@ -236,7 +247,7 @@
     .split-tab.sub-tab {
       padding: 7px 14px;
       font-size: 0.88rem;
-      background: #FFFFFF;
+      background: rgba(30, 41, 59, 0.75);
     }
 
     .split-tab.active {
@@ -252,21 +263,21 @@
     }
 
     .split-tab.dragging {
-      opacity: 0.85;
+      opacity: 0.75;
       transform: scale(1.06);
       border-color: var(--primary);
-      box-shadow: 0 8px 20px rgba(15, 118, 110, 0.22);
+      box-shadow: 0 8px 20px rgba(59, 130, 246, 0.35);
       z-index: 10;
     }
 
     .split-tab.drag-over {
-      border-color: var(--primary);
-      box-shadow: 0 0 0 2px rgba(15, 118, 110, 0.35);
+      border-color: var(--success);
+      box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.45);
     }
 
     /* Main Container */
     .container {
-      max-width: 900px;
+      max-width: 960px;
       margin: 0 auto;
       padding: 20px;
     }
@@ -274,26 +285,51 @@
     .section-header {
       display: flex;
       justify-content: space-between;
-      align-items: center;
+      align-items: flex-end;
       flex-wrap: wrap;
       margin-bottom: 18px;
-      gap: 10px;
+      gap: 12px;
     }
 
-    .section-header h2 { font-size: 1.3rem; }
+    .split-heading-group {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .split-eyebrow {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .section-header h2 {
+      font-size: 1.85rem;
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+    }
 
     .btn {
       border: none;
       border-radius: 10px;
       padding: 10px 16px;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       font-weight: 700;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
-      transition: transform 0.1s, background 0.2s;
+      transition: transform 0.1s, background 0.2s, border-color 0.2s;
+    }
+
+    .btn svg {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
     }
 
     .btn:active { transform: scale(0.97); }
@@ -301,7 +337,23 @@
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-primary:hover { background: var(--primary-hover); }
     .btn-secondary { background: var(--surface-light); color: var(--text); }
-    .btn-sm { padding: 6px 10px; font-size: 0.8rem; border-radius: 8px; }
+    .btn-outline {
+      background: rgba(30, 41, 59, 0.7);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-outline:hover {
+      border-color: var(--primary);
+      background: rgba(51, 65, 85, 0.7);
+    }
+    .btn-sm { padding: 6px 12px; font-size: 0.82rem; border-radius: 8px; }
+
+    .btn-pill {
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
 
     .btn-lib-add {
       width: 40px;
@@ -344,7 +396,7 @@
 
     .btn-ghost:hover {
       color: var(--text);
-      background: rgba(87, 83, 78, 0.1);
+      background: rgba(148, 163, 184, 0.14);
     }
 
     .btn-danger-ghost {
@@ -356,7 +408,37 @@
 
     .btn-danger-ghost:hover {
       color: var(--danger);
-      background: rgba(220, 38, 38, 0.1);
+      background: rgba(239, 68, 68, 0.1);
+    }
+
+    .icon-action-btn {
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: color 0.15s, background 0.15s;
+    }
+
+    .icon-action-btn:hover {
+      color: var(--text);
+      background: rgba(148, 163, 184, 0.14);
+    }
+
+    .icon-action-btn.danger:hover {
+      color: var(--danger);
+      background: rgba(239, 68, 68, 0.12);
+    }
+
+    .icon-action-btn svg {
+      width: 16px;
+      height: 16px;
     }
 
     /* Exercises Grid */
@@ -373,22 +455,21 @@
       overflow: hidden;
       display: flex;
       flex-direction: column;
-      box-shadow: 0 2px 8px rgba(28, 25, 23, 0.04);
       transition: transform 0.15s, border-color 0.2s, box-shadow 0.2s, opacity 0.2s;
       touch-action: pan-y;
     }
 
     .exercise-card.dragging {
-      opacity: 0.88;
+      opacity: 0.8;
       transform: scale(1.02);
       border-color: var(--primary);
-      box-shadow: 0 12px 28px rgba(15, 118, 110, 0.2);
+      box-shadow: 0 12px 28px rgba(59, 130, 246, 0.32);
       z-index: 10;
     }
 
     .exercise-card.drag-over {
-      border-color: var(--primary);
-      box-shadow: 0 0 0 2px rgba(15, 118, 110, 0.35);
+      border-color: var(--success);
+      box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.45);
     }
 
     .card-top {
@@ -403,17 +484,17 @@
 
     .exercise-media-wrap {
       position: relative;
-      width: 78px;
-      height: 78px;
+      width: 68px;
+      height: 68px;
       border-radius: 50%;
       overflow: hidden;
-      background: #EAE8E3;
+      background: #f1f5f9;
       border: 1px solid var(--border);
       flex-shrink: 0;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 1.8rem;
+      font-size: 1.6rem;
       cursor: pointer;
     }
 
@@ -436,30 +517,32 @@
     }
 
     .exercise-title {
-      font-size: 1.1rem;
+      font-size: 1.05rem;
       font-weight: 700;
       word-break: break-word;
+      line-height: 1.25;
     }
 
     .drop-pill {
       font-size: 0.7rem;
       font-weight: 800;
-      color: #B45309;
-      background: rgba(245, 158, 11, 0.14);
-      border: 1px solid rgba(217, 119, 6, 0.35);
+      color: #fcd34d;
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid rgba(245, 158, 11, 0.4);
       padding: 2px 7px;
       border-radius: 999px;
     }
 
     .exercise-date {
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       color: var(--text-muted);
     }
 
     .card-actions {
       display: flex;
-      flex-direction: column;
-      gap: 4px;
+      align-items: center;
+      gap: 2px;
+      flex-shrink: 0;
     }
 
     /* Controls Block */
@@ -467,91 +550,143 @@
       padding: 14px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 12px;
     }
 
-    .stat-box {
-      background: #F6F5F2;
+    .stats-split-box {
+      background: rgba(15, 23, 42, 0.55);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 10px 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
     }
 
-    .stat-header {
-      display: flex;
-      justify-content: space-between;
+    .stats-top-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
       align-items: center;
-      margin-bottom: 8px;
-      gap: 8px;
+    }
+
+    .stats-top-row.single-col {
+      grid-template-columns: 1fr;
+    }
+
+    .stat-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .stat-col + .stat-col {
+      border-left: 1px solid var(--border);
+      padding-left: 10px;
     }
 
     .stat-label {
-      font-size: 0.85rem;
+      font-size: 0.72rem;
       color: var(--text-muted);
-      font-weight: 600;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
     }
 
     .stat-input-wrap {
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .stat-input {
+      width: 78px;
+      background: transparent;
+      border: 1px solid transparent;
+      color: #fff;
+      font-size: 1.55rem;
+      font-weight: 800;
+      text-align: center;
+      padding: 2px 4px;
+      border-radius: 8px;
+      outline: none;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .stat-input:focus {
+      background: var(--surface);
+      border-color: var(--primary);
+    }
+
+    .stat-input.sm-input {
+      width: 70px;
+      font-size: 1rem;
+      padding: 4px 6px;
+      background: var(--surface);
+      border-color: rgba(245, 158, 11, 0.75);
+    }
+
+    .stat-unit {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .quick-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      border-top: 1px solid rgba(51, 65, 85, 0.7);
+      padding-top: 10px;
+    }
+
+    .quick-row {
       display: flex;
       align-items: center;
       gap: 6px;
     }
 
-    .stat-input {
-      width: 115px;
-      background: #FFFFFF;
-      border: 1px solid var(--primary);
-      color: var(--text);
-      font-size: 1.25rem;
-      font-weight: 800;
-      text-align: center;
-      padding: 6px 8px;
-      border-radius: 8px;
-      outline: none;
-    }
-
-    .stat-input.sm-input {
-      width: 78px;
-      font-size: 1rem;
-      padding: 4px 6px;
-      border-color: rgba(217, 119, 6, 0.65);
-    }
-
-    .stat-unit {
-      font-size: 0.85rem;
+    .quick-row-tag {
+      font-size: 0.68rem;
+      font-weight: 700;
       color: var(--text-muted);
-      font-weight: 600;
+      width: 22px;
+      flex-shrink: 0;
     }
 
     .quick-btns {
       display: flex;
       flex-wrap: wrap;
-      gap: 6px;
+      gap: 5px;
+      flex: 1;
     }
 
     .q-btn {
       flex: 1;
-      min-width: 44px;
-      padding: 8px 4px;
+      min-width: 36px;
+      padding: 6px 3px;
       border-radius: 8px;
       border: 1px solid var(--border);
       background: var(--surface-light);
       color: var(--text);
-      font-size: 0.85rem;
+      font-size: 0.78rem;
       font-weight: 700;
       cursor: pointer;
     }
 
     .q-btn.plus {
-      background: rgba(15, 118, 110, 0.12);
-      border-color: rgba(15, 118, 110, 0.35);
-      color: #0F766E;
+      background: rgba(59, 130, 246, 0.18);
+      border-color: rgba(59, 130, 246, 0.4);
+      color: #93c5fd;
     }
 
     .q-btn.minus {
-      background: rgba(220, 38, 38, 0.08);
-      border-color: rgba(220, 38, 38, 0.25);
-      color: #DC2626;
+      background: rgba(239, 68, 68, 0.12);
+      border-color: rgba(239, 68, 68, 0.3);
+      color: #fca5a5;
     }
 
     .q-btn:active { transform: scale(0.95); }
@@ -559,9 +694,9 @@
     /* Drop Set Optional Section */
     .btn-dropset-optional {
       width: 100%;
-      background: rgba(245, 158, 11, 0.08);
-      border: 1px dashed rgba(217, 119, 6, 0.55);
-      color: #B45309;
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px dashed rgba(245, 158, 11, 0.55);
+      color: #fbbf24;
       border-radius: 10px;
       padding: 8px 12px;
       font-size: 0.86rem;
@@ -575,13 +710,13 @@
     }
 
     .btn-dropset-optional:hover {
-      background: rgba(245, 158, 11, 0.15);
-      border-color: #D97706;
+      background: rgba(245, 158, 11, 0.18);
+      border-color: #fbbf24;
     }
 
     .drops-section {
-      background: #FDFBF7;
-      border: 1px solid rgba(217, 119, 6, 0.3);
+      background: rgba(15, 23, 42, 0.45);
+      border: 1px solid rgba(245, 158, 11, 0.32);
       border-radius: 12px;
       padding: 10px 12px;
       display: flex;
@@ -599,11 +734,11 @@
     .drops-title {
       font-size: 0.85rem;
       font-weight: 800;
-      color: #B45309;
+      color: #fcd34d;
     }
 
     .drop-item {
-      background: #FFFFFF;
+      background: rgba(30, 41, 59, 0.8);
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 9px 10px;
@@ -622,7 +757,7 @@
     .drop-badge {
       font-size: 0.8rem;
       font-weight: 800;
-      color: #B45309;
+      color: #fbbf24;
     }
 
     .drop-fields-row {
@@ -645,21 +780,52 @@
       font-weight: 700;
     }
 
+    /* Empty State */
     .empty-state {
       text-align: center;
-      padding: 50px 20px;
+      padding: 64px 24px;
       color: var(--text-muted);
-      background: var(--surface);
-      border-radius: var(--radius);
+      background: rgba(30, 41, 59, 0.45);
+      border-radius: 18px;
       border: 1px dashed var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .empty-icon-wrap {
+      color: var(--text-muted);
+      opacity: 0.85;
+      margin-bottom: 4px;
+    }
+
+    .empty-state-title {
+      font-size: 1.18rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .empty-state-sub {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      max-width: 340px;
+      line-height: 1.45;
+    }
+
+    .empty-state-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 8px;
     }
 
     /* Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(28, 25, 23, 0.55);
-      backdrop-filter: blur(4px);
+      background: rgba(0, 0, 0, 0.82);
       display: none;
       align-items: center;
       justify-content: center;
@@ -678,11 +844,15 @@
       padding: 22px;
       max-height: 92vh;
       overflow-y: auto;
-      box-shadow: 0 20px 50px rgba(28, 25, 23, 0.18);
     }
 
     .modal.library-modal {
       max-width: 580px;
+      max-height: 86vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      padding: 20px 20px 16px;
     }
 
     .modal-top-bar {
@@ -691,25 +861,49 @@
       align-items: center;
       gap: 10px;
       margin-bottom: 14px;
+      flex-shrink: 0;
     }
 
     .modal-top-bar h3 { margin: 0; font-size: 1.2rem; }
 
-    /* Library List */
+    /* Library List — scrollbar starts at first exercise */
     .library-list {
       display: flex;
       flex-direction: column;
       gap: 10px;
+      overflow-y: auto;
+      flex: 1;
+      min-height: 0;
+      padding-right: 6px;
+    }
+
+    .library-list::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .library-list::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.45);
+      border-radius: 999px;
+    }
+
+    .library-list::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.45);
+      border-radius: 999px;
+    }
+
+    .library-list::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.7);
     }
 
     .library-item {
-      background: #F6F5F2;
+      background: rgba(15, 23, 42, 0.65);
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 10px 12px;
       display: flex;
       align-items: center;
       gap: 14px;
+      flex-shrink: 0;
     }
 
     .library-thumb {
@@ -717,8 +911,8 @@
       height: 68px;
       border-radius: 50%;
       overflow: hidden;
-      background: #EAE8E3;
-      border: 1px solid var(--border);
+      background: #f8fafc;
+      border: 1px solid rgba(148, 163, 184, 0.35);
       flex-shrink: 0;
       display: flex;
       align-items: center;
@@ -741,11 +935,31 @@
       min-width: 0;
     }
 
+    .library-name-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
     .library-name {
       font-weight: 700;
       font-size: 1rem;
       line-height: 1.25;
       word-break: break-word;
+    }
+
+    .added-badge {
+      font-size: 0.65rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #10b981;
+      background: rgba(16, 185, 129, 0.16);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      padding: 2px 7px;
+      border-radius: 6px;
+      flex-shrink: 0;
     }
 
     .library-muscle {
@@ -768,7 +982,7 @@
       width: 96px;
       height: 96px;
       border-radius: 50%;
-      background: #F6F5F2;
+      background: rgba(15, 23, 42, 0.8);
       border: 1.5px solid var(--border);
       display: flex;
       align-items: center;
@@ -856,8 +1070,8 @@
     }
 
     .drop-toggle-box {
-      background: #FDFBF7;
-      border: 1px solid rgba(217, 119, 6, 0.3);
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid rgba(245, 158, 11, 0.32);
       border-radius: 12px;
       padding: 12px;
       margin-bottom: 14px;
@@ -871,7 +1085,7 @@
       cursor: pointer;
       font-size: 0.92rem;
       font-weight: 700;
-      color: #B45309;
+      color: #fcd34d;
       margin: 0;
     }
 
@@ -883,7 +1097,7 @@
     }
 
     .modal-drop-row {
-      background: var(--surface);
+      background: var(--bg);
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 8px 10px;
@@ -920,9 +1134,9 @@
       max-width: 92vw;
       max-height: 85vh;
       border-radius: 16px;
-      background: #EAE8E3;
+      background: #f8fafc;
       display: block;
-      box-shadow: 0 20px 50px rgba(28, 25, 23, 0.35);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
     }
   </style>
 </head>
@@ -943,7 +1157,7 @@
   <!-- Auth Screen -->
   <div id="authScreen" class="center-screen hidden">
     <div class="auth-card">
-      <h1>Gym Tracker 💀</h1>
+      <h1>Gym Tracker</h1>
       <p class="subtitle">Sign in with Google to sync your workouts</p>
       <div id="authError" class="error-msg"></div>
 
@@ -977,10 +1191,16 @@
   <!-- Main App Interface -->
   <div id="appScreen" class="hidden">
     <header>
-      <h1>Gym Tracker 💀</h1>
+      <h1>Gym Tracker</h1>
       <div class="header-actions">
-        <span id="syncBadge" class="sync-badge" title="Click to force sync">Synced ☁️</span>
-        <button id="logoutBtn" class="btn btn-danger-ghost">Logout</button>
+        <span id="syncBadge" class="sync-badge" title="Click to force sync">Synced</span>
+        <button id="logoutBtn" class="icon-btn-header" title="Logout" aria-label="Logout">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+            <polyline points="16 17 21 12 16 7"/>
+            <line x1="21" y1="12" x2="9" y2="12"/>
+          </svg>
+        </button>
       </div>
     </header>
 
@@ -989,11 +1209,33 @@
 
     <main class="container">
       <div class="section-header">
-        <h2 id="currentSplitTitle">Chest</h2>
+        <div class="split-heading-group">
+          <span id="currentSplitEyebrow" class="split-eyebrow">ACTIVE SPLIT</span>
+          <h2 id="currentSplitTitle">Chest</h2>
+        </div>
         <div style="display: flex; gap: 6px; align-items: center;">
-          <button id="renameSplitBtn" class="btn btn-ghost" title="Rename Split">✏️ Rename</button>
-          <button id="deleteSplitBtn" class="btn btn-danger-ghost" title="Delete Split">🗑️ Delete</button>
-          <button id="openLibraryBtn" class="btn btn-primary">📚 Library</button>
+          <button id="renameSplitBtn" class="btn btn-outline btn-sm" title="Rename Split">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 20h9"/>
+              <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z"/>
+            </svg>
+            <span>Rename</span>
+          </button>
+          <button id="deleteSplitBtn" class="btn btn-danger-ghost btn-sm" title="Delete Split">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 6h18"/>
+              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/>
+              <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+            </svg>
+            <span>Delete</span>
+          </button>
+          <button id="openLibraryBtn" class="btn btn-primary btn-sm">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+            </svg>
+            <span>Library</span>
+          </button>
         </div>
       </div>
 
@@ -1007,8 +1249,8 @@
       <div class="modal-top-bar">
         <h3 id="libraryTitle">Library</h3>
         <div style="display: flex; gap: 8px; align-items: center;">
-          <button type="button" id="createFromLibraryBtn" class="btn btn-primary btn-sm">+ Create</button>
-          <button type="button" id="closeLibraryBtn" class="btn btn-secondary btn-sm">✕</button>
+          <button type="button" id="createFromLibraryBtn" class="btn btn-primary btn-pill">+ Create</button>
+          <button type="button" id="closeLibraryBtn" class="icon-action-btn" title="Close">✕</button>
         </div>
       </div>
       <div id="libraryList" class="library-list"></div>
@@ -1020,7 +1262,7 @@
     <div class="modal">
       <div class="modal-top-bar">
         <h3 id="modalTitle">Create Custom Exercise</h3>
-        <button type="button" id="closeModalTopBtn" class="btn btn-ghost btn-sm" title="Close">✕</button>
+        <button type="button" id="closeModalTopBtn" class="icon-action-btn" title="Close">✕</button>
       </div>
 
       <form id="exerciseForm" autocomplete="off">
@@ -1055,7 +1297,7 @@
 
         <div class="drop-toggle-box">
           <label class="drop-toggle-label">
-            <span>🔥 Include Drop Sets (Optional)</span>
+            <span>Include Drop Sets (Optional)</span>
             <input type="checkbox" id="exHasDrops" style="width: 18px; height: 18px; accent-color: var(--drop);" />
           </label>
           <div id="modalDropsContainer" class="hidden">
@@ -1097,6 +1339,12 @@
       projectId: PROJECT_ID
     });
     const auth = getAuth(app);
+
+    const ICONS = {
+      pencil: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>`,
+      trash: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>`,
+      dumbbell: `<svg width="64" height="64" viewBox="0 0 80 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="40" y1="2" x2="40" y2="46" stroke-dasharray="3 3" opacity="0.45"/><line x1="6" y1="24" x2="74" y2="24" stroke-dasharray="3 3" opacity="0.45"/><rect x="16" y="10" width="6" height="28" rx="1.5"/><rect x="10" y="15" width="6" height="18" rx="1.5"/><rect x="58" y="10" width="6" height="28" rx="1.5"/><rect x="64" y="15" width="6" height="18" rx="1.5"/><line x1="22" y1="24" x2="58" y2="24" stroke-width="3"/><circle cx="40" cy="24" r="3" fill="#f97316" stroke="none"/></svg>`
+    };
 
     const SUBSPLITS_BY_SPLIT = {
       back: [
@@ -1291,7 +1539,7 @@
       abductors: [
         { id: 'hip_abduction_machine', name: 'Hip Abduction (Machine)', muscle: 'Abductors', image: 'exercises/videos/Leg_videos/abductors_videos/Hip Abduction (Machine).mp4', mediaType: 'video' },
         { id: 'hip_abduction_cable', name: 'Hip Abduction (Cable)', muscle: 'Abductors', image: 'exercises/videos/Leg_videos/abductors_videos/Hip Abduction (Cable).mp4', mediaType: 'video' }
-        ],
+      ],
       adductors: [
         { id: 'hip_adduction_machine', name: 'Hip Adduction (Machine)', muscle: 'Adductors', image: 'exercises/videos/Leg_videos/adductors_videos/Hip Adduction (Machine).mp4', mediaType: 'video' },
         { id: 'hip_adduction_cable', name: 'Hip Adduction (Cable)', muscle: 'Adductors', image: 'exercises/videos/Leg_videos/adductors_videos/Hip Adduction (Cable).mp4', mediaType: 'video' }
@@ -1340,9 +1588,9 @@
       ],
       forearms: [
         { id: 'behind_the _back _wrist_curl_barbell', name: 'Behind the Back Wrist Curl (Barbell)', muscle: 'Forearms', image: 'exercises/videos/forearms_videos/1 Behind the Back Wrist Curl (Barbell).mp4', mediaType: 'video' },
-        { id: 'seated_wrist_extension_barbell', name: 'Seated Wrist Extension (Barbell)', muscle: 'Forearms', image: 'exercises/videos/forearms_videos/2 Seated Wrist Extension (Barbell).mp4', mediaType: 'video' },        
-        { id: 'reverse_wrist_curl_dumbbell', name: 'Reverse Wrist Curl (Dumbbell)', muscle: 'Forearms', image: 'exercises/videos/forearms_videos/3 Reverse Wrist Curl (Dumbbell).mp4', mediaType: 'video' },        
-        { id: 'seated_wrist_curl_barbell', name: 'Seated Wrist Curl (Barbell)', muscle: 'Forearms', image: 'exercises/videos/forearms_videos/4 Seated Wrist Curl (Barbell).mp4', mediaType: 'video' },        
+        { id: 'seated_wrist_extension_barbell', name: 'Seated Wrist Extension (Barbell)', muscle: 'Forearms', image: 'exercises/videos/forearms_videos/2 Seated Wrist Extension (Barbell).mp4', mediaType: 'video' },
+        { id: 'reverse_wrist_curl_dumbbell', name: 'Reverse Wrist Curl (Dumbbell)', muscle: 'Forearms', image: 'exercises/videos/forearms_videos/3 Reverse Wrist Curl (Dumbbell).mp4', mediaType: 'video' },
+        { id: 'seated_wrist_curl_barbell', name: 'Seated Wrist Curl (Barbell)', muscle: 'Forearms', image: 'exercises/videos/forearms_videos/4 Seated Wrist Curl (Barbell).mp4', mediaType: 'video' },
         { id: 'seated_palms_up_wrist_curl', name: 'Seated Palms Up Wrist Curl', muscle: 'Forearms', image: 'exercises/videos/forearms_videos/5 Seated Palms Up Wrist Curl.mp4', mediaType: 'video' }
       ]
     };
@@ -1479,6 +1727,7 @@
 
     const splitsBar = document.getElementById('splitsBar');
     const subsplitsBar = document.getElementById('subsplitsBar');
+    const currentSplitEyebrow = document.getElementById('currentSplitEyebrow');
     const currentSplitTitle = document.getElementById('currentSplitTitle');
     const renameSplitBtn = document.getElementById('renameSplitBtn');
     const deleteSplitBtn = document.getElementById('deleteSplitBtn');
@@ -1524,8 +1773,8 @@
 
     function setSyncStatus(text, isWarning = false) {
       syncBadge.textContent = text;
-      syncBadge.style.color = isWarning ? '#B45309' : '#0F766E';
-      syncBadge.style.background = isWarning ? 'rgba(245, 158, 11, 0.16)' : 'rgba(15, 118, 110, 0.12)';
+      syncBadge.style.color = isWarning ? '#fbbf24' : '#10b981';
+      syncBadge.style.background = isWarning ? 'rgba(251, 191, 36, 0.15)' : 'rgba(16, 185, 129, 0.15)';
     }
 
     function saveLocalCache() {
@@ -1743,9 +1992,9 @@
             body: JSON.stringify({ fields: toFirestoreFields({ order: s.order }) })
           })
         ));
-        setSyncStatus('Synced ☁️', false);
+        setSyncStatus('Synced', false);
       } catch (e) {
-        setSyncStatus('Sync Failed ⚠️', true);
+        setSyncStatus('Sync Failed', true);
       }
     }
 
@@ -1762,9 +2011,9 @@
             body: JSON.stringify({ fields: toFirestoreFields({ order: ex.order }) })
           })
         ));
-        setSyncStatus('Synced ☁️', false);
+        setSyncStatus('Synced', false);
       } catch (e) {
-        setSyncStatus('Sync Failed ⚠️', true);
+        setSyncStatus('Sync Failed', true);
       }
     }
 
@@ -1899,10 +2148,10 @@
           renderExercises();
         }
 
-        setSyncStatus('Synced ☁️', false);
+        setSyncStatus('Synced', false);
       } catch (err) {
         console.error('Sync error:', err);
-        setSyncStatus('Check Rules ⚠️', true);
+        setSyncStatus('Check Rules', true);
       } finally {
         isSyncing = false;
       }
@@ -2060,9 +2309,9 @@
               method: 'PATCH',
               body: JSON.stringify({ fields: toFirestoreFields({ name: formatted, order, fixed: false }) })
             });
-            setSyncStatus('Synced ☁️', false);
+            setSyncStatus('Synced', false);
           } catch (e) {
-            setSyncStatus('Sync Failed ⚠️', true);
+            setSyncStatus('Sync Failed', true);
           }
         }
       };
@@ -2070,12 +2319,18 @@
     }
 
     // Library Modal
-    document.getElementById('openLibraryBtn').onclick = () => {
+    window.openLibraryModal = function() {
       const activeSplit = splits.find(s => s.id === activeSplitId) || splits[0];
       const activeSub = activeSplit ? getActiveSubsplit(activeSplit.id) : null;
       const targetSplitId = activeSub ? activeSub.id : (activeSplit ? activeSplit.id : activeSplitId);
       const presets = PRESET_EXERCISES_BY_SPLIT[targetSplitId] || [];
       const cleanSplitName = activeSplit ? stripLeadingEmoji(activeSplit.name) : 'Library';
+
+      const addedNames = new Set(
+        exercises
+          .filter(ex => ex.splitId === targetSplitId)
+          .map(ex => String(ex.name || '').trim().toLowerCase())
+      );
 
       libraryTitle.textContent = activeSub
         ? `${cleanSplitName} — ${activeSub.name}`
@@ -2085,7 +2340,7 @@
         libraryList.innerHTML = `
           <div class="empty-state">
             <p style="margin-bottom: 10px;">No preset exercises in this section yet.</p>
-            <button type="button" class="btn btn-primary btn-sm" onclick="openCreateExerciseModal()">+ Create</button>
+            <button type="button" class="btn btn-primary btn-pill" onclick="openCreateExerciseModal()">+ Create</button>
           </div>
         `;
       } else {
@@ -2093,6 +2348,7 @@
           const safeSrc = escapeHTML(getEncodedMediaSrc(p.image));
           const safeName = escapeHTML(p.name);
           const safeMuscle = escapeHTML(p.muscle || (activeSub ? activeSub.name : cleanSplitName));
+          const isAdded = addedNames.has(String(p.name || '').trim().toLowerCase());
           const isVid = getMediaType(p.image, p.mediaType) === 'video';
           const thumbHtml = isVid
             ? `<video src="${safeSrc}" muted loop playsinline autoplay disablePictureInPicture controlsList="nodownload noplaybackrate"></video>`
@@ -2104,7 +2360,10 @@
                 ${thumbHtml}
               </div>
               <div class="library-meta">
-                <div class="library-name">${safeName}</div>
+                <div class="library-name-row">
+                  <span class="library-name">${safeName}</span>
+                  ${isAdded ? `<span class="added-badge">ADDED</span>` : ''}
+                </div>
                 <div class="library-muscle">${safeMuscle}</div>
               </div>
               <button type="button" class="btn-lib-add" onclick="addPresetToSplit('${escapeHTML(p.id)}')" title="Add exercise" aria-label="Add exercise">
@@ -2121,6 +2380,7 @@
       libraryModal.classList.add('open');
     };
 
+    document.getElementById('openLibraryBtn').onclick = () => window.openLibraryModal();
     document.getElementById('closeLibraryBtn').onclick = () => libraryModal.classList.remove('open');
     libraryModal.onclick = (e) => { if (e.target === libraryModal) libraryModal.classList.remove('open'); };
 
@@ -2180,9 +2440,9 @@
             })
           })
         });
-        setSyncStatus('Synced ☁️', false);
+        setSyncStatus('Synced', false);
       } catch (e) {
-        setSyncStatus('Sync Failed ⚠️', true);
+        setSyncStatus('Sync Failed', true);
       }
     };
 
@@ -2224,9 +2484,9 @@
           method: 'PATCH',
           body: JSON.stringify({ fields: toFirestoreFields({ [field]: next, updatedAt: now }) })
         });
-        setSyncStatus('Synced ☁️', false);
+        setSyncStatus('Synced', false);
       } catch (e) {
-        setSyncStatus('Sync Failed ⚠️', true);
+        setSyncStatus('Sync Failed', true);
       }
     };
 
@@ -2252,9 +2512,9 @@
             method: 'PATCH',
             body: JSON.stringify({ fields: toFirestoreFields({ [field]: safeVal, updatedAt: now }) })
           });
-          setSyncStatus('Synced ☁️', false);
+          setSyncStatus('Synced', false);
         } catch (e) {
-          setSyncStatus('Sync Failed ⚠️', true);
+          setSyncStatus('Sync Failed', true);
         }
       }, 450);
     };
@@ -2275,9 +2535,9 @@
       setSyncStatus('Saving...', true);
       try {
         await persistExerciseDrops(ex);
-        setSyncStatus('Synced ☁️', false);
+        setSyncStatus('Synced', false);
       } catch (e) {
-        setSyncStatus('Sync Failed ⚠️', true);
+        setSyncStatus('Sync Failed', true);
       }
     };
 
@@ -2298,9 +2558,9 @@
       setSyncStatus('Saving...', true);
       try {
         await persistExerciseDrops(ex);
-        setSyncStatus('Synced ☁️', false);
+        setSyncStatus('Synced', false);
       } catch (e) {
-        setSyncStatus('Sync Failed ⚠️', true);
+        setSyncStatus('Sync Failed', true);
       }
     };
 
@@ -2318,9 +2578,9 @@
       setSyncStatus('Saving...', true);
       try {
         await persistExerciseDrops(ex);
-        setSyncStatus('Synced ☁️', false);
+        setSyncStatus('Synced', false);
       } catch (e) {
-        setSyncStatus('Sync Failed ⚠️', true);
+        setSyncStatus('Sync Failed', true);
       }
     };
 
@@ -2339,9 +2599,9 @@
       setSyncStatus('Saving...', true);
       try {
         await persistExerciseDrops(ex);
-        setSyncStatus('Synced ☁️', false);
+        setSyncStatus('Synced', false);
       } catch (e) {
-        setSyncStatus('Sync Failed ⚠️', true);
+        setSyncStatus('Sync Failed', true);
       }
     };
 
@@ -2363,9 +2623,9 @@
       typingTimers[timerKey] = setTimeout(async () => {
         try {
           await persistExerciseDrops(ex);
-          setSyncStatus('Synced ☁️', false);
+          setSyncStatus('Synced', false);
         } catch (e) {
-          setSyncStatus('Sync Failed ⚠️', true);
+          setSyncStatus('Sync Failed', true);
         }
       }, 450);
     };
@@ -2373,7 +2633,7 @@
     function renderModalDrops() {
       modalDropsList.innerHTML = draftModalDrops.map((d, idx) => `
         <div class="modal-drop-row">
-          <span style="font-size: 0.78rem; font-weight: 800; color: #B45309;">D${idx + 1}</span>
+          <span style="font-size: 0.78rem; font-weight: 800; color: #fcd34d;">D${idx + 1}</span>
           <input type="number" step="any" min="0" class="form-control" placeholder="kg" value="${d.weight}" oninput="updateModalDropDraft(${idx}, 'weight', this.value)" />
           <input type="number" min="0" class="form-control" placeholder="reps" value="${d.reps}" oninput="updateModalDropDraft(${idx}, 'reps', this.value)" />
           <button type="button" class="btn btn-danger-ghost btn-sm" onclick="removeModalDropDraft(${idx})" title="Remove drop">✕</button>
@@ -2453,9 +2713,9 @@
       setSyncStatus('Deleting...', true);
       try {
         await firestoreFetch(`/users/${currentUser.uid}/exercises/${id}`, { method: 'DELETE' });
-        setSyncStatus('Synced ☁️', false);
+        setSyncStatus('Synced', false);
       } catch (e) {
-        setSyncStatus('Sync Failed ⚠️', true);
+        setSyncStatus('Sync Failed', true);
       }
     };
 
@@ -2498,7 +2758,7 @@
       if (!ex.hasDrops && drops.length === 0) {
         return `
           <button type="button" class="btn-dropset-optional" onclick="enableOptionalDropSet('${ex.id}')">
-            ⚡ + Drop Set (Optional)
+            + Drop Set (Optional)
           </button>
         `;
       }
@@ -2506,7 +2766,7 @@
       const dropsRowsHtml = drops.map((drop, idx) => `
         <div class="drop-item">
           <div class="drop-item-header">
-            <span class="drop-badge">🔥 Drop ${idx + 1}</span>
+            <span class="drop-badge">Drop ${idx + 1}</span>
             <button type="button" class="btn btn-danger-ghost btn-sm" onclick="removeCardDropStep('${ex.id}', ${idx})" title="Remove Drop">✕</button>
           </div>
           <div class="drop-fields-row">
@@ -2536,7 +2796,7 @@
       return `
         <div class="drops-section">
           <div class="drops-top">
-            <span class="drops-title">🔥 Drop Sets (${drops.length})</span>
+            <span class="drops-title">Drop Sets (${drops.length})</span>
             <button type="button" class="btn btn-secondary btn-sm" onclick="addCardDropStep('${ex.id}')">+ Drop</button>
           </div>
           ${dropsRowsHtml || `<p style="font-size: 0.78rem; color: var(--text-muted);">No drop steps yet. Click "+ Drop" to add one.</p>`}
@@ -2552,9 +2812,13 @@
       const targetSplitId = activeSub ? activeSub.id : activeSplit.id;
       const cleanSplitName = stripLeadingEmoji(activeSplit.name);
 
-      currentSplitTitle.textContent = activeSub
-        ? `${cleanSplitName} — ${activeSub.name}`
-        : cleanSplitName;
+      if (activeSub) {
+        currentSplitEyebrow.textContent = cleanSplitName.toUpperCase();
+        currentSplitTitle.textContent = activeSub.name;
+      } else {
+        currentSplitEyebrow.textContent = 'ACTIVE SPLIT';
+        currentSplitTitle.textContent = cleanSplitName;
+      }
 
       const isFixed = FIXED_SPLIT_IDS.has(activeSplit.id) || Boolean(activeSplit.fixed);
       deleteSplitBtn.style.display = (!isFixed && splits.length > 1) ? 'inline-flex' : 'none';
@@ -2567,11 +2831,16 @@
       const filtered = exercises.filter(ex => ex.splitId === targetSplitId);
 
       if (filtered.length === 0) {
-        const displayLabel = activeSub ? `${cleanSplitName} (${activeSub.name})` : cleanSplitName;
+        const displayLabel = activeSub ? activeSub.name : cleanSplitName;
         exercisesGrid.innerHTML = `
           <div class="empty-state" style="grid-column: 1 / -1;">
-            <p style="font-size: 1.1rem; margin-bottom: 8px;">No exercises added in <strong>${escapeHTML(displayLabel)}</strong> yet</p>
-            <p style="font-size: 0.9rem;">Click <strong>"📚 Library"</strong> above to pick or create one.</p>
+            <div class="empty-icon-wrap">${ICONS.dumbbell}</div>
+            <div class="empty-state-title">No exercises in ${escapeHTML(displayLabel)}</div>
+            <p class="empty-state-sub">Add presets from the library or create a custom movement to start logging your session.</p>
+            <div class="empty-state-actions">
+              <button type="button" class="btn btn-primary" onclick="openLibraryModal()">Open Library</button>
+              <button type="button" class="btn btn-outline" onclick="openCreateExerciseModal()">+ Create Custom</button>
+            </div>
           </div>
         `;
         return;
@@ -2601,15 +2870,32 @@
           `;
         }
 
-        const weightBoxHtml = isRepsOnly ? '' : `
-            <div class="stat-box">
-              <div class="stat-header">
-                <span class="stat-label">Weight</span>
-                <div class="stat-input-wrap">
-                  <input type="number" step="any" min="0" autocomplete="one-time-code" class="stat-input" data-ex-id="${ex.id}" data-field="weight" value="${ex.weight}" oninput="setDirectValue('${ex.id}', 'weight', this.value)" />
-                  <span class="stat-unit">kg</span>
-                </div>
+        const topStatsHtml = `
+          <div class="stats-top-row ${isRepsOnly ? 'single-col' : ''}">
+            ${isRepsOnly ? '' : `
+            <div class="stat-col">
+              <span class="stat-label">Weight</span>
+              <div class="stat-input-wrap">
+                <input type="number" step="any" min="0" autocomplete="one-time-code" class="stat-input" data-ex-id="${ex.id}" data-field="weight" value="${ex.weight}" oninput="setDirectValue('${ex.id}', 'weight', this.value)" />
+                <span class="stat-unit">kg</span>
               </div>
+            </div>
+            `}
+            <div class="stat-col">
+              <span class="stat-label">Reps</span>
+              <div class="stat-input-wrap">
+                <input type="number" min="0" autocomplete="one-time-code" class="stat-input" data-ex-id="${ex.id}" data-field="reps" value="${ex.reps}" oninput="setDirectValue('${ex.id}', 'reps', this.value)" />
+                <span class="stat-unit">reps</span>
+              </div>
+            </div>
+          </div>
+        `;
+
+        const quickRowsHtml = `
+          <div class="quick-rows">
+            ${isRepsOnly ? '' : `
+            <div class="quick-row">
+              <span class="quick-row-tag">WT</span>
               <div class="quick-btns">
                 <button class="q-btn minus" onclick="adjustValue('${ex.id}', 'weight', -5)">-5</button>
                 <button class="q-btn minus" onclick="adjustValue('${ex.id}', 'weight', -2.5)">-2.5</button>
@@ -2620,6 +2906,18 @@
                 <button class="q-btn plus" onclick="adjustValue('${ex.id}', 'weight', 10)">+10</button>
               </div>
             </div>
+            `}
+            <div class="quick-row">
+              <span class="quick-row-tag">RP</span>
+              <div class="quick-btns">
+                <button class="q-btn minus" onclick="adjustValue('${ex.id}', 'reps', -2)">-2</button>
+                <button class="q-btn minus" onclick="adjustValue('${ex.id}', 'reps', -1)">-1</button>
+                <button class="q-btn plus" onclick="adjustValue('${ex.id}', 'reps', 1)">+1</button>
+                <button class="q-btn plus" onclick="adjustValue('${ex.id}', 'reps', 2)">+2</button>
+                <button class="q-btn plus" onclick="adjustValue('${ex.id}', 'reps', 5)">+5</button>
+              </div>
+            </div>
+          </div>
         `;
 
         return `
@@ -2629,34 +2927,20 @@
             <div class="exercise-info">
               <div class="exercise-title-row">
                 <span class="exercise-title">${safeName}</span>
-                ${(ex.hasDrops || dropCount > 0) ? `<span class="drop-pill">🔥 ${dropCount} Drop${dropCount === 1 ? '' : 's'}</span>` : ''}
+                ${(ex.hasDrops || dropCount > 0) ? `<span class="drop-pill">DROP ×${dropCount}</span>` : ''}
               </div>
-              <div class="exercise-date">Last updated: ${formatDate(ex.updatedAt)}</div>
+              <div class="exercise-date">Updated: ${formatDate(ex.updatedAt)}</div>
             </div>
             <div class="card-actions">
-              <button class="btn btn-ghost" onclick="openEditExerciseModal('${ex.id}')" title="Edit Exercise">✏️</button>
-              <button class="btn btn-danger-ghost" onclick="deleteExercise('${ex.id}')" title="Delete Exercise">🗑️</button>
+              <button class="icon-action-btn" onclick="openEditExerciseModal('${ex.id}')" title="Edit Exercise" aria-label="Edit Exercise">${ICONS.pencil}</button>
+              <button class="icon-action-btn danger" onclick="deleteExercise('${ex.id}')" title="Delete Exercise" aria-label="Delete Exercise">${ICONS.trash}</button>
             </div>
           </div>
 
           <div class="controls-body">
-            ${weightBoxHtml}
-
-            <div class="stat-box">
-              <div class="stat-header">
-                <span class="stat-label">Reps</span>
-                <div class="stat-input-wrap">
-                  <input type="number" min="0" autocomplete="one-time-code" class="stat-input" data-ex-id="${ex.id}" data-field="reps" value="${ex.reps}" oninput="setDirectValue('${ex.id}', 'reps', this.value)" />
-                  <span class="stat-unit">reps</span>
-                </div>
-              </div>
-              <div class="quick-btns">
-                <button class="q-btn minus" onclick="adjustValue('${ex.id}', 'reps', -2)">-2</button>
-                <button class="q-btn minus" onclick="adjustValue('${ex.id}', 'reps', -1)">-1</button>
-                <button class="q-btn plus" onclick="adjustValue('${ex.id}', 'reps', 1)">+1</button>
-                <button class="q-btn plus" onclick="adjustValue('${ex.id}', 'reps', 2)">+2</button>
-                <button class="q-btn plus" onclick="adjustValue('${ex.id}', 'reps', 5)">+5</button>
-              </div>
+            <div class="stats-split-box">
+              ${topStatsHtml}
+              ${quickRowsHtml}
             </div>
 
             ${renderDropSectionHtml(ex)}
@@ -2720,9 +3004,9 @@
             method: 'PATCH',
             body: JSON.stringify({ fields: toFirestoreFields({ name: formatted }) })
           });
-          setSyncStatus('Synced ☁️', false);
+          setSyncStatus('Synced', false);
         } catch (e) {
-          setSyncStatus('Sync Failed ⚠️', true);
+          setSyncStatus('Sync Failed', true);
         }
       }
     };
@@ -2750,9 +3034,9 @@
           ...toDelete.map(ex => firestoreFetch(`/users/${currentUser.uid}/exercises/${ex.id}`, { method: 'DELETE' })),
           firestoreFetch(`/users/${currentUser.uid}/splits/${deletedId}`, { method: 'DELETE' })
         ]);
-        setSyncStatus('Synced ☁️', false);
+        setSyncStatus('Synced', false);
       } catch (e) {
-        setSyncStatus('Sync Failed ⚠️', true);
+        setSyncStatus('Sync Failed', true);
       }
     };
 
@@ -2873,10 +3157,10 @@
         draftMedia = { src: '', type: 'none' };
         draftModalDrops = [];
         exerciseModal.classList.remove('open');
-        setSyncStatus('Synced ☁️', false);
+        setSyncStatus('Synced', false);
       } catch (err) {
         alert('Save error: ' + err.message);
-        setSyncStatus('Sync Failed ⚠️', true);
+        setSyncStatus('Sync Failed', true);
       } finally {
         saveExBtn.disabled = false;
         saveExBtn.textContent = isEditing ? 'Save Changes' : 'Create Exercise';
