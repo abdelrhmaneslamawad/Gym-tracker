@@ -1424,11 +1424,7 @@
       font-weight: 600;
       line-height: 1.25;
     }
-    .library-muscle {
-      font-size: 0.76rem;
-      color: var(--text-muted);
-      margin-top: 2px;
-    }
+    
     .added-pill {
       font-family: 'Inter', sans-serif;
       font-size: 0.6rem;
@@ -3388,7 +3384,7 @@
                 <span class="library-name">${escapeHTML(p.name)}</span>
                 ${added ? '<span class="added-pill">Added</span>' : ''}
               </div>
-              <div class="library-muscle">${escapeHTML(p.muscle || '')}</div>
+
             </div>
             <button type="button" class="btn-lib-add" onclick="addPresetToSplit('${escapeHTML(p.id)}')" title="Add exercise">
               ${ICONS.plus}
