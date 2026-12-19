@@ -392,31 +392,6 @@
       box-shadow: 0 0 0 2px var(--surface), 0 0 0 3.5px var(--text);
     }
 
-    .timer-pill-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      height: 32px;
-      padding: 0 11px;
-      border-radius: 999px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--text);
-      font-size: 0.78rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
-    }
-    .timer-pill-btn:hover {
-      background: var(--surface-2);
-      border-color: var(--border-strong);
-    }
-    .timer-pill-btn.running {
-      background: var(--accent-soft);
-      border-color: var(--accent);
-      color: var(--accent);
-    }
-
     .sync-pill {
       display: inline-flex;
       align-items: center;
@@ -470,8 +445,9 @@
 
     .timer-popover {
       position: fixed;
-      top: 68px;
-      right: 16px;
+      bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+      left: 50%;
+      transform: translateX(-50%);
       z-index: 45;
       width: 268px;
       background: var(--surface);
@@ -675,7 +651,7 @@
     }
 
     /* ============================================================
-6. MAIN CONTAINER, HERO HEADER & TELEMETRY BAR
+6. MAIN CONTAINER & HERO HEADER
        ============================================================ */
     .container {
       max-width: 1120px;
@@ -689,7 +665,7 @@
       justify-content: space-between;
       flex-wrap: wrap;
       gap: 14px;
-      margin-bottom: 18px;
+      margin-bottom: 20px;
     }
 
     .section-kicker {
@@ -773,73 +749,6 @@
       padding: 6px 10px;
       font-size: 0.76rem;
       border-radius: 9px;
-    }
-
-    .telemetry-bar {
-      display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      margin-bottom: 24px;
-      overflow: hidden;
-    }
-
-    .telemetry-cell {
-      padding: 13px 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      border-right: 1px solid var(--border);
-      min-width: 0;
-    }
-    .telemetry-cell:last-child { border-right: none; }
-
-    .telemetry-label {
-      font-size: 0.67rem;
-      font-weight: 600;
-      letter-spacing: 0.09em;
-      text-transform: uppercase;
-      color: var(--text-dim);
-      white-space: nowrap;
-    }
-
-    .telemetry-val {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 1.05rem;
-      font-weight: 700;
-      color: var(--text);
-      white-space: nowrap;
-    }
-    .telemetry-val.amber { color: var(--drop); }
-    .telemetry-val.accent { color: var(--accent); }
-
-    .telemetry-progress {
-      width: 100%;
-      height: 4px;
-      border-radius: 999px;
-      background: var(--surface-2);
-      overflow: hidden;
-      margin-top: 2px;
-    }
-    .telemetry-progress-fill {
-      height: 100%;
-      border-radius: 999px;
-      background: var(--accent);
-      transition: width 0.25s ease;
-    }
-
-    @media (max-width: 720px) {
-      .telemetry-bar {
-        grid-template-columns: repeat(3, 1fr);
-      }
-      .telemetry-cell:nth-child(3) { border-right: none; }
-      .telemetry-cell:nth-child(4),
-      .telemetry-cell:nth-child(5) {
-        border-top: 1px solid var(--border);
-      }
-      .telemetry-cell:nth-child(4) { grid-column: span 1; }
-      .telemetry-cell:nth-child(5) { grid-column: span 2; }
     }
 
     /* ============================================================
@@ -1047,13 +956,6 @@
       border-right: 1px solid var(--border);
     }
 
-    .readout-label-row {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-    }
-
     .readout-label {
       font-family: 'JetBrains Mono', monospace;
       font-size: 0.65rem;
@@ -1062,26 +964,6 @@
       text-transform: uppercase;
       color: var(--text-dim);
       text-align: center;
-    }
-
-    .plate-toggle-btn {
-      width: 22px;
-      height: 22px;
-      border-radius: 6px;
-      border: 1px solid var(--border);
-      background: transparent;
-      color: var(--text-muted);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      transition: all 0.14s ease;
-    }
-    .plate-toggle-btn:hover,
-    .plate-toggle-btn.active {
-      border-color: var(--accent);
-      color: var(--accent);
-      background: var(--accent-soft);
     }
 
     .readout-input-wrap {
@@ -1143,188 +1025,6 @@
     }
     .micro-dot {
       color: var(--text-dim);
-    }
-
-    .ruler-wrap {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      user-select: none;
-    }
-    .ruler-track {
-      position: relative;
-      height: 30px;
-      border-radius: 10px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      overflow: hidden;
-      cursor: ew-resize;
-      touch-action: none;
-    }
-    .ruler-ticks {
-      position: absolute;
-      inset: 0;
-      background-image:
-        repeating-linear-gradient(
-          90deg,
-          var(--text-dim) 0px,
-          var(--text-dim) 1px,
-          transparent 1px,
-          transparent 12px
-        ),
-        repeating-linear-gradient(
-          90deg,
-          var(--text-muted) 0px,
-          var(--text-muted) 1.5px,
-          transparent 1.5px,
-          transparent 60px
-        );
-      background-size: 100% 10px, 100% 18px;
-      background-position: 0px bottom, 0px bottom;
-      background-repeat: repeat-x;
-      opacity: 0.55;
-      pointer-events: none;
-    }
-    .ruler-fade-left,
-    .ruler-fade-right {
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      width: 34px;
-      pointer-events: none;
-    }
-    .ruler-fade-left {
-      left: 0;
-      background: linear-gradient(90deg, var(--surface-2), transparent);
-    }
-    .ruler-fade-right {
-      right: 0;
-      background: linear-gradient(-90deg, var(--surface-2), transparent);
-    }
-    .ruler-needle {
-      position: absolute;
-      top: 3px;
-      bottom: 3px;
-      left: 50%;
-      width: 2px;
-      transform: translateX(-50%);
-      border-radius: 2px;
-      background: var(--accent);
-      box-shadow: 0 0 8px var(--accent);
-      pointer-events: none;
-    }
-    .ruler-hint {
-      display: flex;
-      justify-content: space-between;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.62rem;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--text-dim);
-      padding: 0 2px;
-    }
-
-    .plate-calc-panel {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      display: none;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .plate-calc-panel.open { display: flex; }
-
-    .plate-calc-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-    .plate-calc-title {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.66rem;
-      font-weight: 600;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--text-muted);
-    }
-    .bar-toggle-group {
-      display: inline-flex;
-      gap: 4px;
-    }
-    .bar-opt {
-      padding: 2px 7px;
-      border-radius: 6px;
-      border: 1px solid var(--border);
-      background: transparent;
-      color: var(--text-muted);
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.64rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .bar-opt.active {
-      background: var(--accent-soft);
-      border-color: var(--accent);
-      color: var(--accent);
-    }
-
-    .barbell-visual {
-      height: 54px;
-      display: flex;
-      align-items: center;
-      padding: 0 6px;
-      position: relative;
-      overflow-x: auto;
-    }
-    .barbell-sleeve {
-      height: 8px;
-      width: 28px;
-      background: var(--text-dim);
-      border-radius: 2px 0 0 2px;
-      flex-shrink: 0;
-    }
-    .barbell-collar {
-      height: 18px;
-      width: 6px;
-      background: var(--text-muted);
-      border-radius: 2px;
-      flex-shrink: 0;
-      margin-right: 2px;
-    }
-    .plate-stack {
-      display: flex;
-      align-items: center;
-      gap: 2px;
-    }
-    .plate-disc {
-      border-radius: 3px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.56rem;
-      font-weight: 700;
-      color: #fff;
-      writing-mode: vertical-rl;
-      transform: rotate(180deg);
-      flex-shrink: 0;
-      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
-    }
-    .plate-bar-tip {
-      height: 8px;
-      min-width: 18px;
-      flex: 1;
-      background: var(--text-dim);
-      border-radius: 0 3px 3px 0;
-      margin-left: 2px;
-    }
-    .plate-breakdown {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.7rem;
-      color: var(--text-muted);
-      text-align: center;
     }
 
     .step-group {
@@ -1619,28 +1319,6 @@
       transition: background 0.14s ease;
     }
     .dock-item:hover { background: var(--surface-2); }
-
-    .dock-divider {
-      width: 1px;
-      height: 18px;
-      background: var(--border-strong);
-    }
-
-    .dock-progress-wrap {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.74rem;
-      font-weight: 600;
-      color: var(--text-muted);
-      padding: 0 4px;
-    }
-    .dock-arc-svg {
-      width: 20px;
-      height: 20px;
-      transform: rotate(-90deg);
-    }
 
     .dock-add-btn {
       display: inline-flex;
@@ -2114,15 +1792,6 @@
           <button type="button" class="theme-dot" data-set-theme="titanium" title="Titanium Studio"></button>
         </div>
 
-        <button type="button" id="headerTimerBtn" class="timer-pill-btn font-mono" title="Rest Timer">
-          <svg class="icon" width="14" height="14" viewBox="0 0 24 24">
-            <circle cx="12" cy="13" r="8"></circle>
-            <path d="M12 9v4l2.5 2.5"></path>
-            <path d="M9 2h6"></path>
-          </svg>
-          <span id="headerTimerText">90s</span>
-        </button>
-
         <button type="button" id="syncBadge" class="sync-pill" title="Sync status">
           <span class="sync-dot"></span>
           <span id="syncText">Demo</span>
@@ -2208,33 +1877,6 @@
         </div>
       </section>
 
-      <!-- Live Session Telemetry Strip -->
-      <section class="telemetry-bar" aria-label="Session telemetry">
-        <div class="telemetry-cell">
-          <span class="telemetry-label">Exercises</span>
-          <span id="statExercises" class="telemetry-val">00</span>
-        </div>
-        <div class="telemetry-cell">
-          <span class="telemetry-label">Split Volume</span>
-          <span id="statVolume" class="telemetry-val">0 kg</span>
-        </div>
-        <div class="telemetry-cell">
-          <span class="telemetry-label">Top e1RM</span>
-          <span id="statE1rm" class="telemetry-val accent">—</span>
-        </div>
-        <div class="telemetry-cell">
-          <span class="telemetry-label">Active Drops</span>
-          <span id="statDrops" class="telemetry-val">0</span>
-        </div>
-        <div class="telemetry-cell">
-          <span class="telemetry-label">Done Sets</span>
-          <span id="statDone" class="telemetry-val">0 / 0</span>
-          <div class="telemetry-progress">
-            <div id="statDoneBar" class="telemetry-progress-fill" style="width: 0%;"></div>
-          </div>
-        </div>
-      </section>
-
       <!-- Exercises Grid -->
       <div id="exercisesGrid" class="exercises-grid"></div>
     </main>
@@ -2248,16 +1890,6 @@
         </svg>
         <span id="dockTimerText">90s</span>
       </button>
-
-      <div class="dock-divider"></div>
-
-      <div class="dock-progress-wrap">
-        <svg class="dock-arc-svg" viewBox="0 0 24 24">
-          <circle cx="12" cy="12" r="9" fill="none" stroke="var(--surface-2)" stroke-width="2.5"></circle>
-          <circle id="dockArcProgress" cx="12" cy="12" r="9" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="56.55" stroke-dashoffset="56.55"></circle>
-        </svg>
-        <span id="dockDoneText">0/0</span>
-      </div>
 
       <button type="button" id="dockLibraryBtn" class="dock-add-btn">
         <svg class="icon" width="15" height="15" viewBox="0 0 24 24">
@@ -2467,8 +2099,7 @@
       edit: `<svg class="icon" width="14" height="14" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>`,
       trash: `<svg class="icon" width="14" height="14" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>`,
       bolt: `<svg class="icon" width="14" height="14" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`,
-      x: `<svg class="icon" width="14" height="14" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`,
-      plates: `<svg class="icon" width="12" height="12" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg>`
+      x: `<svg class="icon" width="14" height="14" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`
     };
 
     function getExerciseWireframeSvg(name = '', large = false) {
@@ -2799,9 +2430,6 @@
 
     let doneMap = {};
     try { doneMap = JSON.parse(localStorage.getItem('iron_done_map') || '{}'); } catch (_) {}
-    let barWeightMap = {};
-    try { barWeightMap = JSON.parse(localStorage.getItem('iron_bar_map') || '{}'); } catch (_) {}
-    const openPlateCalcs = new Set();
 
     let editingExerciseId = null;
     let draftMedia = { src: '', type: 'none' };
@@ -2813,9 +2441,6 @@
 
     function saveDoneMap() {
       try { localStorage.setItem('iron_done_map', JSON.stringify(doneMap)); } catch (_) {}
-    }
-    function saveBarMap() {
-      try { localStorage.setItem('iron_bar_map', JSON.stringify(barWeightMap)); } catch (_) {}
     }
 
     function showToast(msg) {
@@ -3174,17 +2799,13 @@
 
     function updateTimerUI() {
       const readout = document.getElementById('timerReadout');
-      const headerTxt = document.getElementById('headerTimerText');
-      const headerBtn = document.getElementById('headerTimerBtn');
       const dockTxt = document.getElementById('dockTimerText');
       const ring = document.getElementById('timerRingProgress');
       const startBtn = document.getElementById('timerStartPauseBtn');
 
       const label = timerRunning || timerRemaining !== timerTotal ? formatTimer(timerRemaining) : `${timerTotal}s`;
       if (readout) readout.textContent = formatTimer(timerRemaining);
-      if (headerTxt) headerTxt.textContent = label;
       if (dockTxt) dockTxt.textContent = label;
-      if (headerBtn) headerBtn.classList.toggle('running', timerRunning);
       if (startBtn) startBtn.textContent = timerRunning ? 'Pause' : (timerRemaining === 0 ? 'Restart' : 'Start');
 
       if (ring) {
@@ -3226,16 +2847,12 @@
     }
 
     const timerPopover = document.getElementById('timerPopover');
-    document.getElementById('headerTimerBtn').addEventListener('click', (e) => {
-      e.stopPropagation();
-      timerPopover.classList.toggle('open');
-    });
     document.getElementById('dockTimerBtn').addEventListener('click', (e) => {
       e.stopPropagation();
       timerPopover.classList.toggle('open');
     });
     document.addEventListener('click', (e) => {
-      if (!timerPopover.contains(e.target) && !e.target.closest('#headerTimerBtn') && !e.target.closest('#dockTimerBtn')) {
+      if (!timerPopover.contains(e.target) && !e.target.closest('#dockTimerBtn')) {
         timerPopover.classList.remove('open');
       }
     });
@@ -3250,74 +2867,6 @@
       btn.addEventListener('click', () => setTimerPreset(Number(btn.dataset.sec)));
     });
     updateTimerUI();
-
-    const OLYMPIC_PLATES = [
-      { w: 25, color: '#DC2626', h: 46, wd: 14 },
-      { w: 20, color: '#2563EB', h: 44, wd: 13 },
-      { w: 15, color: '#CA8A04', h: 39, wd: 12 },
-      { w: 10, color: '#16A34A', h: 34, wd: 11 },
-      { w: 5,  color: '#64748B', h: 28, wd: 10 },
-      { w: 2.5, color: '#334155', h: 23, wd: 9 },
-      { w: 1.25, color: '#475569', h: 19, wd: 8 }
-    ];
-
-    function buildPlateCalcHtml(ex) {
-      const barW = barWeightMap[ex.id] !== undefined ? Number(barWeightMap[ex.id]) : 20;
-      const target = Math.max(0, Number(ex.weight) || 0);
-      const perSide = Math.max(0, (target - barW) / 2);
-
-      let rem = perSide;
-      const used = [];
-      for (const p of OLYMPIC_PLATES) {
-        const count = Math.floor((rem + 0.0001) / p.w);
-        if (count > 0) {
-          used.push({ ...p, count });
-          rem = Math.round((rem - count * p.w) * 100) / 100;
-        }
-      }
-
-      const discsHtml = used.flatMap(u =>
-        Array.from({ length: Math.min(u.count, 6) }, () =>
-          `<div class="plate-disc" style="background:${u.color};height:${u.h}px;width:${u.wd}px;">${u.w}</div>`
-        )
-      ).join('');
-
-      const breakdown = used.length > 0
-        ? `${used.map(u => `${u.w}kg ×${u.count}`).join(' + ')} per side`
-        : (target <= barW ? 'Bar only — no plates needed' : 'Exact plate match unavailable');
-
-      const barBtns = [20, 15, 0].map(bw =>
-        `<button type="button" class="bar-opt ${barW === bw ? 'active' : ''}" onclick="setBarWeight('${ex.id}', ${bw})">${bw === 0 ? 'Pin/DB' : `${bw}kg`}</button>`
-      ).join('');
-
-      return `
-        <div class="plate-calc-panel ${openPlateCalcs.has(ex.id) ? 'open' : ''}" id="plates_${ex.id}">
-          <div class="plate-calc-head">
-            <span class="plate-calc-title">Plate Load (1 side)</span>
-            <div class="bar-toggle-group">${barBtns}</div>
-          </div>
-          <div class="barbell-visual">
-            <div class="barbell-sleeve"></div>
-            <div class="barbell-collar"></div>
-            <div class="plate-stack">${discsHtml}</div>
-            <div class="plate-bar-tip"></div>
-          </div>
-          <div class="plate-breakdown">${breakdown}${barW > 0 ? ` · Bar: ${barW}kg` : ''}</div>
-        </div>
-      `;
-    }
-
-    window.togglePlateCalc = function(id) {
-      if (openPlateCalcs.has(id)) openPlateCalcs.delete(id);
-      else openPlateCalcs.add(id);
-      renderExercises();
-    };
-
-    window.setBarWeight = function(id, bw) {
-      barWeightMap[id] = bw;
-      saveBarMap();
-      renderExercises();
-    };
 
     function attachLongPressReorder({ el, container, selector, onReorder, onShortClick }) {
       let pressTimer = null;
@@ -3353,7 +2902,7 @@
 
       el.addEventListener('pointerdown', (e) => {
         if (e.button !== undefined && e.button !== 0) return;
-        if (e.target.closest('input, button, .media-squircle, .ruler-track')) return;
+        if (e.target.closest('input, button, .media-squircle')) return;
         startX = e.clientX;
         startY = e.clientY;
         suppressClick = false;
@@ -3502,45 +3051,6 @@
       });
     }
 
-    function updateTelemetry(filtered) {
-      let totalVol = 0;
-      let topE1rm = 0;
-      let activeDrops = 0;
-      let doneCount = 0;
-
-      filtered.forEach(raw => {
-        const ex = normalizeExercise(raw);
-        if (doneMap[ex.id]) doneCount++;
-        if (!ex.bodyweightRepsOnly && ex.weight > 0 && ex.reps > 0) {
-          totalVol += ex.weight * ex.reps;
-          const e1rm = ex.weight * (1 + ex.reps / 30);
-          if (e1rm > topE1rm) topE1rm = e1rm;
-        }
-        if (ex.hasDrops && ex.dropSets.length > 0) {
-          activeDrops += ex.dropSets.length;
-          ex.dropSets.forEach(d => {
-            if (!ex.bodyweightRepsOnly && d.weight > 0 && d.reps > 0) totalVol += d.weight * d.reps;
-          });
-        }
-      });
-
-      const total = filtered.length;
-      const pct = total > 0 ? Math.round((doneCount / total) * 100) : 0;
-
-      document.getElementById('statExercises').textContent = String(total).padStart(2, '0');
-      document.getElementById('statVolume').textContent = `${Math.round(totalVol).toLocaleString()} kg`;
-      document.getElementById('statE1rm').textContent = topE1rm > 0 ? `${topE1rm.toFixed(1)} kg` : '—';
-      const dropsEl = document.getElementById('statDrops');
-      dropsEl.textContent = String(activeDrops);
-      dropsEl.classList.toggle('amber', activeDrops > 0);
-      document.getElementById('statDone').textContent = `${doneCount} / ${total}`;
-      document.getElementById('statDoneBar').style.width = `${pct}%`;
-
-      document.getElementById('dockDoneText').textContent = `${doneCount}/${total}`;
-      const arc = document.getElementById('dockArcProgress');
-      if (arc) arc.style.strokeDashoffset = String(56.55 * (1 - (total > 0 ? doneCount / total : 0)));
-    }
-
     const exercisesGrid = document.getElementById('exercisesGrid');
 
     function renderMediaHtml(ex) {
@@ -3642,8 +3152,6 @@
       if (openLibBtn) openLibBtn.classList.toggle('hidden', !hasExercises);
       if (dockLibBtn) dockLibBtn.classList.toggle('hidden', !hasExercises);
 
-      updateTelemetry(filtered);
-
       if (!hasExercises) {
         const displayLabel = activeSub ? activeSub.name : cleanSplitName;
         exercisesGrid.innerHTML = `
@@ -3694,12 +3202,7 @@
         ` : `
           <div class="readout-row">
             <div class="readout-col">
-              <div class="readout-label-row">
-                <span class="readout-label">Weight</span>
-                <button type="button" class="plate-toggle-btn ${openPlateCalcs.has(ex.id) ? 'active' : ''}" onclick="togglePlateCalc('${ex.id}')" title="Plate Calculator">
-                  ${ICONS.plates}
-                </button>
-              </div>
+              <span class="readout-label">Weight</span>
               <div class="readout-input-wrap">
                 <input type="number" step="any" min="0" class="stat-input-hero" data-ex-id="${ex.id}" data-field="weight" value="${ex.weight}" oninput="setDirectValue('${ex.id}', 'weight', this.value)" />
                 <span class="readout-unit">kg</span>
@@ -3717,21 +3220,6 @@
             <span>VOL <strong id="vol_${ex.id}">${vol.toLocaleString()} KG</strong></span>
             <span class="micro-dot">•</span>
             <span>e1RM <strong id="e1rm_${ex.id}">${e1rm === '—' ? '—' : `${e1rm} KG`}</strong></span>
-          </div>
-        `;
-
-        const rulerHtml = isBW ? '' : `
-          <div class="ruler-wrap">
-            <div class="ruler-track" data-ruler-id="${ex.id}" title="Drag left/right to scrub weight in 2.5 kg steps">
-              <div class="ruler-ticks" style="background-position-x: ${-(ex.weight * 4.8)}px;"></div>
-              <div class="ruler-fade-left"></div>
-              <div class="ruler-fade-right"></div>
-              <div class="ruler-needle"></div>
-            </div>
-            <div class="ruler-hint">
-              <span>Scrub Weight</span>
-              <span>2.5 kg / tick</span>
-            </div>
           </div>
         `;
 
@@ -3778,8 +3266,6 @@
             </div>
 
             ${readoutHtml}
-            ${isBW ? '' : buildPlateCalcHtml(ex)}
-            ${rulerHtml}
 
             <div class="step-group">
               ${weightStepRow}
@@ -3819,60 +3305,6 @@
             persistExercisesOrder(targetSplitId);
           }
         });
-      });
-
-      exercisesGrid.querySelectorAll('.ruler-track[data-ruler-id]').forEach(track => {
-        let active = false;
-        let startX = 0;
-        let baseWeight = 0;
-        const exId = track.dataset.rulerId;
-        const ticks = track.querySelector('.ruler-ticks');
-
-        track.addEventListener('pointerdown', (e) => {
-          const ex = exercises.find(item => item.id === exId);
-          if (!ex) return;
-          active = true;
-          startX = e.clientX;
-          baseWeight = Number(ex.weight) || 0;
-          try { track.setPointerCapture(e.pointerId); } catch (_) {}
-        });
-
-        track.addEventListener('pointermove', (e) => {
-          if (!active) return;
-          const ex = exercises.find(item => item.id === exId);
-          if (!ex) return;
-          const dx = e.clientX - startX;
-          const steps = Math.round(-dx / 12);
-          const next = Math.max(0, Math.round((baseWeight + steps * 2.5) * 100) / 100);
-          if (next !== ex.weight) {
-            ex.weight = next;
-            ex.updatedAt = new Date().toISOString();
-            if (ticks) ticks.style.backgroundPositionX = `${-(next * 4.8)}px`;
-            const inp = exercisesGrid.querySelector(`input[data-ex-id="${exId}"][data-field="weight"]`);
-            if (inp) inp.value = next;
-            const volEl = document.getElementById(`vol_${exId}`);
-            if (volEl) volEl.textContent = `${Math.round(next * ex.reps).toLocaleString()} KG`;
-            const e1rmEl = document.getElementById(`e1rm_${exId}`);
-            if (e1rmEl) e1rmEl.textContent = (next > 0 && ex.reps > 0) ? `${(next * (1 + ex.reps / 30)).toFixed(1)} KG` : '—';
-            if (navigator.vibrate) try { navigator.vibrate(6); } catch (_) {}
-          }
-        });
-
-        const end = () => {
-          if (!active) return;
-          active = false;
-          saveLocalCache();
-          renderExercises();
-          const ex = exercises.find(item => item.id === exId);
-          if (ex && !isDemoMode && currentUser) {
-            firestoreFetch(`/users/${currentUser.uid}/exercises/${exId}?updateMask.fieldPaths=weight&updateMask.fieldPaths=updatedAt`, {
-              method: 'PATCH',
-              body: JSON.stringify({ fields: toFirestoreFields({ weight: ex.weight, updatedAt: ex.updatedAt }) })
-            }).catch(() => {});
-          }
-        };
-        track.addEventListener('pointerup', end);
-        track.addEventListener('pointercancel', end);
       });
     }
 
@@ -3920,7 +3352,6 @@
       if (volEl) volEl.textContent = `${Math.round(ex.weight * ex.reps).toLocaleString()} KG`;
       const e1rmEl = document.getElementById(`e1rm_${id}`);
       if (e1rmEl) e1rmEl.textContent = (ex.weight > 0 && ex.reps > 0) ? `${(ex.weight * (1 + ex.reps / 30)).toFixed(1)} KG` : '—';
-      updateTelemetry(exercises.filter(item => item.splitId === getEffectiveTargetSplitId()));
 
       if (!isDemoMode && currentUser) {
         clearTimeout(typingTimers[`${id}_${field}`]);
@@ -4002,7 +3433,6 @@
       ex.hasDrops = true;
       ex.updatedAt = new Date().toISOString();
       saveLocalCache();
-      updateTelemetry(exercises.filter(item => item.splitId === getEffectiveTargetSplitId()));
       clearTimeout(typingTimers[`${exId}_d_${idx}_${field}`]);
       typingTimers[`${exId}_d_${idx}_${field}`] = setTimeout(() => persistExerciseDrops(ex).catch(() => {}), 450);
     };
