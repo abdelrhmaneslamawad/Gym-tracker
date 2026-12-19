@@ -1128,7 +1128,13 @@
     const BODYWEIGHT_REPS_ONLY_IDS = new Set([
       'chest_dip',
       'triceps_dip',
-      'back_extension_hyperextension'
+      'back_extension_hyperextension',
+      'lats_13_pull_up_band',
+      'lats_14_pull_up',
+      'lats_16_chin_up',
+      'quadriceps_16_sumo_squat',
+      'quadriceps_21_lunge',
+      'quadriceps_24_walking_lunge'
     ]);
 
     function isBodyweightRepsOnlyExercise(exOrId, name = '') {
@@ -1140,7 +1146,14 @@
         normalized === 'chest dip' ||
         normalized === 'triceps dip' ||
         normalized === 'back extension (hyperextension)' ||
-        normalized === 'back extension hyperextension'
+        normalized === 'back extension hyperextension' ||
+        normalized === 'pull up' ||
+        normalized === 'pull up (band)' ||
+        normalized === 'pull up band' ||
+        normalized === 'chin up' ||
+        normalized === 'sumo squat' ||
+        normalized === 'lunge' ||
+        normalized === 'walking lunge'
       );
     }
 
@@ -1176,7 +1189,24 @@
         { id: 'pendlay_row_barbell', name: 'Pendlay Row (Barbell)', muscle: 'Upper Back', image: 'exercises/videos/upper_back_videos/6 Pendlay Row (Barbell).mp4', mediaType: 'video' }
       ],
       lats: [
-        { id: 'back_lat_pulldown', name: 'Lat Pulldown', muscle: 'Lats', image: 'exercises/videos/back_videos/Lat pulldown.mp4', mediaType: 'video' }
+        { id: 'lats_1_lat_pulldown_machine', name: 'Lat Pulldown (Machine)', muscle: 'Lats', image: 'exercises/videos/Lats_videos/1 Lat Pulldown (Machine).mp4', mediaType: 'video' },
+        { id: 'lats_2_lat_pulldown_cable', name: 'Lat Pulldown (Cable)', muscle: 'Lats', image: 'exercises/videos/Lats_videos/2 Lat Pulldown (Cable).mp4', mediaType: 'video' },
+        { id: 'lats_3_lat_pulldown_close_grip_cable', name: 'Lat Pulldown - Close Grip (Cable)', muscle: 'Lats', image: 'exercises/videos/Lats_videos/3 Lat Pulldown - Close Grip (Cable).mp4', mediaType: 'video' },
+        { id: 'lats_4_single_arm_lat_pulldown', name: 'Single Arm Lat Pulldown', muscle: 'Lats', image: 'exercises/videos/Lats_videos/4 Single Arm Lat Pulldown.mp4', mediaType: 'video' },
+        { id: 'lats_5_reverse_grip_lat_pulldown_cable', name: 'Reverse Grip Lat Pulldown (Cable)', muscle: 'Lats', image: 'exercises/videos/Lats_videos/5 Reverse Grip Lat Pulldown (Cable).mp4', mediaType: 'video' },
+        { id: 'lats_6_iso_lateral_high_row_machine', name: 'Iso-Lateral High Row (Machine)', muscle: 'Lats', image: 'exercises/videos/Lats_videos/6 Iso-Lateral High Row (Machine).mp4', mediaType: 'video' },
+        { id: 'lats_7_dumbbell_row', name: 'Dumbbell Row', muscle: 'Lats', image: 'exercises/videos/Lats_videos/7 Dumbbell Row.mp4', mediaType: 'video' },
+        { id: 'lats_8_straight_arm_lat_pulldown_cable', name: 'Straight Arm Lat Pulldown (Cable)', muscle: 'Lats', image: 'exercises/videos/Lats_videos/8 Straight Arm Lat Pulldown (Cable).mp4', mediaType: 'video' },
+        { id: 'lats_9_rope_straight_arm_pulldown', name: 'Rope Straight Arm Pulldown', muscle: 'Lats', image: 'exercises/videos/Lats_videos/9 Rope Straight Arm Pulldown.mp4', mediaType: 'video' },
+        { id: 'lats_10_pullover_machine', name: 'Pullover (Machine)', muscle: 'Lats', image: 'exercises/videos/Lats_videos/10 Pullover (Machine).mp4', mediaType: 'video' },
+        { id: 'lats_11_pullover_dumbbell', name: 'Pullover (Dumbbell)', muscle: 'Lats', image: 'exercises/videos/Lats_videos/11 Pullover (Dumbbell).mp4', mediaType: 'video' },
+        { id: 'lats_12_pull_up_assisted', name: 'Pull Up (Assisted)', muscle: 'Lats', image: 'exercises/videos/Lats_videos/12 Pull Up (Assisted).mp4', mediaType: 'video' },
+        { id: 'lats_13_pull_up_band', name: 'Pull Up (Band)', muscle: 'Lats', image: 'exercises/videos/Lats_videos/13 Pull Up (Band).mp4', mediaType: 'video', bodyweightRepsOnly: true },
+        { id: 'lats_14_pull_up', name: 'Pull Up', muscle: 'Lats', image: 'exercises/videos/Lats_videos/14 Pull Up.mp4', mediaType: 'video', bodyweightRepsOnly: true },
+        { id: 'lats_15_pull_up_weighted', name: 'Pull Up (Weighted)', muscle: 'Lats', image: 'exercises/videos/Lats_videos/15 Pull Up (Weighted).mp4', mediaType: 'video' },
+        { id: 'lats_16_chin_up', name: 'Chin Up', muscle: 'Lats', image: 'exercises/videos/Lats_videos/16 Chin Up.mp4', mediaType: 'video', bodyweightRepsOnly: true },
+        { id: 'lats_17_chin_up_assisted', name: 'Chin Up (Assisted)', muscle: 'Lats', image: 'exercises/videos/Lats_videos/17 Chin Up (Assisted).mp4', mediaType: 'video' },
+        { id: 'lats_18_chin_up_weighted', name: 'Chin Up (Weighted)', muscle: 'Lats', image: 'exercises/videos/Lats_videos/18 Chin Up (Weighted).mp4', mediaType: 'video' }
       ],
       lower_back: [
         { id: 'back_extension_hyperextension', name: 'Back Extension (Hyperextension)', muscle: 'Lower Back', image: 'exercises/videos/lower_back_videos/1 Back Extension (Hyperextension).mp4', mediaType: 'video', bodyweightRepsOnly: true },
@@ -1184,7 +1214,10 @@
         { id: 'back_extension_machine', name: 'Back Extension (Machine)', muscle: 'Lower Back', image: 'exercises/videos/lower_back_videos/3 Back Extension (Machine).mp4', mediaType: 'video' }
       ],
       traps: [
-        { id: 'shoulders_barbell_shrug', name: 'Barbell Shrug (ترابيس بار)', muscle: 'Traps', image: 'exercises/videos/shoulder_videos/ترابيس بار.mp4', mediaType: 'video' }
+        { id: 'traps_shrug_barbell', name: 'Shrug (Barbell)', muscle: 'Traps', image: 'exercises/videos/traps_videos/Shrug (Barbell).mp4', mediaType: 'video' },
+        { id: 'traps_shrug_cable', name: 'Shrug (Cable)', muscle: 'Traps', image: 'exercises/videos/traps_videos/Shrug (Cable).mp4', mediaType: 'video' },
+        { id: 'traps_shrug_dumbbell', name: 'Shrug (Dumbbell)', muscle: 'Traps', image: 'exercises/videos/traps_videos/Shrug (Dumbbell).mp4', mediaType: 'video' },
+        { id: 'traps_shrug_machine', name: 'Shrug (Machine)', muscle: 'Traps', image: 'exercises/videos/traps_videos/Shrug (Machine).mp4', mediaType: 'video' }
       ],
       anterior_delt: [
         { id: 'anterior_delt_1_shoulder_press_dumbbell', name: 'Shoulder Press (Dumbbell)', muscle: 'Anterior Delt (أمامي)', image: 'exercises/videos/anterior_delt_videos/1 Shoulder Press (Dumbbell).mp4', mediaType: 'video' },
@@ -1213,7 +1246,33 @@
         { id: 'posterior_delt_4_rear_delt_reverse_fly_machine', name: 'Rear Delt Reverse Fly (Machine)', muscle: 'Posterior Delt (خلفي)', image: 'exercises/videos/posterior_delt_videos/Rear Delt Reverse Fly (Machine).mp4', mediaType: 'video' },
         { id: 'posterior_delt_5_reverse_fly_single_arm_cable', name: 'Reverse Fly Single Arm (Cable)', muscle: 'Posterior Delt (خلفي)', image: 'exercises/videos/posterior_delt_videos/Reverse Fly Single Arm (Cable).mp4', mediaType: 'video' }
       ],
-      quadriceps: [],
+      quadriceps: [
+        { id: 'quadriceps_1_box_squat_barbell', name: 'Box Squat (Barbell)', muscle: 'Quadriceps (الامامية)', image: 'exercises/videos/Leg_videos/Quadriceps_videos/1 Box Squat (Barbell).mp4', mediaType: 'video' },
+        { id: 'quadriceps_2_squat_barbell', name: 'Squat (Barbell)', muscle: 'Quadriceps (الامامية)', image: 'exercises/videos/Leg_videos/Quadriceps_videos/2 Squat (Barbell).mp4', mediaType: 'video' },
+        { id: 'quadriceps_3_pause_squat_barbell', name: 'Pause Squat (Barbell)', muscle: 'Quadriceps (الامامية)', image: 'exercises/videos/Leg_videos/Quadriceps_videos/3 Pause Squat (Barbell).mp4', mediaType: 'video' },
+        { id: 'quadriceps_4_front_squat', name: 'Front Squat', muscle: 'Quadriceps (الامامية)', image: 'exercises/videos/Leg_videos/Quadriceps_videos/4 Front Squat.mp4', mediaType: 'video' },
+        { id: 'quadriceps_5_squat_dumbbell', name: 'Squat (Dumbbell)', muscle: 'Quadriceps (الامامية)', image: 'exercises/videos/Leg_videos/Quadriceps_videos/5 Squat (Dumbbell).mp4', mediaType: 'video' },
+        { id: 'quadriceps_6_squat_smith_machine', name: 'Squat (Smith Machine)', muscle: 'Quadriceps (الامامية)', image: 'exercises/videos/Leg_videos/Quadriceps_videos/6 Squat (Smith Machine).mp4', mediaType: 'video' },
+        { id: 'quadriceps_7_squat_machine', name: 'Squat (Machine)', muscle: 'Quadriceps (الامامية)', image: 'exercises/videos/Leg_videos/Quadriceps_videos/7 Squat (Machine).mp4', mediaType: 'video' },
+        { id: 'quadriceps_8_hack_squat_machine', name: 'Hack Squat (Machine)', muscle: 'Quadriceps (الامامية)', image: 'exercises/videos/Leg_videos/Quadriceps_videos/8 Hack Squat (Machine).mp4', mediaType: 'video' },
+        { id: 'quadriceps_9_pendulum_squat_machine', name: 'Pendulum Squat (Machine)', muscle: 'Quadriceps (الامامية)', image: 'exercises/videos/Leg_videos/Quadriceps_videos/9 Pendulum Squat (Machine).mp4', mediaType: 'video' },
+        { id: 'quadriceps_10_belt_squat_machine', name: 'Belt Squat (Machine)', muscle: 'Quadriceps (الامامية)', image: 'exercises/videos/Leg_videos/Quadriceps_videos/10 Belt Squat (Machine).mp4', mediaType: 'video' },
+        { id: 'quadriceps_11_leg_press_machine', name: 'Leg Press (Machine)', muscle: 'Quadriceps (الامامية)', image: 'exercises/videos/Leg_videos/Quadriceps_videos/11 Leg Press (Machine).mp4', mediaType: 'video' },
+        { id: 'quadriceps_12_leg_press_horizontal_machine', name: 'Leg Press Horizontal (Machine)', muscle: 'Quadriceps (الامامية)', image: 'exercises/videos/Leg_videos/Quadriceps_videos/12 Leg Press Horizontal (Machine).mp4', mediaType: 'video' },
+        { id: 'quadriceps_13_single_leg_press_machine', name: 'Single Leg Press (Machine)', muscle: 'Quadriceps (الامامية)', image: 'exercises/videos/Leg_videos/Quadriceps_videos/13 Single Leg Press (Machine).mp4', mediaType: 'video' },
+        { id: 'quadriceps_14_leg_extension_machine', name: 'Leg Extension (Machine)', muscle: 'Quadriceps (الامامية)', image: 'exercises/videos/Leg_videos/Quadriceps_videos/14 Leg Extension (Machine).mp4', mediaType: 'video' },
+        { id: 'quadriceps_15_single_leg_extensions', name: 'Single Leg Extensions', muscle: 'Quadriceps (الامامية)', image: 'exercises/videos/Leg_videos/Quadriceps_videos/15 Single Leg Extensions.mp4', mediaType: 'video' },
+        { id: 'quadriceps_16_sumo_squat', name: 'Sumo Squat', muscle: 'Quadriceps (الامامية)', image: 'exercises/videos/Leg_videos/Quadriceps_videos/16 Sumo Squat.mp4', mediaType: 'video', bodyweightRepsOnly: true },
+        { id: 'quadriceps_17_sumo_squat_barbell', name: 'Sumo Squat (Barbell)', muscle: 'Quadriceps (الامامية)', image: 'exercises/videos/Leg_videos/Quadriceps_videos/17 Sumo Squat (Barbell).mp4', mediaType: 'video' },
+        { id: 'quadriceps_18_sumo_squat_dumbbell', name: 'Sumo Squat (Dumbbell)', muscle: 'Quadriceps (الامامية)', image: 'exercises/videos/Leg_videos/Quadriceps_videos/18 Sumo Squat (Dumbbell).mp4', mediaType: 'video' },
+        { id: 'quadriceps_19_split_squat_dumbbell', name: 'Split Squat (Dumbbell)', muscle: 'Quadriceps (الامامية)', image: 'exercises/videos/Leg_videos/Quadriceps_videos/19 Split Squat (Dumbbell).mp4', mediaType: 'video' },
+        { id: 'quadriceps_20_bulgarian_split_squat_dumbbell', name: 'Bulgarian Split Squat (Dumbbell)', muscle: 'Quadriceps (الامامية)', image: 'exercises/videos/Leg_videos/Quadriceps_videos/20 Bulgarian Split Squat (Dumbbell).mp4', mediaType: 'video' },
+        { id: 'quadriceps_21_lunge', name: 'Lunge', muscle: 'Quadriceps (الامامية)', image: 'exercises/videos/Leg_videos/Quadriceps_videos/21 Lunge.mp4', mediaType: 'video', bodyweightRepsOnly: true },
+        { id: 'quadriceps_22_lunge_dumbbell', name: 'Lunge (Dumbbell)', muscle: 'Quadriceps (الامامية)', image: 'exercises/videos/Leg_videos/Quadriceps_videos/22 Lunge (Dumbbell).mp4', mediaType: 'video' },
+        { id: 'quadriceps_23_lunge_barbell', name: 'Lunge (Barbell)', muscle: 'Quadriceps (الامامية)', image: 'exercises/videos/Leg_videos/Quadriceps_videos/23 Lunge (Barbell).mp4', mediaType: 'video' },
+        { id: 'quadriceps_24_walking_lunge', name: 'Walking Lunge', muscle: 'Quadriceps (الامامية)', image: 'exercises/videos/Leg_videos/Quadriceps_videos/24 Walking Lunge.mp4', mediaType: 'video', bodyweightRepsOnly: true },
+        { id: 'quadriceps_25_walking_lunge_dumbbell', name: 'Walking Lunge (Dumbbell)', muscle: 'Quadriceps (الامامية)', image: 'exercises/videos/Leg_videos/Quadriceps_videos/25 Walking Lunge (Dumbbell).mp4', mediaType: 'video' }
+      ],
       hamstrings: [],
       calves: [],
       glutes: [],
