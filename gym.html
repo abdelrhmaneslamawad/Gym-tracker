@@ -2065,8 +2065,8 @@
             <img id="mediaPreviewImg" class="hidden" alt="Preview" />
             <video id="mediaPreviewVideo" class="hidden" muted loop playsinline autoplay disablePictureInPicture controlsList="nodownload noplaybackrate"></video>
           </label>
-          <div style="display: flex; gap: 8px;">
-            <label for="exMediaFile" class="btn btn-secondary btn-sm" style="cursor: pointer;">Upload Image</label>
+          <div id="modalMediaButtons" style="display: flex; gap: 8px;">
+            <label id="uploadMediaLabel" for="exMediaFile" class="btn btn-secondary btn-sm" style="cursor: pointer;">Upload Image</label>
             <button type="button" id="clearMediaBtn" class="btn btn-danger-ghost btn-sm hidden">Remove</button>
           </div>
         </div>
@@ -2089,20 +2089,6 @@
 
         <div class="toggle-box">
           <label class="toggle-row">
-            <span class="toggle-label-text neutral">
-              <svg class="icon" width="15" height="15" viewBox="0 0 24 24">
-                <circle cx="12" cy="5" r="2.5"></circle>
-                <path d="M12 8v7l-3 5M12 15l3 5M7 11h10"></path>
-              </svg>
-              <span>Bodyweight (reps only)</span>
-            </span>
-            <span class="switch accent">
-              <input type="checkbox" id="exBodyweight" />
-              <span class="switch-slider"></span>
-            </span>
-          </label>
-
-          <label class="toggle-row">
             <span class="toggle-label-text">
               <svg class="icon" width="15" height="15" viewBox="0 0 24 24">
                 <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
@@ -2122,21 +2108,20 @@
             </button>
           </div>
         </div>
-
-        <div class="modal-actions">
+      <div class="modal-actions">
           <button type="button" id="closeModalBtn" class="btn btn-ghost">Cancel</button>
-          <button type="submit" id="saveExBtn" class="btn btn-accent">Create Exercise</button>
+          <button type="submit" id="saveExBtn" class="btn btn-accent">Save</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- Progress History Bottom Sheet -->
+  <!-- History Bottom Sheet -->
   <div id="historySheetModal" class="modal-backdrop sheet-backdrop">
-    <div class="bottom-sheet" role="dialog" aria-label="Progress History">
+    <div class="bottom-sheet">
       <div class="sheet-handle"></div>
-      <div class="modal-header" style="margin-bottom: 12px;">
-        <h3 id="historyTitle">Progress History</h3>
+      <div class="modal-header">
+        <h3 id="historyTitle">History</h3>
         <button type="button" id="closeHistoryBtn" class="icon-action" title="Close">
           <svg class="icon" width="18" height="18" viewBox="0 0 24 24">
             <line x1="18" y1="6" x2="6" y2="18"></line>
@@ -2148,11 +2133,11 @@
     </div>
   </div>
 
-  <!-- Account & JSON Backup Modal -->
+  <!-- Account Modal -->
   <div id="accountModal" class="modal-backdrop">
-    <div class="modal" style="max-width: 380px;">
+    <div class="modal">
       <div class="modal-header">
-        <h3>Account & Backup</h3>
+        <h3>Account</h3>
         <button type="button" id="closeAccountBtn" class="icon-action" title="Close">
           <svg class="icon" width="18" height="18" viewBox="0 0 24 24">
             <line x1="18" y1="6" x2="6" y2="18"></line>
@@ -2162,50 +2147,23 @@
       </div>
       <div class="account-stack">
         <div class="account-info-box">
-          <strong id="accountUserLabel">Demo Mode</strong>
-          <span id="accountSyncMeta">Local data only — export a JSON backup anytime.</span>
+          <strong>IRON TRACKER</strong>
+          <span id="accountEmailText">Demo Mode</span>
         </div>
-
-        <button type="button" id="exportJsonBtn" class="btn btn-secondary">
-          <svg class="icon" width="15" height="15" viewBox="0 0 24 24">
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-            <polyline points="7 10 12 15 17 10"></polyline>
-            <line x1="12" y1="15" x2="12" y2="3"></line>
-          </svg>
-          <span>Export JSON Backup</span>
-        </button>
-
-        <label class="btn btn-secondary" for="importJsonInput" style="cursor: pointer;">
-          <input type="file" id="importJsonInput" accept="application/json,.json" class="hidden" />
-          <svg class="icon" width="15" height="15" viewBox="0 0 24 24">
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-            <polyline points="17 8 12 3 7 8"></polyline>
-            <line x1="12" y1="3" x2="12" y2="15"></line>
-          </svg>
-          <span>Import JSON Backup</span>
-        </label>
-
-        <button type="button" id="logoutBtn" class="btn btn-ghost" style="color: var(--danger); border-color: rgba(255, 92, 92, 0.25);">
-          <svg class="icon" width="15" height="15" viewBox="0 0 24 24">
-            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
-            <polyline points="16 17 21 12 16 7"></polyline>
-            <line x1="21" y1="12" x2="9" y2="12"></line>
-          </svg>
-          <span id="logoutBtnText">Sign In with Google</span>
-        </button>
+        <button type="button" id="logoutBtn" class="btn btn-danger-ghost">Sign Out</button>
       </div>
     </div>
   </div>
 
-  <!-- Minimal Custom Prompt / Confirm Modal -->
+  <!-- Generic Confirm / Prompt Dialog -->
   <div id="dialogModal" class="modal-backdrop">
-    <div class="modal" style="max-width: 380px;">
+    <div class="modal">
       <div class="modal-header">
         <h3 id="dialogTitle">Confirm</h3>
       </div>
-      <p id="dialogMessage" style="font-size: 0.9rem; color: var(--text-muted); line-height: 1.5; margin-bottom: 14px;"></p>
+      <p id="dialogMessage" style="font-size:0.88rem; color:var(--text-muted); margin-bottom:14px;"></p>
       <div id="dialogInputWrap" class="form-group hidden">
-        <input type="text" id="dialogInput" class="form-control" autocomplete="off" />
+        <input type="text" id="dialogInput" class="form-control" />
       </div>
       <div class="modal-actions">
         <button type="button" id="dialogCancelBtn" class="btn btn-ghost">Cancel</button>
@@ -2598,6 +2556,19 @@
       ]
     };
 
+    const ALL_PRESET_NAMES = new Set();
+    Object.values(PRESET_EXERCISES_BY_SPLIT).forEach(list => {
+      list.forEach(p => ALL_PRESET_NAMES.add(String(p.name || '').trim().toLowerCase()));
+    });
+
+    function isLibraryExercise(ex) {
+      if (!ex) return false;
+      if (ex.isCustom === true) return false;
+      if (ex.isCustom === false) return true;
+      if (typeof ex.image === 'string' && ex.image.startsWith('exercises/videos/')) return true;
+      return ALL_PRESET_NAMES.has(String(ex.name || '').trim().toLowerCase());
+    }
+
     function buildDemoExercises() {
       const ago = (mins) => new Date(Date.now() - mins * 60000).toISOString();
       return [
@@ -2939,9 +2910,7 @@
     function normalizeExercise(raw) {
       const dropSets = parseDropSets(raw.dropSets);
       const hasDrops = raw.hasDrops !== undefined ? Boolean(raw.hasDrops) : (Boolean(raw.dropEnabled) || dropSets.length > 0);
-      const bodyweightRepsOnly = raw.bodyweightRepsOnly !== undefined
-        ? Boolean(raw.bodyweightRepsOnly)
-        : isBodyweightRepsOnlyExercise(raw);
+      const bodyweightRepsOnly = isBodyweightRepsOnlyExercise(raw);
       return {
         ...raw,
         bodyweightRepsOnly,
@@ -4123,6 +4092,7 @@
         name: preset.name,
         image: preset.image || '',
         mediaType: preset.mediaType || getMediaType(preset.image),
+        isCustom: false,
         bodyweightRepsOnly: isBW,
         weight: isBW ? 0 : 20,
         reps: 10,
@@ -4162,12 +4132,11 @@
       }
     };
 
-    const exerciseModal = document.getElementById('exerciseModal');
+   const exerciseModal = document.getElementById('exerciseModal');
     const exerciseForm = document.getElementById('exerciseForm');
     const exNameInput = document.getElementById('exName');
     const exWeightInput = document.getElementById('exWeight');
     const exRepsInput = document.getElementById('exReps');
-    const exBodyweightInput = document.getElementById('exBodyweight');
     const exMediaFile = document.getElementById('exMediaFile');
     const exHasDrops = document.getElementById('exHasDrops');
     const modalDropsContainer = document.getElementById('modalDropsContainer');
@@ -4177,6 +4146,14 @@
     const imageCirclePlaceholder = document.getElementById('imageCirclePlaceholder');
     const clearMediaBtn = document.getElementById('clearMediaBtn');
 
+    let isEditingLibraryExercise = false;
+
+    function getCurrentEditingIsBW() {
+      if (!editingExerciseId) return false;
+      const existing = exercises.find(i => i.id === editingExerciseId);
+      return existing ? isBodyweightRepsOnlyExercise(existing) : false;
+    }
+
     function syncModalWeightVisibility(isBW) {
       document.getElementById('modalWeightGroup').classList.toggle('hidden', isBW);
       exWeightInput.required = !isBW;
@@ -4184,9 +4161,18 @@
       if (isBW) exWeightInput.value = 0;
     }
 
-    exBodyweightInput.addEventListener('change', () => {
-      syncModalWeightVisibility(exBodyweightInput.checked);
-    });
+    function applyModalLockState(isLib) {
+      isEditingLibraryExercise = isLib;
+      exNameInput.readOnly = isLib;
+      exNameInput.style.opacity = isLib ? '0.72' : '1';
+      exNameInput.style.cursor = isLib ? 'not-allowed' : '';
+      exMediaFile.disabled = isLib;
+
+      const mediaButtons = document.getElementById('modalMediaButtons');
+      const pickerLabel = document.querySelector('.picker-squircle');
+      if (mediaButtons) mediaButtons.classList.toggle('hidden', isLib);
+      if (pickerLabel) pickerLabel.style.cursor = isLib ? 'default' : 'pointer';
+    }
 
     function renderModalMediaPreview() {
       if (!draftMedia.src || !isSafeMediaSrc(draftMedia.src)) {
@@ -4198,7 +4184,7 @@
       }
       const type = getMediaType(draftMedia.src, draftMedia.type);
       imageCirclePlaceholder.classList.add('hidden');
-      clearMediaBtn.classList.remove('hidden');
+      clearMediaBtn.classList.toggle('hidden', isEditingLibraryExercise);
       if (type === 'video' && !isDemoMode) {
         mediaPreviewImg.classList.add('hidden');
         mediaPreviewVideo.src = getEncodedMediaSrc(draftMedia.src);
@@ -4230,17 +4216,20 @@
     exHasDrops.addEventListener('change', () => {
       modalDropsContainer.classList.toggle('hidden', !exHasDrops.checked);
       if (exHasDrops.checked && draftModalDrops.length === 0) {
-        draftModalDrops.push({ weight: exBodyweightInput.checked ? 0 : Math.max(0, (parseFloat(exWeightInput.value) || 20) - 5), reps: parseInt(exRepsInput.value, 10) || 10 });
+        const isBW = getCurrentEditingIsBW();
+        draftModalDrops.push({ weight: isBW ? 0 : Math.max(0, (parseFloat(exWeightInput.value) || 20) - 5), reps: parseInt(exRepsInput.value, 10) || 10 });
       }
       renderModalDrops();
     });
     document.getElementById('addModalDropBtn').addEventListener('click', () => {
+      const isBW = getCurrentEditingIsBW();
       const last = draftModalDrops[draftModalDrops.length - 1];
-      draftModalDrops.push({ weight: exBodyweightInput.checked ? 0 : (last ? Math.max(0, last.weight - 5) : 10), reps: last ? last.reps : 10 });
+      draftModalDrops.push({ weight: isBW ? 0 : (last ? Math.max(0, last.weight - 5) : 10), reps: last ? last.reps : 10 });
       renderModalDrops();
     });
 
     exMediaFile.addEventListener('change', async () => {
+      if (isEditingLibraryExercise) return;
       const file = exMediaFile.files && exMediaFile.files[0];
       if (!file) return;
       try {
@@ -4253,6 +4242,7 @@
     });
     clearMediaBtn.addEventListener('click', (e) => {
       e.preventDefault();
+      if (isEditingLibraryExercise) return;
       exMediaFile.value = '';
       draftMedia = { src: '', type: 'none' };
       renderModalMediaPreview();
@@ -4264,7 +4254,7 @@
       document.getElementById('modalTitle').textContent = 'Create Custom Exercise';
       document.getElementById('saveExBtn').textContent = 'Create Exercise';
       exerciseForm.reset();
-      exBodyweightInput.checked = false;
+      applyModalLockState(false);
       syncModalWeightVisibility(false);
       draftMedia = { src: '', type: 'none' };
       renderModalMediaPreview();
@@ -4279,12 +4269,13 @@
       const raw = exercises.find(item => item.id === id);
       if (!raw) return;
       const ex = normalizeExercise(raw);
+      const isLib = isLibraryExercise(ex);
       editingExerciseId = id;
       document.getElementById('modalTitle').textContent = 'Edit Exercise';
       document.getElementById('saveExBtn').textContent = 'Save Changes';
       exerciseForm.reset();
+      applyModalLockState(isLib);
       exNameInput.value = ex.name;
-      exBodyweightInput.checked = ex.bodyweightRepsOnly;
       syncModalWeightVisibility(ex.bodyweightRepsOnly);
       exWeightInput.value = ex.weight;
       exRepsInput.value = ex.reps;
@@ -4305,10 +4296,11 @@
     exerciseForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       const targetSplitId = getEffectiveTargetSplitId();
-      const name = exNameInput.value.trim();
-      if (!name) return;
       const existing = editingExerciseId ? exercises.find(i => i.id === editingExerciseId) : null;
-      const isBW = Boolean(exBodyweightInput.checked);
+      const isLib = existing ? isLibraryExercise(existing) : false;
+      const name = isLib ? existing.name : exNameInput.value.trim();
+      if (!name) return;
+      const isBW = existing ? isBodyweightRepsOnlyExercise(existing) : false;
       const weight = isBW ? 0 : (parseFloat(exWeightInput.value) || 0);
       const reps = parseInt(exRepsInput.value, 10) || 0;
       const hasDrops = Boolean(exHasDrops.checked);
@@ -4319,8 +4311,9 @@
       if (existing) {
         Object.assign(existing, {
           name,
-          image: draftMedia.src || '',
-          mediaType: draftMedia.src ? getMediaType(draftMedia.src, draftMedia.type) : 'none',
+          image: isLib ? (existing.image || '') : (draftMedia.src || ''),
+          mediaType: isLib ? (existing.mediaType || getMediaType(existing.image)) : (draftMedia.src ? getMediaType(draftMedia.src, draftMedia.type) : 'none'),
+          isCustom: !isLib,
           bodyweightRepsOnly: isBW,
           weight,
           reps,
@@ -4339,6 +4332,7 @@
           name,
           image: draftMedia.src || '',
           mediaType: draftMedia.src ? getMediaType(draftMedia.src, draftMedia.type) : 'none',
+          isCustom: true,
           bodyweightRepsOnly: isBW,
           weight,
           reps,
@@ -4367,6 +4361,7 @@
               name: savedEx.name,
               image: savedEx.image,
               mediaType: savedEx.mediaType,
+              isCustom: Boolean(savedEx.isCustom),
               bodyweightRepsOnly: Boolean(savedEx.bodyweightRepsOnly),
               weight: Number(savedEx.weight) || 0,
               reps: Number(savedEx.reps) || 0,
@@ -4379,119 +4374,6 @@
           },
           savedEx.updatedAt || now
         );
-      }
-    });
-
-    /* ============================================================
-       ACCOUNT MODAL & JSON BACKUP (EXPORT / IMPORT)
-       ============================================================ */
-    const accountModal = document.getElementById('accountModal');
-    const closeAccountModal = () => accountModal.classList.remove('open');
-
-    function openAccountModal() {
-      const userLabel = document.getElementById('accountUserLabel');
-      const syncMeta = document.getElementById('accountSyncMeta');
-      const logoutTxt = document.getElementById('logoutBtnText');
-      if (isDemoMode) {
-        userLabel.textContent = 'Demo Mode';
-        syncMeta.textContent = `${exercises.length} exercises stored locally.`;
-        logoutTxt.textContent = 'Sign In with Google';
-      } else if (currentUser) {
-        const pending = readPendingOps().length;
-        userLabel.textContent = currentUser.displayName || currentUser.email || 'Signed In';
-        syncMeta.textContent = pending > 0
-          ? `${exercises.length} exercises • ${pending} offline ops pending sync`
-          : `${exercises.length} exercises synced with cloud`;
-        logoutTxt.textContent = 'Sign Out';
-      }
-      accountModal.classList.add('open');
-    }
-
-    document.getElementById('accountBtn').addEventListener('click', openAccountModal);
-    document.getElementById('closeAccountBtn').addEventListener('click', closeAccountModal);
-    accountModal.addEventListener('click', (e) => { if (e.target === accountModal) closeAccountModal(); });
-
-    document.getElementById('exportJsonBtn').addEventListener('click', () => {
-      const payload = {
-        app: 'IRON_TRACKER',
-        version: 1,
-        exportedAt: new Date().toISOString(),
-        splits,
-        exercises,
-        history: readHistoryMap()
-      };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `iron-tracker-backup-${new Date().toISOString().slice(0, 10)}.json`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      URL.revokeObjectURL(url);
-      showToast('Backup exported');
-    });
-
-    document.getElementById('importJsonInput').addEventListener('change', async (e) => {
-      const file = e.target.files && e.target.files[0];
-      e.target.value = '';
-      if (!file) return;
-      try {
-        const text = await file.text();
-        const data = JSON.parse(text);
-        if (!data || !Array.isArray(data.exercises)) {
-          showToast('Invalid backup file');
-          return;
-        }
-        const ok = await openDialog({
-          title: 'Import Backup',
-          message: `Replace current data with ${data.exercises.length} exercises from backup?`,
-          confirmText: 'Import',
-          isDanger: false
-        });
-        if (!ok) return;
-
-        const ensured = ensureFixedSplits(Array.isArray(data.splits) ? data.splits : DEFAULT_SPLITS);
-        splits = ensured.splits;
-        exercises = sortExercisesList(data.exercises);
-        if (data.history && typeof data.history === 'object') {
-          writeHistoryMap(data.history);
-        }
-        saveLocalCache();
-        renderSplits();
-        renderSubsplits();
-        renderExercises();
-        closeAccountModal();
-        showToast(`Imported ${exercises.length} exercises`);
-
-        if (!isDemoMode && currentUser) {
-          const ts = new Date().toISOString();
-          await Promise.all(exercises.map(ex =>
-            firestoreWriteQueued(
-              `/users/${currentUser.uid}/exercises/${ex.id}`,
-              'PATCH',
-              {
-                fields: toFirestoreFields({
-                  splitId: ex.splitId,
-                  name: ex.name,
-                  image: ex.image || '',
-                  mediaType: ex.mediaType || 'none',
-                  bodyweightRepsOnly: Boolean(ex.bodyweightRepsOnly),
-                  weight: Number(ex.weight) || 0,
-                  reps: Number(ex.reps) || 0,
-                  hasDrops: Boolean(ex.hasDrops),
-                  dropSets: JSON.stringify(ex.dropSets || []),
-                  order: Number(ex.order) || 0,
-                  createdAt: ex.createdAt || ts,
-                  updatedAt: ex.updatedAt || ts
-                })
-              },
-              ex.updatedAt || ts
-            )
-          ));
-        }
-      } catch (_) {
-        showToast('Could not read JSON file');
       }
     });
 
@@ -4607,6 +4489,16 @@
         syncFromCloud(true);
       }
     });
+
+    const accountModal = document.getElementById('accountModal');
+    const closeAccountModal = () => accountModal.classList.remove('open');
+    document.getElementById('accountBtn').addEventListener('click', () => {
+      const emailEl = document.getElementById('accountEmailText');
+      if (emailEl) emailEl.textContent = isDemoMode ? 'Demo Mode' : (currentUser?.email || 'Signed in');
+      accountModal.classList.add('open');
+    });
+    document.getElementById('closeAccountBtn').addEventListener('click', closeAccountModal);
+    accountModal.addEventListener('click', (e) => { if (e.target === accountModal) closeAccountModal(); });
 
     document.getElementById('logoutBtn').addEventListener('click', () => {
       closeAccountModal();
