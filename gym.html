@@ -549,7 +549,7 @@
     }
 
     /* ============================================================
-       5. TWO-TIER ARCHITECTURAL NAVIGATION
+5. TWO-TIER ARCHITECTURAL NAVIGATION
        ============================================================ */
     .nav-shell {
       background: var(--bg);
@@ -574,7 +574,7 @@
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      padding: 8px 14px;
+      padding: 6px 13px 6px 7px;
       border-radius: 999px;
       border: 1px solid var(--border);
       background: transparent;
@@ -586,6 +586,17 @@
       transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease, transform 0.12s ease;
       touch-action: pan-x;
     }
+
+    .split-icon-img {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #ffffff;
+      flex-shrink: 0;
+      display: block;
+    }
+
     .split-tab:hover {
       color: var(--accent);
       border-color: var(--accent);
@@ -626,6 +637,9 @@
 
     .sub-tab {
       position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
       background: transparent;
       border: none;
       padding: 11px 2px 12px;
@@ -636,6 +650,16 @@
       cursor: pointer;
       transition: color 0.16s ease, text-shadow 0.16s ease;
     }
+
+    .sub-icon-img {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #ffffff;
+      flex-shrink: 0;
+    }
+
     .sub-tab:hover {
       color: var(--accent);
       text-shadow: 0 0 10px var(--accent-soft);
@@ -2227,15 +2251,14 @@
     });
 
     const ICONS = {
-      chest: `<svg class="icon" width="15" height="15" viewBox="0 0 24 24"><path d="M4 9l8-4 8 4v6l-8 4-8-4V9z"/><path d="M12 5v14"/></svg>`,
-      back: `<svg class="icon" width="15" height="15" viewBox="0 0 24 24"><path d="M12 3v18"/><path d="M5 7l7 4 7-4"/><path d="M6 14l6 3 6-3"/></svg>`,
-      shoulders: `<svg class="icon" width="15" height="15" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z"/></svg>`,
-      biceps: `<svg class="icon" width="15" height="15" viewBox="0 0 24 24"><path d="M7 18c0-4 2-6 5-6s5 2 5 6"/><path d="M6 18h12"/><path d="M9 12V7a3 3 0 0 1 6 0v2"/></svg>`,
-      triceps: `<svg class="icon" width="15" height="15" viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg>`,
-      forearms: `<svg class="icon" width="15" height="15" viewBox="0 0 24 24"><rect x="6" y="4" width="12" height="16" rx="3"/><line x1="6" y1="10" x2="18" y2="10"/></svg>`,
-      legs: `<svg class="icon" width="15" height="15" viewBox="0 0 24 24"><path d="M9 3v8l3 4-2 6"/><path d="M15 3v8l-3 4 2 6"/></svg>`,
-      default: `<svg class="icon" width="15" height="15" viewBox="0 0 24 24"><rect x="3" y="8" width="3" height="8" rx="1"/><rect x="18" y="8" width="3" height="8" rx="1"/><line x1="6" y1="12" x2="18" y2="12"/></svg>`,
-      plus: `<svg class="icon" width="16" height="16" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>`,
+      chest: `<img class="split-icon-img" src="exercises/muscles/chest.png" alt="Chest" />`,
+      back: `<img class="split-icon-img" src="exercises/muscles/back.png" alt="Back" />`,
+      shoulders: `<img class="split-icon-img" src="exercises/muscles/shoulders.png" alt="Shoulders" />`,
+      biceps: `<img class="split-icon-img" src="exercises/muscles/biceps.png" alt="Biceps" />`,
+      triceps: `<img class="split-icon-img" src="exercises/muscles/triceps.png" alt="Triceps" />`,
+      forearms: `<img class="split-icon-img" src="exercises/muscles/forearms.png" alt="Forearms" />`,
+      legs: `<img class="split-icon-img" src="exercises/muscles/legs.png" alt="Legs" />`,
+      default: `<svg class="icon" width="15" height="15" viewBox="0 0 24 24"><rect x="3" y="8" width="3" height="8" rx="1"/><rect x="18" y="8" width="3" height="8" rx="1"/><line x1="6" y1="12" x2="18" y2="12"/></svg>`,  plus: `<svg class="icon" width="16" height="16" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>`,
       check: `<svg class="icon" width="16" height="16" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>`,
       edit: `<svg class="icon" width="14" height="14" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>`,
       trash: `<svg class="icon" width="14" height="14" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>`,
@@ -2359,7 +2382,6 @@
       'quadriceps_sumo_squat',
       'quadriceps_lunge',
       'quadriceps_walking_lunge',
-      'quadriceps_walking_lunge',
       'standing_calf_raise',
       'single_leg_standing_calf_raise',
       'hip_thrust',
@@ -2382,7 +2404,11 @@
         normalized === 'chin up' ||
         normalized === 'sumo squat' ||
         normalized === 'lunge' ||
-        normalized === 'walking lunge'
+        normalized === 'walking lunge' ||
+        normalized === 'standing calf raise' ||
+        normalized === 'single leg standing calf raise' ||
+        normalized === 'hip thrust' ||
+        normalized === 'glute bridge'
       );
     }
 
@@ -2506,7 +2532,7 @@
         { id: 'lying_leg_curl_machine', name: 'Lying Leg Curl (Machine)', muscle: 'Hamstrings (الخلفية)', image: 'exercises/videos/Leg_videos/hamstrings_videos/1 Lying Leg Curl (Machine).mp4', mediaType: 'video' },
         { id: 'seated_leg_curl_machine', name: 'Seated Leg Curl (Machine)', muscle: 'Hamstrings (الخلفية)', image: 'exercises/videos/Leg_videos/hamstrings_videos/2 Seated Leg Curl (Machine).mp4', mediaType: 'video' },
         { id: 'romanian_deadlift_barbell', name: 'Romanian Deadlift (Barbell)', muscle: 'Hamstrings (الخلفية)', image: 'exercises/videos/Leg_videos/hamstrings_videos/3 Romanian Deadlift (Barbell).mp4', mediaType: 'video' },
-        { id: 'romanian_deadlift_dumbbell', name: 'Romanian Deadlift (Dumbbell)', muscle: 'Hamstrings (الخلفية)', image: 'exercises/videos/Leg_videos/hamstrings_videos/4 Romanian Deadlift (Dumbbell)', mediaType: 'video' },
+        { id: 'romanian_deadlift_dumbbell', name: 'Romanian Deadlift (Dumbbell)', muscle: 'Hamstrings (الخلفية)', image: 'exercises/videos/Leg_videos/hamstrings_videos/4 Romanian Deadlift (Dumbbell).mp4', mediaType: 'video' },
         { id: 'romanian_deadlift_smith_machine', name: 'Romanian Deadlift (Smith Machine)', muscle: 'Hamstrings (الخلفية)', image: 'exercises/videos/Leg_videos/hamstrings_videos/5 Romanian Deadlift (Smith Machine).mp4', mediaType: 'video' },
         { id: 'single_leg_romanian_deadlift_barbell', name: 'Single Leg Romanian Deadlift (Barbell)', muscle: 'Hamstrings (الخلفية)', image: 'exercises/videos/Leg_videos/hamstrings_videos/6 Single Leg Romanian Deadlift (Barbell).mp4', mediaType: 'video' },
         { id: 'single_leg_romanian_deadlift_dumbbell', name: 'Single Leg Romanian Deadlift (Dumbbell)', muscle: 'Hamstrings (الخلفية)', image: 'exercises/videos/Leg_videos/hamstrings_videos/7 Single Leg Romanian Deadlift (Dumbbell).mp4', mediaType: 'video' },
@@ -3472,7 +3498,8 @@
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = `sub-tab ${sub.id === activeSubId ? 'active' : ''}`;
-        btn.textContent = sub.name;
+        const subIconPath = `exercises/muscles/${sub.id}.png`;
+        btn.innerHTML = `<img class="sub-icon-img" src="${subIconPath}" alt="" onerror="this.remove()" /><span>${escapeHTML(sub.name)}</span>`;
         btn.onclick = () => {
           activeSubsplitByParent[activeSplitId] = sub.id;
           localStorage.setItem(`active_${activeSplitId}_subsplit_id`, sub.id);
